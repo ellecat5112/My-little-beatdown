@@ -18,6 +18,8 @@
  *   vite-node scripts/dist.ts -- win|mac|linux [--dir]
  */
 import { spawnSync } from 'child_process';
+import { existsSync, readdirSync, renameSync, rmSync } from 'fs';
+import { join } from 'path';
 
 const args = process.argv.slice(2).filter((a) => a !== '--');
 const os = args.find((a) => ['win', 'mac', 'linux'].includes(a));
@@ -50,4 +52,13 @@ if (url) cli.push('-c.publish.provider=generic', `-c.publish.url=${url}`, '-c.pu
 
 console.log(url ? `Building ${os} installers that update from ${url.replace(/\/get\/[^/]+/, '/get/<key>')}` : `Building ${os} offline installers (no MLB_UPDATE_URL: no updates)`);
 const r = spawnSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['electron-builder', ...cli], { stdio: 'inherit', shell: process.platform === 'win32' });
+if (r.status === 0) {
+  // The web installer lands in release/nsis-web/: move it next to the other
+  // files so publishing is always "copy release/* to the server".
+  const sub = join('release', 'nsis-web');
+  if (existsSync(sub)) {
+    for (const f of readdirSync(sub)) renameSync(join(sub, f), join('release', f));
+    rmSync(sub, { recursive: true, force: true });
+  }
+}
 process.exit(r.status ?? 1);

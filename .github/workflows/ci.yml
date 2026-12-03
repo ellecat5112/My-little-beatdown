@@ -40,6 +40,7 @@ jobs:
         shell: bash
         run: |
           ls -la release
-          ls release/*Web\ Setup*.exe release/*.7z release/latest.yml
+          ls release/*Web\ Setup*.exe release/*.7z
+          cat release/latest.yml
           grep -q "example.invalid" release/win-unpacked/resources/app-update.yml
           test -n "$(ls release/win-unpacked/*.exe)"
