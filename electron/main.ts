@@ -263,10 +263,33 @@ function createWindow(): void {
   });
   mainWindow.once('ready-to-show', () => mainWindow?.show());
   const devUrl = process.env.MLB_DEV_SERVER;
+  // Developer mode (testing cheats) for source builds, or MLB_DEV=1 on a packaged one.
+  const dev = !app.isPackaged || process.env.MLB_DEV === '1' ? '?dev=1' : '';
   if (devUrl) void mainWindow.loadURL(devUrl);
-  else void mainWindow.loadURL('app://game/index.html');
+  else void mainWindow.loadURL(`app://game/index.html${dev}`);
+  // A crashed or killed renderer is logged and reloaded instead of leaving a blank window.
+  let reloads = 0;
+  mainWindow.webContents.on('render-process-gone', (_e, details) => {
+    logMain(`renderer gone: ${details.reason} (exit ${details.exitCode})`);
+    if (details.reason === 'clean-exit' || !mainWindow || reloads++ >= 3) return;
+    mainWindow.reload();
+  });
+  mainWindow.webContents.on('unresponsive', () => logMain('renderer unresponsive'));
   mainWindow.on('closed', () => { mainWindow = null; });
 }
+
+/** Append a line to logs/main.log in the user data folder (never throws). */
+function logMain(msg: string): void {
+  try {
+    fs.mkdirSync(paths.logs, { recursive: true });
+    fs.appendFileSync(path.join(paths.logs, 'main.log'), `${new Date().toISOString()} ${msg}\n`);
+  } catch {
+    /* nowhere left to log */
+  }
+}
+
+process.on('uncaughtException', (err) => logMain(`uncaughtException: ${err.stack ?? err.message}`));
+process.on('unhandledRejection', (reason) => logMain(`unhandledRejection: ${reason instanceof Error ? reason.stack : String(reason)}`));
 
 app.whenReady().then(() => {
   registerProtocols();

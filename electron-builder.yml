@@ -12,6 +12,12 @@ files:
   - dist/**
   - dist-electron/**
   - package.json
+# Shipped next to the app (resources/NOTICE.md): the fan-game disclaimer and credits.
+extraResources:
+  - from: NOTICE.md
+    to: NOTICE.md
+  - from: README.md
+    to: README.md
 # The sample addon pack ships read-only inside dist/addons-sample. On first
 # launch it is copied into the *writable* user addons folder, never the install dir.
 asar: true
@@ -38,3 +44,4 @@ linux:
   category: Game
   target: [AppImage, deb]
   maintainer: My Little Beatdown Team
+  syncDesktopName: true

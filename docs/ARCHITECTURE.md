@@ -89,7 +89,7 @@ A `RollbackSession` wraps the sim, GGPO style:
 
 `net/transport.ts` defines a `Transport` interface and a `SimulatedLink` with
 configurable delay, jitter and loss. `modes/matchDriver.ts → NetTestDriver`
-runs two complete peers in one process (Main Menu → Rollback Test), so
+runs two complete peers in one process (Main Menu → Rollback Test, developer mode), so
 rollback can be measured with no network at all.
 
 Milestone 2 adds real transports in `net/rtcLink.ts`:
@@ -225,7 +225,7 @@ desync anything.
   `EconomyManager` covers currency, unlocks, rewards with hooks,
   achievements, the first win of the day and gifts. `calendar.ts` resolves
   fixed, moving and per-year holiday windows from a clock that can be
-  overridden (Settings → Data → forced date, or F8).
+  overridden (Settings → Data → forced date, or F8; developer mode only).
 - `addons/`: `AddonLoader` validates manifests, checks semver and
   dependencies, loads content and imports hook scripts. `HookRegistry`
   registers named hooks per owner and installs the `sim.*` hooks into the

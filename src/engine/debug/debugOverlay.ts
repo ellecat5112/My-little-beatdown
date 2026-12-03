@@ -10,8 +10,8 @@
  * Hotkeys while open (F-keys never collide with gameplay bindings):
  *   F2 reset round/positions     F4 refill HP + meters
  *   F5 dummy block mode          F6 dummy stance
- *   F7 +1000 currency (Shift: -1000)
- *   F8 force next holiday date (Shift: back to real clock)
+ *   F7 +1000 currency (Shift: -1000)            } developer mode only
+ *   F8 force next holiday date (Shift: real clock) }  (see devMode.ts)
  *   F9 addon inspector           F10 open addons folder (Shift: saves)
  *   Shift+F2 save state / Shift+F4 load state (training)
  */
@@ -27,6 +27,7 @@ import { CS, MOVE_BASE, type CBox, type MatchContext, type WorldState } from '..
 import { worldBox } from '../sim/world';
 import { drawText } from '../render/font';
 import { VH, VW } from '../render/screen';
+import { developerMode } from './devMode';
 import { currentMoveData, type AdvantageMeter } from './frameData';
 import type { InputHistory } from './inputHistory';
 
@@ -107,10 +108,12 @@ export class DebugOverlay {
         if (m) this.say(`Dummy stance: ${m.cycleDummyStance()}`);
         return true;
       case 'F7':
+        if (!developerMode()) return false;
         this.svc.economy.debugAdjust(shift ? -1000 : 1000);
         this.say(`${this.svc.economy.currencyName}: ${this.svc.economy.balance}`);
         return true;
       case 'F8':
+        if (!developerMode()) return false;
         this.say(this.svc.cycleHoliday(shift));
         return true;
       case 'F9':
@@ -245,7 +248,7 @@ export class DebugOverlay {
         ? `rollback ${rb.lastRollbackFrames}f max ${rb.maxRollbackFrames} total ${rb.totalRollbacks} stalls ${rb.stalls} ping ${rb.pingMs}ms${rb.desyncFrame >= 0 ? ' DESYNC@' + rb.desyncFrame : ''}`
         : 'rollback: local (no network)',
       `adv ${v.advantage?.last != null ? fmtAdv(v.advantage.last) + ' (' + v.advantage.lastKind + ')' : '-'}  ${this.svc.economy.currencyName} ${this.svc.economy.balance}  date ${this.svc.economy.clock.todayKey()}${this.svc.economy.clock.overridden ? '*' : ''}`,
-      'F2 reset F4 refill F5 blk F6 stance F7 $ F8 date F9 addons F10 dir',
+      developerMode() ? 'F2 reset F4 refill F5 blk F6 stance F7 $ F8 date F9 addons F10 dir' : 'F2 reset F4 refill F5 block F6 stance F9 addons F10 folders',
     ];
     const h = rows.length * 8 + 4;
     g.fillStyle = 'rgba(0,0,0,0.72)';
@@ -259,7 +262,7 @@ export class DebugOverlay {
       `DEBUG  fps ${this.svc.fps().toFixed(0)}  ${e.currencyName} ${e.balance}  date ${e.clock.todayKey()}${e.clock.overridden ? ' (forced)' : ''}`,
       `events: ${e.activeEvents().map((x) => x.holiday.name).join(', ') || 'none'}  sandbox ${e.sandboxUnlockAll ? 'ON' : 'off'}`,
       `chars ${this.svc.registry.characters.size} stages ${this.svc.registry.stages.size} hooks ${this.svc.hooks.count()} issues ${this.svc.registry.issues.length}`,
-      'F7 $  F8 date  F9 addons  F10 folders',
+      developerMode() ? 'F7 $  F8 date  F9 addons  F10 folders' : 'F9 addons  F10 folders',
     ];
     g.fillStyle = 'rgba(0,0,0,0.72)';
     g.fillRect(0, VH - rows.length * 8 - 6, VW, rows.length * 8 + 6);

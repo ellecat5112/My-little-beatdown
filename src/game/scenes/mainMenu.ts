@@ -17,6 +17,7 @@ import { MenuScene } from './menuScene';
 import { OnlineMenuScene } from './online';
 import { LINES } from '../announcer';
 import { StageSelectScene } from './stageSelect';
+import { developerMode } from '../../engine/debug/devMode';
 
 type VersusKind = 'pvp' | 'pvc' | 'cvc' | 'training' | 'netTest';
 
@@ -345,8 +346,9 @@ export class MainMenuScene implements Scene {
       { label: 'TRAINING', onConfirm: () => launchVersus(app, 'training'), help: 'Dummy settings, frame data, input history, save/load state, F1 hitboxes.' },
       { label: 'ARCADE', onConfirm: () => launchArcade(app), help: 'Climb a ladder of CPU opponents for a clear reward.' },
       { label: 'STORY', onConfirm: () => launchStory(app), help: 'Branching chapters with dialogue and special fight rules.' },
-      { label: 'ROLLBACK TEST', onConfirm: () => launchNetTest(app), help: 'Simulated latency / jitter / packet loss with two rollback peers.' },
       { label: 'REPLAYS', onConfirm: () => app.push(new ReplaysScene(app)), help: 'Watch saved matches (bit-exact input replays).' },
+      // Netcode test bench: developer mode only (see devMode.ts).
+      ...(developerMode() ? [{ label: 'ROLLBACK TEST', onConfirm: () => launchNetTest(app), help: 'Simulated latency / jitter / packet loss with two rollback peers.' }] : []),
       { label: 'EVENTS & GIFTS', value: () => (giftsReady() ? 'GIFT!' : ''), onConfirm: () => app.push(new EventsScene(app)), help: 'Holiday calendar and claimable gifts.' },
       { label: 'ACHIEVEMENTS', onConfirm: () => app.push(new AchievementsScene(app)) },
       { label: 'ADD-ONS', onConfirm: () => app.push(new AddonsScene(app)), help: 'Manage content from your add-ons folder.' },
@@ -377,7 +379,7 @@ export class MainMenuScene implements Scene {
     // Logo
     const bob = Math.round(Math.sin(t * 2) * 2);
     drawLogo(g, 24, 12 + bob, t);
-    drawText(g, `v${svc.engineVersion}`, 168, 46 + bob, { color: UI.dim });
+    drawText(g, `v${svc.info.appVersion.replace(/-web$/, '')}`, 168, 46 + bob, { color: UI.dim });
 
     panel(g, 18, 66, 152, 12 * 10 + 8);
     this.list.draw(g, t);
@@ -410,7 +412,7 @@ export class MainMenuScene implements Scene {
 
     const help = this.list.helpText();
     if (help) drawText(g, help, VW / 2, VH - 22, { color: UI.info, align: 'center' });
-    hint(g, `${svc.info.kind === 'electron' ? 'Desktop' : 'Browser'} build  F1 debug  F3 perf  F11 fullscreen`);
+    hint(g, 'Unofficial fan game, not affiliated with Hasbro   F1 debug');
   }
 }
 

@@ -9,7 +9,7 @@
  *   CONTROLS  keyboard + gamepad rebinding per player, pad assignment,
  *             deadzone, rollback input delay
  *   GAMEPLAY  competitive mode, rounds, timer, CPU difficulty
- *   DATA      sandbox unlock-all, forced date (holiday testing), folders
+ *   DATA      folders, runtime info; developer mode adds sandbox unlock-all and forced date
  *
  * Every option is presentation-only; none of it is read by the simulation.
  */
@@ -22,6 +22,7 @@ import { PRESET_KEYS, type AccessibilitySettings, type Density, type DisplayMode
 import type { ColorMode } from '../../engine/render/hudTheme';
 import type { App, Scene } from '../app';
 import { backdrop, cycle, drawTabs, hint, MenuList, panel, UI, type MenuItem } from '../ui/widgets';
+import { developerMode } from '../../engine/debug/devMode';
 
 const TABS = [
   { label: 'GRAPHICS', color: '#ffcc33' },
@@ -297,7 +298,7 @@ export class SettingsScene implements Scene {
     const eco = this.app.svc.economy;
     const dates = eco.clock.debugDates();
     const opts = [null, ...dates.map((d) => d.date)];
-    return [
+    const testing: MenuItem[] = [
       { label: 'ECONOMY / TESTING', header: true },
       this.toggle('Sandbox: Unlock All', () => this.s.debug.sandboxUnlockAll, (v) => sm.set('debug', 'sandboxUnlockAll', v), 'Use every fighter and palette without buying. Purchases are not affected.'),
       {
@@ -310,6 +311,9 @@ export class SettingsScene implements Scene {
           return `Test holidays and gifts. Active now: ${ev || 'none'} (today ${eco.clock.todayKey()})`;
         },
       },
+    ];
+    return [
+      ...(developerMode() ? testing : []),
       { label: 'FOLDERS', header: true },
       { label: 'Open User Data Folder', onConfirm: () => void this.app.svc.host.openFolder('userData'), help: () => this.app.svc.paths.userData },
       { label: 'Open Add-ons Folder', onConfirm: () => void this.app.svc.host.openFolder('addons'), help: () => this.app.svc.paths.addons },
@@ -319,6 +323,11 @@ export class SettingsScene implements Scene {
         label: 'Runtime',
         value: () => `${this.app.svc.info.kind} ${this.app.svc.engineVersion}`,
         help: () => `${this.app.svc.info.platform}, ${this.app.svc.info.cpuCount} threads${this.app.svc.paths.portable ? ', PORTABLE mode' : ''}`,
+      },
+      {
+        label: 'About',
+        value: () => `v${this.app.svc.info.appVersion}`,
+        help: 'Unofficial, non-commercial fan game, not affiliated with Hasbro. My Little Pony belongs to Hasbro. Credits: NOTICE.md.',
       },
     ];
   }

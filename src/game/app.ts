@@ -9,6 +9,8 @@ import type { HookRegistry } from '../engine/addons/hooks';
 import { AudioManager, type TrackId } from '../engine/audio/audioManager';
 import type { ContentRegistry } from '../engine/data/registry';
 import { DebugOverlay } from '../engine/debug/debugOverlay';
+import { developerMode } from '../engine/debug/devMode';
+import { CrashCounter, crashReport, drawFatal, saveCrashReport } from './crash';
 import { drawPerfHud, PerfMeter } from '../engine/debug/perfHud';
 import type { EconomyManager, Toast } from '../engine/economy/economy';
 import type { ProfileStore } from '../engine/economy/profile';
@@ -86,6 +88,8 @@ export class App {
     throw new Error('main menu not registered');
   };
   private onlineSvc: OnlineService | null = null;
+  private readonly crashes = new CrashCounter();
+  private fatal = false;
 
   constructor(readonly svc: Services) {
     const g = svc.settings.settings.graphics;
@@ -106,8 +110,8 @@ export class App {
     svc.settings.onChange((s, path) => this.applySettings(s, path));
     this.applySettings(svc.settings.settings, '*');
     this.loop = new GameLoop(
-      () => this.tick(),
-      (dt) => this.render(dt),
+      () => this.guard('update', () => this.tick()),
+      (dt) => this.guard('draw', () => this.render(dt)),
       () => svc.settings.settings.graphics,
     );
     const unlock = () => this.audio.unlock();
@@ -164,10 +168,12 @@ export class App {
     if (all || path === 'graphics.displayMode') void this.svc.host.setDisplayMode(s.graphics.displayMode);
     if (all || path.startsWith('audio')) this.audio.setVolumes(s.audio);
     if (all || path === 'accessibility.reduceMotion') setStillBackdrops(s.accessibility.reduceMotion);
-    if (all || path === 'debug.sandboxUnlockAll') this.svc.economy.sandboxUnlockAll = s.debug.sandboxUnlockAll;
+    // Cheats only count in developer mode (a release build ignores them even if a settings file has them).
+    const dev = developerMode();
+    if (all || path === 'debug.sandboxUnlockAll') this.svc.economy.sandboxUnlockAll = dev && s.debug.sandboxUnlockAll;
     if (all || path === 'debug.dateOverride') {
       try {
-        this.svc.economy.clock.setOverride(s.debug.dateOverride);
+        this.svc.economy.clock.setOverride(dev ? s.debug.dateOverride : null);
       } catch {
         this.svc.economy.clock.setOverride(null);
       }
@@ -197,6 +203,42 @@ export class App {
     const next = dates[(i + 1) % dates.length]!;
     s.set('debug', 'dateOverride', next.date);
     return `Forced date ${next.date} (${next.label})`;
+  }
+
+  // ------------------------------------------------------------- crashes
+
+  /** Run one loop step; an exception sends the player back to the menu instead of freezing the game. */
+  private guard(where: string, fn: () => void): void {
+    if (this.fatal) return;
+    try {
+      fn();
+    } catch (err) {
+      this.crashed(err, where);
+    }
+  }
+
+  /** Record an error (also used for stray errors outside the loop, which don't reset anything). */
+  crashed(err: unknown, where: string, recover = true): void {
+    console.error(`[crash] ${where}`, err);
+    const scene = this.top?.constructor?.name ?? 'none';
+    const report = crashReport(err, where, scene, this.svc.info, this.svc.engineVersion);
+    const saved = saveCrashReport(this.svc.host, report);
+    void this.svc.profile.saveNow().catch(() => undefined);
+    if (!recover) return;
+    if (this.crashes.hit(performance.now())) {
+      this.fatal = true;
+      this.loop.stop();
+      void saved.then((path) => drawFatal(this.svc.canvas, report, path));
+      drawFatal(this.svc.canvas, report, null);
+      return;
+    }
+    try {
+      this.reset(this.makeMainMenu());
+    } catch (e) {
+      this.crashed(e, 'menu');
+      return;
+    }
+    this.toast({ kind: 'error', title: 'Something went wrong', detail: 'Back to the menu; crash report in logs' });
   }
 
   // -------------------------------------------------------------- scenes

@@ -20,7 +20,7 @@ community content.
 > Crescent Star are original characters with placeholder names; rename them
 > freely.
 
-This branch contains **Milestone 1** (the engine core), **Milestone 2** (online play), **Milestone 3** (pony content) and **Milestone 4** (party rules and polish):
+**Version 1.0.0** contains **Milestone 1** (the engine core), **Milestone 2** (online play), **Milestone 3** (pony content), **Milestone 3.5** (art) and **Milestone 4** (party rules and polish). See [RELEASING.md](RELEASING.md) for how to cut a release and [NOTICE.md](NOTICE.md) for the fan-game notice and credits.
 
 | Area | What is in it |
 | --- | --- |
@@ -30,11 +30,13 @@ This branch contains **Milestone 1** (the engine core), **Milestone 2** (online 
 | Netcode core | Serializable world snapshots, GGPO-style ring-buffer rollback, simulated link with latency/jitter/loss, desync detection by checksum, deterministic replays |
 | Online lobby (logic) | 8-player room model: Active Ring / Waiting Line / Spectators, rotation rules |
 | **Online play (M2)** | WebRTC DataChannel transport with server relay fallback, WebSocket lobby/signaling server (standalone or *Host LAN Server* in the desktop app), room browser, join by code, passwords, chat, ready-up, rotation, delayed spectator streams with late join, GGPO-style time sync, ping/rollback stats in the lobby and an in-match net HUD, cross-checked results |
-| Modes | `GameModeController`: Versus, Party Battle (FFA / Teams / Tag), Training, Arcade ladders, branching Story, CPU vs CPU, Net-test |
-| Economy & calendar | Currency, locked roster/palettes, sandbox mode, holiday clock with gifts, achievements |
+| Modes | `GameModeController`: Versus, Party Battle (FFA / Teams / Tag), Training, Arcade ladders, branching Story, CPU vs CPU, Net-test (developer mode) |
+| Economy & calendar | Currency, locked roster/palettes, sandbox mode (developer mode), holiday clock with gifts, achievements |
 | Add-ons | `AddonLoader` with semver checks, dependency order and a hook registry (`sim.*`, `hud.draw`, `economy.*`, `match.*`) |
 | Character Select | Category tabs, matchup multipliers (Competitive/Neutral), locked cards with quick-unlock, animated previews, stat radar, Awakening preview, palettes, Strong/Weak-vs, lock-in animation |
 | Presentation | Rollback-safe VFX/SFX (event dedupe), WebAudio synth SFX and chiptune music, F1 debug overlay, F3 Perf HUD |
+| **Art (M3.5)** | A pose rig that splits each pony into body and legs and bakes 39 limb-posed fighting frames per pony (jabs, bucks, kicks, sweeps, hits, knockdowns, jumps, casts), unique sprites for the six variant ponies (Trixie's hat and cape, Starlight's star mark, Lightning Dust's goggles, Derpy's mail bag, Pipp's tiara, Izzy's flower, new cutie marks and emblems), and stage props drawn as sheet art. `npm run sprites -- bake` regenerates all of it |
+| **Release (1.0)** | App icon, NOTICE/disclaimer in the app and installers, developer-only cheats, crash recovery with crash reports in `logs/`, CI and tag-triggered release workflows, a Docker image for the lobby server |
 | **Party & polish (M4)** | Free-for-all, 2v2 Teams and 2v2 Tag rules for 3–4 fighters (offline *Party Battle* and online rings), a full-mesh rollback session for 3–4 online fighters, mid-match reconnect with a 20 s grace period and resume from a restarted app, clean drops in bigger rings, spectator replay saving, a seekable replay viewer (timeline, round markers, pause, speed, frame step), accessibility options (colorblind HUD palettes, high-contrast HUD, reduced flashing and motion, announcer captions, simple inputs, input display) |
 | **Pony content (M3)** | Sprite-sheet pipeline (atlas JSON, derived poses, colour-swap palettes, `npm run sprites` tool), 15 ponies (9 free, 6 unlocked with bits) built from one template, 7 Equestria stages with critter/apple/lightning/icicle hazards and pony props, a formant-synth announcer in a baby-dragon voice, Equestrian holidays, friendship achievements, arcade ladders and an original story campaign |
 
@@ -56,10 +58,16 @@ npm run dist:mac       # DMG             -> release/
 npm run dist:linux     # AppImage + deb  -> release/
 ```
 
+Developer mode (testing cheats: F7 bits, F8 forced dates, sandbox unlock-all,
+the Rollback Test bench) is on in `npm run dev`, in source builds started with
+`npm start` / `npm run dev:desktop`, with `MLB_DEV=1` on an installed build,
+or with `?dev` in a browser build's URL. Release builds hide it.
+
 Play online (details in [docs/NETWORKING.md](docs/NETWORKING.md)):
 
 ```bash
 npm run server         # lobby/signaling server on 0.0.0.0:7380
+docker build -t mlb-server . && docker run -p 7380:7380 mlb-server   # same, as a container
 npm run server:dev -- --port 7380 --name "Friday Night"   # same, without building
 ```
 
@@ -137,8 +145,8 @@ Hotkeys:
 | F2 / Shift+F2 | Training: reset positions / save state |
 | F4 / Shift+F4 | Training: refill HP and meter / load state |
 | F5 / F6 | Dummy block mode / dummy stance |
-| F7 / Shift+F7 | +1000 / −1000 currency (debug) |
-| F8 / Shift+F8 | Cycle forced holiday / back to real clock |
+| F7 / Shift+F7 | +1000 / −1000 currency (developer mode only) |
+| F8 / Shift+F8 | Cycle forced holiday / back to real clock (developer mode only) |
 | F9 | Add-on inspector |
 | F10 / Shift+F10 | Open add-ons / saves folder |
 | F12 | Toggle the input-history lane in a match |
@@ -214,9 +222,9 @@ npm run sprites -- preview twilight dash --out preview.png --scale 2      # ever
 - Text size is fixed: the game draws a 384x216 pixel font. Large captions are available for the announcer.
 - Browsers throttle timers in hidden tabs. The game keeps itself awake during online matches, but a fully minimised browser window can still stall. The desktop app is not affected.
 - A browser build served over https needs a `wss://` server (a TLS reverse proxy in front of `npm run server`).
-- The sprite sheet has one standing pose and a walk frame per pony. Attacks, jumps, hits and other poses are derived from those frames by data recipes (leg trimming, rotation, shear, glow), so they read as poses rather than hand-drawn animation. Drawing real frames into the sheet and pointing the `cells` entries at them improves every move without code changes.
+- The fighting frames are generated, not hand-animated: the pose rig moves each pony's legs and body from its standing frame, so heads and manes don't change between poses. A hand-drawn frame added to the sheet as `<prefix>pose.<name>` (above `generatedFrom`) or named in a character's `derive` replaces a generated one without code changes.
 - The announcer is a small formant synthesizer. It sounds like a scratchy cartoon baby dragon, not like any specific voice actor, and some words are clearer than others.
-- Rivals and new-generation ponies (Starlight, Trixie, Lightning Dust, Derpy, Pipp, Izzy) are recolours of the sheet ponies until they get their own sprites.
+- The six variant ponies are built on their base pony's body (recoloured, with their own accessories, cutie marks and emblems), not drawn from scratch.
 - Gamepad slot assignment is chosen per session and is not saved.
 - The story modifier `hazardIntensity` is parsed but not yet applied.
 - Changing VSync applies after a restart in the desktop app. The FPS cap applies immediately.
@@ -225,5 +233,6 @@ npm run sprites -- preview twilight dash --out preview.png --scale 2      # ever
 
 - ~~**M2 (online):** WebRTC data-channel transport, a signaling service, an online Rooms UI built on the lobby model, spectator input streams, and rollback network stats in the lobby.~~ Done.
 - ~~**M3 (content):** a sprite-sheet pipeline and editor tooling, more fighters and stages, announcer voice and sample packs.~~ Done: pony roster, Equestria stages, announcer, bits economy and a pony sample add-on.
-- **M3.5 (art):** hand-drawn frames for the main attacks, unique sprites for the variant ponies, stage props in the sheet.
+- ~~**M3.5 (art):** frames for the main attacks, unique sprites for the variant ponies, stage props in the sheet.~~ Done (generated by the pose rig and pixel-art scripts; see Known limitations).
+- ~~**1.0 (release):** packaging, icon, notice, crash handling, release workflow.~~ Done.
 - ~~**M4 (polish):** tag/FFA rules and a rollback mesh for 3–4 fighter rings, mid-match reconnect, spectator replay saving, a replay browser with seek, and accessibility options.~~ Done.

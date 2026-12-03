@@ -211,12 +211,16 @@ function bake(args: string[]): void {
   const full = loadSheet(sheetPath);
   const srcH = atlas.generatedFrom ?? full.h;
   const src: SheetPixels = { w: full.w, h: srcH, data: full.data.subarray(0, full.w * srcH) };
-  // Start from the hand-made art only: drop everything generated last time.
-  const variantIds = new Set([...VARIANTS.map((v) => v.id + '.'), 'prop.']);
-  for (const k of Object.keys(atlas.cells)) {
-    if (k.includes('.pose.') || variantIds.has(k.slice(0, k.indexOf('.') + 1))) delete atlas.cells[k];
-  }
+  // Start from the hand-made art only: drop every cell generated last time.
+  // A hand-made cell (above generatedFrom) with a generated name wins: it is kept and not generated.
+  for (const [k, c] of Object.entries(atlas.cells)) if (c.rect[1] >= srcH) delete atlas.cells[k];
+  const handMade = new Set(Object.keys(atlas.cells));
   const generated = new Map<string, Pix>();
+  const gen = (name: string, make: () => Pix | null) => {
+    if (handMade.has(name)) return;
+    const pix = make();
+    if (pix) generated.set(name, pix);
+  };
   const pixOf = (cell: string): Pix | null => generated.get(cell) ?? (atlas.cells[cell] ? cutCell(src, atlas.cells[cell]!) : null);
 
   // 1. Variant ponies: their own frames and emblems.
@@ -226,14 +230,14 @@ function bake(args: string[]): void {
     for (const f of v.frames) {
       const base = pixOf(`${v.base}.${f}`);
       if (!base) throw new Error(`variant ${v.id}: no ${v.base}.${f} cell`);
-      generated.set(`${v.id}.${f}`, variantFrame(v, stand, base));
+      gen(`${v.id}.${f}`, () => variantFrame(v, stand, base));
     }
     const tile = pixOf(`${v.base}.mark`);
-    if (v.emblem && tile) generated.set(`${v.id}.mark`, variantEmblem(tile, v.emblem));
+    if (v.emblem && tile) gen(`${v.id}.mark`, () => variantEmblem(tile, v.emblem!));
   }
 
   // 2. Stage props.
-  for (const [look, paint] of Object.entries(PROP_ART)) generated.set(`prop.${look}`, paint());
+  for (const [look, paint] of Object.entries(PROP_ART)) gen(`prop.${look}`, paint);
 
   // 3. Limb-posed fighting frames for every pony (variants included).
   const charDir = join(PUBLIC, 'assets/characters');
@@ -263,7 +267,7 @@ function bake(args: string[]): void {
     const own = new Set(list.flatMap((c) => ownRecipes(c)));
     let n = 0;
     for (const [pose, spec] of Object.entries(POSES)) {
-      if (own.has(pose) || !tSprite.derive?.[pose]) continue;
+      if (own.has(pose) || !tSprite.derive?.[pose] || handMade.has(`${prefix}pose.${pose}`)) continue;
       frames.push({ name: `${prefix}pose.${pose}`, pix: trim(renderPose(rig, spec)) });
       n++;
     }

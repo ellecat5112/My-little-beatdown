@@ -10,6 +10,7 @@ import { VH, VW } from '../../engine/render/screen';
 import type { App, Scene } from '../app';
 import { backdrop, bar, hint, MenuList, panel, title, UI, type MenuItem } from '../ui/widgets';
 import { MatchScene } from './matchScene';
+import { developerMode } from '../../engine/debug/devMode';
 
 abstract class ListScreen implements Scene {
   music: TrackId = 'menu';
@@ -159,6 +160,12 @@ export class EventsScene extends ListScreen {
         });
       }
     }
+    if (developerMode()) this.testingItems(items);
+    this.list.setItems(items);
+  }
+
+  private testingItems(items: MenuItem[]): void {
+    const eco = this.app.svc.economy;
     items.push({ label: 'TESTING', header: true });
     items.push({
       label: 'Force Next Holiday Date',
@@ -179,7 +186,6 @@ export class EventsScene extends ListScreen {
         this.rebuild();
       },
     });
-    this.list.setItems(items);
   }
 
   private windowAt(): HolidayWindow | null {

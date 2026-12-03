@@ -84,7 +84,9 @@ A character's `sprite` points at an atlas:
     "p_bolt0": { "from": "bolt0", "ops": [ { "op": "flipX" } ] } } }
 ```
 
-A frame's `sprite` name is resolved in this order: `derive` recipe, `cells`
+A frame's `sprite` name is resolved in this order: a baked
+`<prefix>pose.<name>` cell (with the `glow`, `tint` and `overlay` ops of the
+matching `derive` recipe layered on top), the `derive` recipe, `cells`
 alias, `<prefix><name>`, any cell of the atlas by full name, then a built-in
 effect `fx.apple`, `fx.bolt`, `fx.star`, `fx.heart`, `fx.balloon`,
 `fx.rainbow`, `fx.cloud`, `fx.confetti`, `fx.orb`, `fx.note`, `fx.muffin`,
@@ -111,6 +113,28 @@ colour of the pony's magic. The template `base_pony` already defines
 recipes for every standard pose, so a pony only needs `prefix`, `anchors`
 and its own special-move sprites. Check the result with
 `npm run sprites -- preview <id> [<id>...]`.
+
+#### Generated art (`npm run sprites -- bake`)
+
+Everything on the Equestria sheet from the atlas' `generatedFrom` row down is
+rebuilt by `npm run sprites -- bake` (never edit it by hand; it is idempotent):
+
+- **Pose frames** (`<prefix>pose.<name>`): `scripts/lib/poseRig.ts` cuts each
+  pony's `stand` frame into a body and four legs (thigh and shin) at
+  `legLine`, and `scripts/lib/poses.ts` lists the body tilt and leg angles of
+  every standard pose. A pony that defines (or inherits from its parent
+  character) its own `derive` recipe for a pose keeps that recipe instead.
+- **Variant ponies** (`starlight.*`, `trixie.*`, ...): `scripts/lib/variantArt.ts`
+  takes the base pony's frames, paints over the old cutie mark and stamps
+  accessories that follow the head and body. Frames stay in the base pony's
+  colours so the variant's palettes keep working; accessory colours are fixed.
+- **Stage props** (`prop.<look>`): `scripts/lib/propArt.ts`. An interactable
+  whose `look` has a `prop.<look>` cell is drawn from it, bottom-centred on
+  its box; other looks fall back to code-drawn shapes.
+
+Hand-drawn replacements go above `generatedFrom`: draw a frame, add its cell
+under the same name (or point the character's `cells` at it) and re-run the
+bake so the generated copy is skipped or overwritten.
 
 ### Animation frame
 

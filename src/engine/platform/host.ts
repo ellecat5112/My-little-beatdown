@@ -43,7 +43,7 @@ class WebHost implements MlbHostApi {
     return {
       kind: 'web',
       platform: navigator.platform || 'web',
-      appVersion: '0.1.0-web',
+      appVersion: `${__APP_VERSION__}-web`,
       cpuCount: navigator.hardwareConcurrency || 4,
       totalMemMB: (nav.deviceMemory ?? 8) * 1024,
       gpu: null,
