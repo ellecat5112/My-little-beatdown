@@ -1322,10 +1322,8 @@ const pinkieTank: Cinematic = {
     const t = e.t;
     if (t >= TANK.hold) return null;
     if (t >= TANK.gone && t < TANK.roll) return { rot: Math.sin(t * 0.15) * 0.08 };
-    if (t >= TANK.fire) {
-      const p = clamp01((t - TANK.fire) / 30);
-      return { tint: '#1a1210', tintAlpha: 0.9 - p * 0.5, squash: [1.1, 0.9], dx: Math.sin(t * 2) * (1 - p) * 2 };
-    }
+    // Direct hit: nothing left but a fine red mist.
+    if (t >= TANK.fire + 2) return { hide: true };
     return null;
   },
   front(e) {
@@ -1385,16 +1383,42 @@ const pinkieTank: Cinematic = {
       vfx.spawn('confetti', v, -20, 0);
       vfx.spawn('confetti', v, -30, 0);
       vfx.shake(12, 'h');
-      flashScreen(e, 10, '#fff0c0');
-      flame(e, v, 0, 30);
-      bleed(e, v, -18, 14, 3, 2);
+      flashScreen(e, 10, gore(e) ? '#ffd0d0' : '#fff0c0');
+      flame(e, v, 0, 12);
+      bleed(e, v, -18, 30, 4, 1);
     }
-    if (t >= TANK.fire + 2 && t < TANK.fire + 30) {
-      const p = (t - TANK.fire - 2) / 28;
-      disc(g, e.sx(v), e.sy(-18 - p * 20), 28 * (1 - p) + 6, `rgba(255,${(180 - p * 120) | 0},40,${0.7 * (1 - p)})`);
-      if (t % 2 === 0) e.vfx.puff(v + (Math.random() - 0.5) * 30, -10 - Math.random() * 30, (Math.random() - 0.5) * 0.6, -0.8, '#4a4040', 40, 4, -0.01);
-      drawText(g, 'KA-BOOM!', e.sx(v), e.sy(-80), { color: '#ff7a1a', align: 'center', scale: 2 });
+    if (t >= TANK.fire + 2 && t < TANK.fire + 12) {
+      // The blast flash
+      const p = (t - TANK.fire - 2) / 10;
+      disc(g, e.sx(v), e.sy(-18), 30 * (1 - p) + 6, `rgba(255,${(220 - p * 100) | 0},80,${0.8 * (1 - p)})`);
     }
+    if (t >= TANK.fire + 2 && t < TANK.hold) {
+      // The mist: a slowly spreading, thinning cloud where they stood.
+      const p = clamp01((t - TANK.fire - 2) / (TANK.hold - TANK.fire - 2));
+      const cols = gore(e) ? ['200,0,24', '160,0,16', '230,40,50'] : ['255,122,200', '255,224,102', '122,224,255'];
+      for (let i = 0; i < 9; i++) {
+        const ang = hash(i + 70) * TAU;
+        const d = (6 + hash(i + 71) * 22) * (0.4 + p * 1.2);
+        const r = (10 + hash(i + 72) * 10) * (0.6 + p * 0.9);
+        const a = 0.65 * (1 - p) * (0.6 + 0.4 * Math.sin(t * 0.2 + i));
+        oval(g, e.sx(v + Math.cos(ang) * d), e.sy(-18 + Math.sin(ang) * d * 0.6 - p * 10), r, r * 0.7, `rgba(${cols[i % 3]},${a.toFixed(3)})`);
+      }
+      if (t % 2 === 0) {
+        const c = gore(e) ? BLOOD : SOFT;
+        for (let i = 0; i < 3; i++) e.vfx.puff(v + (Math.random() - 0.5) * 40, -6 - Math.random() * 34, (Math.random() - 0.5) * 0.5, -0.15 - Math.random() * 0.3, c[i % c.length]!, 40, 1, 0.004);
+      }
+      if (t < TANK.fire + 30) drawText(g, 'KA-BOOM!', e.sx(v), e.sy(-80), { color: '#ff7a1a', align: 'center', scale: 2 });
+    }
+    if (e.at(TANK.fire + 2)) {
+      // The burst of mist itself.
+      const c = gore(e) ? BLOOD : SOFT;
+      for (let i = 0; i < 60; i++) {
+        const ang = Math.random() * TAU;
+        const sp = 0.5 + Math.random() * 3;
+        vfx.puff(v, -18, Math.cos(ang) * sp, Math.sin(ang) * sp * 0.7 - 0.5, c[i % c.length]!, 40 + ((Math.random() * 30) | 0), 1, 0.02);
+      }
+    }
+    if (e.at(TANK.hold)) vfx.spawn('poof', v, 0, 0);
     // Pinkie pops out of the tank and it vanishes.
     if (e.at(TANK.out)) {
       vfx.spawn('poof', a - dir * 20, 0, 0);

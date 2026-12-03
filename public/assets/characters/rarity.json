@@ -1258,7 +1258,7 @@
   ],
   "awakening": {
     "name": "Generosity Glam",
-    "description": "Spend 1 bar: 10s of +10% damage and 50% more Magic from hits.",
+    "description": "Spend 1 bar: 10s of +10% damage, 50% more Magic from hits, and 236S / S becomes The Critique.",
     "mode": "boost",
     "trigger": {
       "type": "meter",

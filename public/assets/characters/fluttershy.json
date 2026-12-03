@@ -1173,13 +1173,14 @@
   ],
   "awakening": {
     "name": "Flutterbat",
-    "description": "At 30% health: Flutterbat awakens for the rest of the round with +18% damage and faster movement.",
+    "description": "Spend 1 bar: 10s of Flutterbat (+18% damage, faster) and 236S / S becomes The Whole Forest.",
     "mode": "install",
     "trigger": {
-      "type": "lowHp",
-      "thresholdPercent": 30
+      "type": "meter",
+      "resource": "meter",
+      "cost": 1000
     },
-    "durationFrames": 0,
+    "durationFrames": 600,
     "palette": "flutterbat",
     "statOverrides": {
       "walkSpeed": 1.7,

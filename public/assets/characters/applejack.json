@@ -1248,7 +1248,7 @@
   ],
   "awakening": {
     "name": "Honest Strength",
-    "description": "Spend 1 bar: 10s of super armor on Bucking Bronco, +15% damage and heavier weight.",
+    "description": "Spend 1 bar: 10s of super armor on Bucking Bronco, +15% damage, heavier weight, and 236S / S becomes Granny's Apple Barrage.",
     "mode": "install",
     "trigger": {
       "type": "meter",

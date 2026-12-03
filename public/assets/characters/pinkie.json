@@ -1186,13 +1186,14 @@
   ],
   "awakening": {
     "name": "Pinkamena",
-    "description": "At 25% health: her mane goes flat and she hits 22% harder for the rest of the round.",
+    "description": "Spend 1 bar: 10s of Pinkamena (flat mane, +22% damage, faster) and 236S / S becomes Party Tank.",
     "mode": "install",
     "trigger": {
-      "type": "lowHp",
-      "thresholdPercent": 25
+      "type": "meter",
+      "resource": "meter",
+      "cost": 1000
     },
-    "durationFrames": 0,
+    "durationFrames": 600,
     "palette": "pinkamena",
     "statOverrides": {
       "walkSpeed": 1.3,

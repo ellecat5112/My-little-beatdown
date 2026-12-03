@@ -1586,7 +1586,7 @@
   ],
   "awakening": {
     "name": "20% Cooler",
-    "description": "Spend 1.5 bars: 8s of 8-way flight, a triple jump and +20% speed.",
+    "description": "Spend 1.5 bars: 8s of 8-way flight, a triple jump, +20% speed, and 236S / S becomes Wonderbolt Tornado.",
     "mode": "boost",
     "trigger": {
       "type": "meter",
