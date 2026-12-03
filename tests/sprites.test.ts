@@ -141,7 +141,7 @@ describe('variant pony sprites', () => {
     const atlas = r.atlases.get('equestria')!;
     const sh = sheet();
     const sprites = new SheetSprites((id) => (id === 'equestria' ? { json: atlas, pixels: sh } : undefined));
-    const bases: Record<string, string> = { starlight: 'twilight', trixie: 'moonoc', lightningdust: 'dash', derpy: 'goldoc', pipp: 'fluttershy', izzy: 'rarity' };
+    const bases: Record<string, string> = { derpy: 'goldoc' };
     for (const [id, base] of Object.entries(bases)) {
       const c = r.characters.get(id)!;
       expect(c.sprite.type === 'sheet' && c.sprite.prefix, id).toBe(`${id}.`);
@@ -156,7 +156,7 @@ describe('variant pony sprites', () => {
       // The idle frame resolves to the variant's own art.
       const idle = sprites.pix(c, 'stand')!;
       expect([...idle.data]).toEqual([...mine.data]);
-      if (id !== 'trixie') expect(atlas.cells[`${id}.mark`], `${id}.mark`).toBeDefined();
+      expect(atlas.cells[`${id}.mark`], `${id}.mark`).toBeDefined();
     }
   });
 });

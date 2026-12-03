@@ -4,7 +4,7 @@
   "name": "Winter Frost Pack",
   "version": "1.1.0",
   "author": "My Little Beatdown Samples",
-  "description": "Sample add-on: Frostbite (an OC pegasus that extends Honeybolt), a frosty Fluttershy palette, the Frozen North stage with its own sprite sheet, a matchup group, an achievement, an arcade ladder, a story chapter, a holiday event and HUD/economy/combat hooks.",
+  "description": "Sample add-on: Frostbite (an OC pegasus that extends Derpy), a frosty Fluttershy palette, the Frozen North stage with its own sprite sheet, a matchup group, an achievement, an arcade ladder, a story chapter, a holiday event and HUD/economy/combat hooks.",
   "engine": ">=0.1.0 <1.0.0",
   "dependencies": {},
   "contributes": {

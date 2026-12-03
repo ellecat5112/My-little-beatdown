@@ -49,38 +49,41 @@
       ],
       "clearReward": {
         "type": "character",
-        "id": "starlight"
+        "id": "derpy"
       }
     },
     {
-      "id": "maretime_mayhem",
-      "name": "Maretime Mayhem",
-      "description": "A new generation wants a turn in the ring.",
+      "id": "special_delivery",
+      "name": "Special Delivery",
+      "description": "Ponyville's oddest residents want a turn in the ring.",
       "stages": [
         {
-          "opponent": "izzy",
-          "stage": "maretime_bay",
+          "opponent": "derpy",
+          "stage": "ponyville",
           "difficulty": 3,
-          "rivalCallout": "Ooh, a fight! Can I bedazzle it first?"
+          "rivalCallout": "I've got a package for you! ...Wait, is this a fight?"
         },
         {
-          "opponent": "pipp",
-          "stage": "maretime_bay",
+          "opponent": "spike",
+          "stage": "canterlot",
           "difficulty": 4,
-          "rivalCallout": "Smile for the stream, this one's going viral!"
+          "rivalCallout": "Number one assistant, coming through!"
         },
         {
-          "opponent": "trixie",
+          "opponent": "fluttershy",
           "stage": "everfree",
           "difficulty": 5,
-          "rivalCallout": "Behold, the Great and Powerful Trixie's newest trick!"
+          "rivalCallout": "Um... my friends would like a word with you."
         },
         {
-          "opponent": "crescent",
-          "palette": "eclipse",
+          "opponent": "spike",
+          "palette": "greed",
           "stage": "everfree",
           "difficulty": 6,
-          "rivalCallout": "The moon is up. Now I'm at full strength."
+          "rivalCallout": "MINE! It's ALL MINE!",
+          "modifiers": {
+            "opponentAwakened": true
+          }
         }
       ],
       "clearReward": {

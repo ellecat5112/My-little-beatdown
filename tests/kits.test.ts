@@ -112,7 +112,7 @@ describe('Twilight', () => {
 });
 
 describe('personal target combos', () => {
-  const ROSTER = ['twilight', 'applejack', 'dash', 'fluttershy', 'pinkie', 'rarity', 'spike', 'crescent', 'honeybolt', 'trixie', 'derpy', 'lightningdust', 'pipp', 'izzy', 'starlight'];
+  const ROSTER = ['twilight', 'applejack', 'dash', 'fluttershy', 'pinkie', 'rarity', 'spike', 'derpy'];
 
   it.each(ROSTER)('%s: every target combo route connects', async (id) => {
     const reg = await loadRegistry();
@@ -152,7 +152,7 @@ describe('personal target combos', () => {
 });
 
 describe('supers on the S button', () => {
-  const ROSTER = ['twilight', 'applejack', 'dash', 'fluttershy', 'pinkie', 'rarity', 'spike', 'crescent', 'honeybolt', 'trixie', 'derpy', 'lightningdust', 'pipp', 'izzy', 'starlight'];
+  const ROSTER = ['twilight', 'applejack', 'dash', 'fluttershy', 'pinkie', 'rarity', 'spike', 'derpy'];
 
   it.each(ROSTER)('%s: a plain S press fires the super with 1 bar, and says NEED MAGIC without', async (id) => {
     for (const meter of [1000, 0]) {

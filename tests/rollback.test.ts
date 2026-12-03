@@ -68,9 +68,9 @@ describe('replays', () => {
 
   it('replays a match bit-for-bit', async () => {
     const reg = await loadRegistry();
-    const ctx = makeCtx(reg, ['trixie', 'applejack'], 'ponyville', 777);
+    const ctx = makeCtx(reg, ['derpy', 'applejack'], 'ponyville', 777);
     const w = createWorld(ctx);
-    const rec = new ReplayRecorder({ mode: 'versus', characters: ['trixie', 'applejack'], palettes: ['default', 'default'], stage: 'ponyville', config: ctx.config, simAddons: '' }, '0.1.0');
+    const rec = new ReplayRecorder({ mode: 'versus', characters: ['derpy', 'applejack'], palettes: ['default', 'default'], stage: 'ponyville', config: ctx.config, simAddons: '' }, '0.1.0');
     for (const inp of mashInputs(5, 3000, 2)) {
       rec.record(inp);
       step(ctx, w, inp);

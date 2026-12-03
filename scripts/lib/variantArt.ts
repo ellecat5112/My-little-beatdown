@@ -35,76 +35,6 @@ export interface VariantDef {
   emblem?: Stamp;
 }
 
-const TRIXIE_HAT: Stamp = {
-  on: 'head',
-  at: [33, -7],
-  legend: { O: '#241a5c', D: '#3b2d96', M: '#5a48c8', L: '#7f6ef0', S: '#ffe680' },
-  rows: [
-    '....OO................',
-    '...OMMO...............',
-    '...OMMMO..............',
-    '....OMMMO.............',
-    '....OMMLMO............',
-    '.....OMMSMO...........',
-    '.....OMMMMLO..........',
-    '.....OMMMMMMO.........',
-    '....OMMSMMMLMO........',
-    '....OMMMMMMMMMO.......',
-    '...OMMMMMMSMMMLO......',
-    '...OMMMMMMMMMMMMO.....',
-    '..ODDDDDDDDDDDDDDO....',
-    'OOMMMMMMSMMMMMMMMMOO..',
-    'ODLLLLLLLLLLLLLLLLLLDO',
-    '.OOOOOOOOOOOOOOOOOOOO.',
-  ],
-};
-
-const TRIXIE_CAPE: Stamp = {
-  on: 'body',
-  at: [29, 24],
-  legend: { O: '#241a5c', c: '#3b2d96', C: '#5a48c8', S: '#ffe680', G: '#ffd040' },
-  rows: [
-    '..........OOOO.',
-    '.......OOOCCCGO',
-    '....OOOCCCCCCGO',
-    '..OOCCCCSCCCCO.',
-    '.OCCCCCCCCCcO..',
-    'OcCCCSCCCcCO...',
-    'OccCcCcCcOO....',
-    '.OOcOcOcO......',
-  ],
-};
-
-const STAR_MARK = (at: [number, number]): Stamp => ({
-  on: 'body',
-  at,
-  legend: { O: '#a050c0', S: '#ffe0ff', T: '#40c8d8' },
-  rows: [
-    '....O...',
-    '...OSO..',
-    '.OOSSSOO',
-    '..OSSSO.',
-    '.TOSOSO.',
-    'TT.O.O..',
-    'T.......',
-  ],
-});
-
-const BOLTS_MARK = (at: [number, number]): Stamp => ({
-  on: 'body',
-  at,
-  legend: { O: '#a05000', Y: '#ffd020' },
-  rows: [
-    '..O...O.',
-    '.OY..OY.',
-    'OYY.OYY.',
-    '.YYO.YYO',
-    '.OYO.OYO',
-    '..YO..Y.',
-    '..O...O.',
-  ],
-});
-
 const BUBBLES_MARK = (at: [number, number]): Stamp => ({
   on: 'body',
   at,
@@ -121,72 +51,7 @@ const BUBBLES_MARK = (at: [number, number]): Stamp => ({
   ],
 });
 
-const PINK_STAR_MARK = (at: [number, number]): Stamp => ({
-  on: 'body',
-  at,
-  legend: { O: '#a02070', P: '#ff70c0', W: '#ffd0ee' },
-  rows: [
-    '...O...',
-    '..OPO..',
-    'OOPWPOO',
-    '.OPPPO.',
-    '.OPOPO.',
-    '.O...O.',
-  ],
-});
-
-const HEART_MARK = (at: [number, number]): Stamp => ({
-  on: 'body',
-  at,
-  legend: { O: '#602080', H: '#c060ff', W: '#ffffff' },
-  rows: [
-    '.OO.OO.',
-    'OHWOHHO',
-    'OHHHHHO',
-    '.OHHHO.',
-    '..OHO..',
-    '...O...',
-  ],
-});
-
 export const VARIANTS: VariantDef[] = [
-  {
-    id: 'trixie',
-    base: 'moonoc',
-    frames: ['stand', 'walk1', 'walk2'],
-    stamps: [TRIXIE_CAPE, TRIXIE_HAT],
-  },
-  {
-    id: 'starlight',
-    base: 'twilight',
-    frames: ['stand', 'walk1', 'walk2'],
-    clearMark: [16, 26, 28, 36],
-    stamps: [STAR_MARK([19, 28])],
-    emblem: STAR_MARK([0, 0]),
-  },
-  {
-    id: 'lightningdust',
-    base: 'dash',
-    frames: ['stand', 'walk1', 'walk2', 'fly0', 'fly1', 'fly2', 'fly3', 'fly4'],
-    clearMark: [24, 28, 32, 36],
-    stamps: [
-      {
-        on: 'head',
-        at: [36, 6],
-        legend: { O: '#3a2a1a', Y: '#ffb020', y: '#e07a10', W: '#fff4c0', s: '#5a3a20' },
-        rows: [
-          '..........OOOOO.',
-          '.........OYYWYYO',
-          'sssssssssOYyYYYO',
-          'sssssssssOYYYyYO',
-          '.........OyYYYyO',
-          '..........OOOOO.',
-        ],
-      },
-      BOLTS_MARK([24, 29]),
-    ],
-    emblem: BOLTS_MARK([0, 0]),
-  },
   {
     id: 'derpy',
     base: 'goldoc',
@@ -229,45 +94,6 @@ export const VARIANTS: VariantDef[] = [
       },
     ],
     emblem: BUBBLES_MARK([0, 0]),
-  },
-  {
-    id: 'pipp',
-    base: 'fluttershy',
-    frames: ['stand', 'walk1', 'walk2', 'fly'],
-    clearMark: [22, 28, 31, 35],
-    stamps: [
-      {
-        on: 'head',
-        at: [38, 1],
-        legend: { O: '#8a5a00', G: '#ffd040', g: '#e0a020', P: '#ff60c0', W: '#fff0a0' },
-        rows: [
-          '....O...O....',
-          '...OGO.OPO...',
-          '..OGWGOGPGO..',
-          '.OGGGGGGGGGO.',
-          '.OgggggggggO.',
-          '..OOOOOOOOO..',
-        ],
-      },
-      PINK_STAR_MARK([24, 29]),
-    ],
-    emblem: PINK_STAR_MARK([0, 0]),
-  },
-  {
-    id: 'izzy',
-    base: 'rarity',
-    frames: ['stand', 'walk1', 'walk2'],
-    clearMark: [23, 29, 32, 37],
-    stamps: [
-      {
-        on: 'head',
-        at: [50, 9],
-        legend: { O: '#a04080', P: '#ff8ad0', Y: '#ffe060' },
-        rows: ['.OPO.', 'OPPPO', 'PPYPP', 'OPPPO', '.OPO.'],
-      },
-      HEART_MARK([24, 30]),
-    ],
-    emblem: HEART_MARK([0, 0]),
   },
 ];
 

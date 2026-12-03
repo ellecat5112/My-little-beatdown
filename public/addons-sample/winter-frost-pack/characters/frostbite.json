@@ -4,8 +4,8 @@
   "name": "Frostbite",
   "announce": "F R AO1 S T B AY2 T",
   "title": "Winter Warden",
-  "extends": "honeybolt",
-  "description": "Add-on OC pegasus. Honeybolt's moves with an icy twist: slow icicle shots and an Absolute Zero install.",
+  "extends": "derpy",
+  "description": "Add-on OC pegasus. Derpy's moves with an icy twist: slow icicle shots and an Absolute Zero install.",
   "groups": [
     "oc",
     "pegasus",
@@ -43,7 +43,8 @@
           }
         ]
       }
-    }
+    },
+    "prefix": "goldoc."
   },
   "palettes": [
     {

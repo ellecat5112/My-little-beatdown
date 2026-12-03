@@ -39,11 +39,10 @@
       },
       "gifts": [
         {
-          "giftId": "hh_palette",
-          "name": "Honeybolt: Hearts and Hooves Palette",
-          "type": "palette",
-          "character": "honeybolt",
-          "id": "rose"
+          "giftId": "hh_muffins",
+          "name": "Derpy: Hearts and Hooves Muffins",
+          "type": "currency",
+          "amount": 250
         }
       ]
     },
@@ -187,10 +186,10 @@
           "amount": 400
         },
         {
-          "giftId": "hw_starlight",
-          "name": "Free Starlight Glimmer Unlock",
+          "giftId": "hw_derpy",
+          "name": "Free Derpy Unlock",
           "type": "character",
-          "id": "starlight"
+          "id": "derpy"
         }
       ]
     },

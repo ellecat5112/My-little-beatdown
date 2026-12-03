@@ -9,19 +9,17 @@ describe('content loading', () => {
     const reg = await loadRegistry();
     expect(reg.issues.filter((i) => i.severity === 'error')).toEqual([]);
     expect([...reg.characters.keys()]).toEqual([
-      'twilight', 'dash', 'pinkie', 'applejack', 'rarity', 'fluttershy', 'spike', 'honeybolt', 'crescent',
-      'starlight', 'trixie', 'lightningdust', 'derpy', 'pipp', 'izzy',
+      'twilight', 'dash', 'pinkie', 'applejack', 'rarity', 'fluttershy', 'spike', 'derpy',
     ]);
     expect([...reg.stages.keys()]).toEqual(['ponyville', 'sweet_apple_acres', 'canterlot', 'cloudsdale', 'everfree', 'maretime_bay', 'training_grid']);
     const twi = reg.characters.get('twilight')!;
     expect(twi.awakening?.triggerType).toBe('meter');
     // The ponies on the sprite sheet are free; everyone else costs bits.
-    for (const c of reg.characters.values()) expect(c.lockedByDefault, c.id).toBe(!['twilight', 'dash', 'pinkie', 'applejack', 'rarity', 'fluttershy', 'spike', 'honeybolt', 'crescent'].includes(c.id));
+    for (const c of reg.characters.values()) expect(c.lockedByDefault, c.id).toBe(!['twilight', 'dash', 'pinkie', 'applejack', 'rarity', 'fluttershy', 'spike'].includes(c.id));
     expect(reg.economy.currencyName).toBe('Bits');
-    // Variants inherit their parent's moves but keep their own name.
-    const trixie = reg.characters.get('trixie')!;
-    expect(trixie.name).toBe('Trixie');
-    expect(trixie.commands.length).toBeGreaterThan(5);
+    const derpy = reg.characters.get('derpy')!;
+    expect(derpy.name).toBe('Derpy');
+    expect(derpy.commands.length).toBeGreaterThan(5);
     // Commands are sorted so supers/specials are checked before normals.
     const first = twi.states[twi.commands[0]!.state - 100]!;
     expect(first.kind).toBe(3); // MOVE_KIND.super
@@ -32,7 +30,7 @@ describe('content loading', () => {
 describe('determinism', () => {
   it('produces bit-identical worlds from identical inputs', async () => {
     const reg = await loadRegistry();
-    for (const pair of [['twilight', 'dash'], ['trixie', 'applejack'], ['dash', 'applejack']]) {
+    for (const pair of [['twilight', 'dash'], ['derpy', 'applejack'], ['dash', 'applejack']]) {
       const ctxA = makeCtx(reg, pair);
       const ctxB = makeCtx(reg, pair);
       const a = createWorld(ctxA);
@@ -50,7 +48,7 @@ describe('determinism', () => {
 
   it('keeps every numeric state field an integer', async () => {
     const reg = await loadRegistry();
-    const ctx = makeCtx(reg, ['twilight', 'trixie']);
+    const ctx = makeCtx(reg, ['twilight', 'derpy']);
     const w = createWorld(ctx);
     const inputs = mashInputs(7, 2000, 2);
     const check = (v: unknown, path: string): void => {

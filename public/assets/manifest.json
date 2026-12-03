@@ -12,14 +12,7 @@
     "characters/rarity.json",
     "characters/fluttershy.json",
     "characters/spike.json",
-    "characters/honeybolt.json",
-    "characters/crescent.json",
-    "characters/starlight.json",
-    "characters/trixie.json",
-    "characters/lightningdust.json",
-    "characters/derpy.json",
-    "characters/pipp.json",
-    "characters/izzy.json"
+    "characters/derpy.json"
   ],
   "stages": [
     "stages/ponyville.json",

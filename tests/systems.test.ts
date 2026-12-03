@@ -96,23 +96,23 @@ describe('economy', () => {
     const eco = new EconomyManager(store, reg, new HookRegistry());
     eco.clock.setOverride('2026-06-15'); // no holiday
     expect(eco.isCharacterUnlocked('twilight')).toBe(true);
-    expect(eco.isCharacterUnlocked('trixie')).toBe(false);
-    expect(eco.unlockCharacter('trixie')).toEqual({ ok: false, reason: 'funds' });
+    expect(eco.isCharacterUnlocked('derpy')).toBe(false);
+    expect(eco.unlockCharacter('derpy')).toEqual({ ok: false, reason: 'funds' });
     const { total } = eco.awardMatch({ mode: 'versus', won: true, vsCpu: true, playerCharacter: 'twilight', perfectRounds: 1, maxCombo: 14, finishedWithAwakening: false, awakenings: 0, transitions: 0 });
     expect(total).toBe(40 + 80 + 50 + 20 + 150);
-    eco.earn(1200 - eco.balance, 'test');
-    expect(eco.unlockCharacter('trixie')).toEqual({ ok: true });
-    expect(eco.balance).toBe(0);
-    expect(eco.isCharacterUnlocked('trixie')).toBe(true);
+    eco.earn(1000, 'test');
+    const funds = eco.balance;
+    expect(eco.unlockCharacter('derpy')).toEqual({ ok: true });
+    expect(eco.balance).toBe(funds - 1000);
+    expect(eco.isCharacterUnlocked('derpy')).toBe(true);
     expect(store.profile.achievements['first_blood']).toBeDefined();
 
     eco.clock.setOverride('2026-12-10'); // Hearth's Warming
     const w = eco.activeEvents()[0]!;
-    const gift = w.holiday.gifts.find((g) => g.giftId === 'hw_starlight')!;
-    expect(eco.isCharacterUnlocked('starlight')).toBe(false);
+    const gift = w.holiday.gifts.find((g) => g.giftId === 'hw_stocking')!;
     expect(eco.claimGift(w, gift)).not.toBeNull();
     expect(eco.claimGift(w, gift)).toBeNull();
-    expect(eco.isCharacterUnlocked('starlight')).toBe(true);
+    expect(w.holiday.gifts.some((g) => g.giftId === 'hw_derpy' && g.id === 'derpy')).toBe(true);
     const before = eco.balance;
     expect(eco.earn(100, 'test')).toBe(150); // 1.5x holiday
     expect(eco.balance).toBe(before + 150);

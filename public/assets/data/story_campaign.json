@@ -82,7 +82,7 @@
     },
     {
       "id": "ch2b",
-      "title": "Storm Over Cloudsdale",
+      "title": "Return to Sender",
       "requires": [
         "ch1"
       ],
@@ -91,13 +91,13 @@
       ],
       "beatsBefore": [
         {
-          "speaker": "Lightning Dust",
-          "text": "The weather team's mine today. Rules are for slowpokes!"
+          "speaker": "Derpy",
+          "text": "I just don't know what went wrong! I delivered a music box to Cloudsdale and now everypony's cranky... including me!"
         }
       ],
       "fight": {
         "player": "twilight",
-        "opponent": "lightningdust",
+        "opponent": "derpy",
         "stage": "cloudsdale",
         "difficulty": 4,
         "modifiers": {
@@ -106,30 +106,30 @@
       },
       "beatsAfter": [
         {
-          "speaker": "Lightning Dust",
-          "text": "Okay, okay. Some showpony with a music box flew by, headed for Canterlot."
+          "speaker": "Derpy",
+          "text": "Oh! The return address says Canterlot. Somepony wanted that box gone. Sorry about the bonk!"
         }
       ],
       "reward": {
         "type": "character",
-        "id": "lightningdust"
+        "id": "derpy"
       }
     },
     {
       "id": "ch3",
-      "title": "The Great and Grumpy",
+      "title": "The Greedy and Grumpy",
       "requires": [
         "ch1"
       ],
       "beatsBefore": [
         {
-          "speaker": "Trixie",
-          "text": "The Great and Powerful Trixie found this music box fair and square! If it makes ponies grumpy, that's showbiz!"
+          "speaker": "Spike",
+          "text": "The music box is MINE! Shiny, grumpy, and MINE! Every gem in Canterlot is MINE too!"
         }
       ],
       "fight": {
         "player": "twilight",
-        "opponent": "trixie",
+        "opponent": "spike",
         "stage": "canterlot",
         "difficulty": 6,
         "modifiers": {
@@ -147,8 +147,8 @@
         }
       ],
       "reward": {
-        "type": "character",
-        "id": "trixie"
+        "type": "currency",
+        "amount": 500
       }
     }
   ]

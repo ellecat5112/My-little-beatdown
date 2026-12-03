@@ -124,7 +124,7 @@ rebuilt by `npm run sprites -- bake` (never edit it by hand; it is idempotent):
   `legLine`, and `scripts/lib/poses.ts` lists the body tilt and leg angles of
   every standard pose. A pony that defines (or inherits from its parent
   character) its own `derive` recipe for a pose keeps that recipe instead.
-- **Variant ponies** (`starlight.*`, `trixie.*`, ...): `scripts/lib/variantArt.ts`
+- **Variant ponies** (`derpy.*`): `scripts/lib/variantArt.ts`
   takes the base pony's frames, paints over the old cutie mark and stamps
   accessories that follow the head and body. Frames stay in the base pony's
   colours so the variant's palettes keep working; accessory colours are fixed.
@@ -356,7 +356,7 @@ without changing the saved balance.
     "beatsBefore": [ { "speaker": "Applejack", "text": "...", "portrait": "applejack" } ],
     "fight": { "player": "twilight", "opponent": "applejack", "stage": "sweet_apple_acres", "difficulty": 5,
                "modifiers": { "startingMeter": 100, "opponentAwakened": false } },
-    "beatsAfter": [ ... ], "reward": { "type": "character", "id": "trixie" } } ] }
+    "beatsAfter": [ ... ], "reward": { "type": "character", "id": "derpy" } } ] }
 ```
 
 A chapter becomes available once every chapter in its `requires` list is

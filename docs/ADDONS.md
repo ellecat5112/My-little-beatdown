@@ -98,7 +98,7 @@ The file formats are the same as core content. See
   (`winter.icicle0`).
 - **Characters** may `extends` the core template `base_pony` (standard
   movement, normals, throws and every derived pose) or an existing pony, as
-  Frostbite does with Honeybolt, and then override palettes, sprites and
+  Frostbite does with Derpy, and then override palettes, sprites and
   moves. Give them `groups` that exist in some matchup chart, either core or
   your own, and an `announce` pronunciation if the name is unusual.
 - **Palettes** for existing sheet characters are colour-swap maps

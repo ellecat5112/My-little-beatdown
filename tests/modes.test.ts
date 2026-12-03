@@ -135,7 +135,7 @@ describe('match drivers', () => {
 
   it('net test driver keeps both peers in sync under latency', async () => {
     const reg = await loadRegistry();
-    const ctx = makeCtx(reg, ['twilight', 'trixie']);
+    const ctx = makeCtx(reg, ['twilight', 'derpy']);
     let now = 0;
     const realNow = performance.now.bind(performance);
     // Drive the simulated link with virtual time.
@@ -221,11 +221,11 @@ describe('GameModeController', () => {
     expect(eco.profile.story.completed).toContain('ch1');
     expect(modes.storyAvailable()).toEqual(expect.arrayContaining(['ch1', 'ch2a', 'ch2b']));
     // ch2b rewards a character unlock.
-    expect(eco.isCharacterUnlocked('lightningdust')).toBe(false);
+    expect(eco.isCharacterUnlocked('derpy')).toBe(false);
     modes.startStory('ch2b');
     modes.next();
     modes.reportMatch(win);
-    expect(eco.isCharacterUnlocked('lightningdust')).toBe(true);
+    expect(eco.isCharacterUnlocked('derpy')).toBe(true);
   });
 
   it('versus pays out; CPU-only matches do not', async () => {

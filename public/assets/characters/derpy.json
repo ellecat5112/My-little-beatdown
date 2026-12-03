@@ -3,8 +3,8 @@
   "id": "derpy",
   "name": "Derpy",
   "title": "Mail Mare",
-  "description": "Ponyville's clumsiest (and kindest) mail carrier. Honeybolt's moves, except the bolts are muffins.",
-  "extends": "honeybolt",
+  "description": "Ponyville's clumsiest (and kindest) mail carrier. Her moves come with muffins.",
+  "extends": "base_pony",
   "groups": [
     "friends",
     "pegasus"
@@ -19,14 +19,58 @@
     "technique": 2
   },
   "stats": {
-    "maxHp": 1040
+    "maxHp": 1040,
+    "walkSpeed": 1.65,
+    "dashSpeed": 4.3,
+    "jumpVelocity": 5.8,
+    "airJumps": 1,
+    "flight": {
+      "mode": "hover",
+      "speed": 1.5,
+      "maxFrames": 80
+    }
   },
   "sprite": {
     "type": "sheet",
     "atlas": "equestria",
     "prefix": "derpy.",
-    "emblem": "derpy.mark"
+    "emblem": "derpy.mark",
+    "anchors": {
+      "head": [
+        12,
+        -34
+      ],
+      "horn": [
+        18,
+        -46
+      ],
+      "magic": "#ffd21f"
+    },
+    "derive": {
+      "charged": {
+        "from": "cast1",
+        "ops": [
+          {
+            "op": "glow",
+            "at": "head",
+            "r": 3,
+            "color": "#fff6a0"
+          }
+        ]
+      }
+    }
   },
+  "resources": [
+    {
+      "id": "meter",
+      "name": "Magic",
+      "kind": "meter",
+      "max": 3000,
+      "start": 0,
+      "segments": 3,
+      "color": "#ffd21f"
+    }
+  ],
   "palettes": [
     {
       "id": "default",
@@ -59,6 +103,124 @@
     }
   ],
   "animations": {
+    "a_bolt": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 7
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "bolt",
+          "sfx": "zap"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 16
+        }
+      ]
+    },
+    "a_thunderdive": {
+      "frames": [
+        {
+          "sprite": "dive",
+          "ticks": 4,
+          "velocity": [
+            0,
+            0.5
+          ]
+        },
+        {
+          "sprite": "dive",
+          "ticks": 30,
+          "velocity": [
+            4,
+            -5
+          ],
+          "hit": [
+            [
+              0,
+              -22,
+              26,
+              22
+            ]
+          ],
+          "vfx": "sparkle"
+        }
+      ]
+    },
+    "a_stormkick": {
+      "frames": [
+        {
+          "sprite": "rise0",
+          "ticks": 3
+        },
+        {
+          "sprite": "airbuck",
+          "ticks": 5,
+          "velocity": [
+            1,
+            5
+          ],
+          "hit": [
+            [
+              -6,
+              -44,
+              30,
+              32
+            ]
+          ],
+          "hitGroup": 0,
+          "sfx": "zap"
+        },
+        {
+          "sprite": "airbuck",
+          "ticks": 5,
+          "hit": [
+            [
+              -6,
+              -48,
+              30,
+              32
+            ]
+          ],
+          "hitGroup": 1
+        },
+        {
+          "sprite": "fall",
+          "ticks": 18
+        }
+      ]
+    },
+    "a_storm": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 10
+        },
+        {
+          "sprite": "charged",
+          "ticks": 6,
+          "spawn": "skybolt",
+          "sfx": "zap"
+        },
+        {
+          "sprite": "charged",
+          "ticks": 6,
+          "spawn": "skybolt"
+        },
+        {
+          "sprite": "charged",
+          "ticks": 6,
+          "spawn": "skybolt"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 20
+        }
+      ]
+    },
     "p_bolt": {
       "loop": true,
       "frames": [
@@ -74,6 +236,79 @@
         {
           "sprite": "fx.muffin",
           "ticks": 60
+        }
+      ]
+    },
+    "a_hb_tc1": {
+      "frames": [
+        {
+          "sprite": "jab0",
+          "ticks": 4
+        },
+        {
+          "sprite": "strike1",
+          "ticks": 3,
+          "hit": [
+            [
+              12,
+              -34,
+              22,
+              16
+            ]
+          ],
+          "sfx": "hit_magic"
+        },
+        {
+          "sprite": "strike0",
+          "ticks": 11
+        }
+      ]
+    },
+    "a_hb_tc2": {
+      "frames": [
+        {
+          "sprite": "buckW",
+          "ticks": 7
+        },
+        {
+          "sprite": "buck1",
+          "ticks": 4,
+          "hit": [
+            [
+              6,
+              -36,
+              30,
+              24
+            ]
+          ],
+          "sfx": "whoosh",
+          "vfx": "shockwave"
+        },
+        {
+          "sprite": "buck3",
+          "ticks": 4
+        },
+        {
+          "sprite": "buck2",
+          "ticks": 14
+        }
+      ]
+    },
+    "a_hb_cloud": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 10
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 3,
+          "spawn": "cloudbolt",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 20
         }
       ]
     },
@@ -133,31 +368,268 @@
       ]
     }
   },
-  "commands": [
-    {
-      "name": "Muffin Bonk",
-      "input": "M",
-      "state": "dp_tc1",
-      "chainOnly": true
+  "projectiles": {
+    "bolt": {
+      "anim": "p_bolt",
+      "speed": [
+        5.4,
+        0
+      ],
+      "life": 60,
+      "durability": 1,
+      "spawnOffset": [
+        20,
+        -30
+      ],
+      "hitbox": [
+        -6,
+        -8,
+        12,
+        16
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 14,
+        "blockstun": 10,
+        "hitstop": 4,
+        "guard": "mid",
+        "pushback": 1.4,
+        "spark": "special",
+        "sfx": "zap"
+      }
     },
-    {
-      "name": "Crash Landing",
-      "input": "H",
-      "state": "dp_tc2",
-      "chainOnly": true
+    "skybolt": {
+      "anim": "p_skybolt",
+      "speed": [
+        2.4,
+        -4.4
+      ],
+      "gravity": 0.05,
+      "life": 80,
+      "durability": 2,
+      "spawnOffset": [
+        30,
+        -120
+      ],
+      "hitbox": [
+        -8,
+        -10,
+        16,
+        20
+      ],
+      "hit": {
+        "damage": 50,
+        "hitstun": 22,
+        "blockstun": 10,
+        "hitstop": 4,
+        "guard": "overhead",
+        "launch": [
+          0.4,
+          3
+        ],
+        "juggleCost": 0,
+        "minDamage": 22,
+        "spark": "super",
+        "sfx": "zap"
+      }
     },
-    {
-      "name": "Muffin Toss",
-      "input": "236L",
-      "state": "hb_bolt"
-    },
-    {
-      "name": "Muffin Shower",
-      "input": "236S",
-      "state": "hb_storm"
+    "cloudbolt": {
+      "anim": "p_bolt",
+      "speed": [
+        2.2,
+        0
+      ],
+      "life": 110,
+      "durability": 3,
+      "rehit": 12,
+      "spawnOffset": [
+        20,
+        -72
+      ],
+      "hitbox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "look": "orb",
+      "hit": {
+        "damage": 30,
+        "hitstun": 16,
+        "blockstun": 10,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1,
+        "airLaunch": [
+          0.8,
+          1.5
+        ],
+        "juggleCost": 0,
+        "minDamage": 12,
+        "spark": "special",
+        "sfx": "hit_magic"
+      }
     }
-  ],
+  },
   "states": {
+    "hb_bolt": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_bolt",
+      "cancels": [
+        "super"
+      ]
+    },
+    "hb_thunderdive": {
+      "kind": "special",
+      "posture": "air",
+      "anim": "a_thunderdive",
+      "gravity": 0,
+      "afterimage": true,
+      "hit": {
+        "damage": 55,
+        "hitstun": 16,
+        "blockstun": 10,
+        "hitstop": 7,
+        "guard": "high",
+        "pushback": 2.5,
+        "spark": "medium",
+        "sfx": "zap"
+      }
+    },
+    "hb_stormkick": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_stormkick",
+      "invuln": [
+        0,
+        5
+      ],
+      "physics": "keep",
+      "next": "fall",
+      "hits": [
+        {
+          "damage": 45,
+          "hitstun": 20,
+          "blockstun": 10,
+          "hitstop": 5,
+          "guard": "mid",
+          "launch": [
+            0.5,
+            5
+          ],
+          "airLaunch": [
+            0.5,
+            4
+          ],
+          "juggleCost": 0,
+          "spark": "light"
+        },
+        {
+          "damage": 50,
+          "hitstun": 24,
+          "blockstun": 12,
+          "hitstop": 8,
+          "guard": "mid",
+          "airLaunch": [
+            1.6,
+            4
+          ],
+          "knockdown": "soft",
+          "spark": "medium"
+        }
+      ]
+    },
+    "hb_storm": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_storm",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 30,
+      "invuln": [
+        0,
+        10
+      ]
+    },
+    "2L": {
+      "kind": "normal",
+      "posture": "crouch",
+      "anim": "a_2L",
+      "chain": [
+        "hb_tc1",
+        "2L",
+        "5L",
+        "2M"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 25,
+        "hitstun": 11,
+        "blockstun": 8,
+        "hitstop": 5,
+        "guard": "low",
+        "pushback": 1.5,
+        "spark": "light"
+      }
+    },
+    "hb_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_hb_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "hb_tc2"
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1,
+        "spark": "special"
+      }
+    },
+    "hb_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_hb_tc2",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 90,
+        "hitstun": 26,
+        "blockstun": 14,
+        "hitstop": 12,
+        "guard": "mid",
+        "launch": [
+          1.5,
+          -4
+        ],
+        "groundBounce": true,
+        "shake": 6,
+        "spark": "heavy"
+      }
+    },
+    "hb_cloud": {
+      "anim": "a_hb_cloud",
+      "kind": "special",
+      "posture": "stand",
+      "cancels": [
+        "super"
+      ]
+    },
     "5L": {
       "kind": "normal",
       "posture": "stand",
@@ -226,5 +698,81 @@
         "spark": "heavy"
       }
     }
+  },
+  "commands": [
+    {
+      "name": "Muffin Bonk",
+      "input": "M",
+      "state": "dp_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Crash Landing",
+      "input": "H",
+      "state": "dp_tc2",
+      "chainOnly": true
+    },
+    {
+      "name": "Muffin Toss",
+      "input": "236L",
+      "state": "hb_bolt"
+    },
+    {
+      "name": "Muffin Shower",
+      "input": "236S",
+      "state": "hb_storm"
+    },
+    {
+      "name": "Static Hoof",
+      "input": "M",
+      "state": "hb_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Thunder Buck",
+      "input": "H",
+      "state": "hb_tc2",
+      "chainOnly": true
+    },
+    {
+      "name": "Thunder Dive",
+      "input": "j.214M",
+      "state": "hb_thunderdive"
+    },
+    {
+      "name": "Storm Kick",
+      "input": "623M",
+      "state": "hb_stormkick"
+    },
+    {
+      "name": "Cloud Burst",
+      "input": "214L",
+      "state": "hb_cloud"
+    }
+  ],
+  "cpu": {
+    "pokes": [
+      "5M",
+      "hb_bolt"
+    ],
+    "antiAir": [
+      "hb_stormkick"
+    ],
+    "zoning": [
+      "hb_bolt",
+      "hb_cloud"
+    ],
+    "combos": [
+      [
+        "5L",
+        "5M",
+        "hb_bolt"
+      ],
+      [
+        "2L",
+        "2M",
+        "hb_stormkick"
+      ]
+    ]
   }
 }

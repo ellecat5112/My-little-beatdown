@@ -2,8 +2,7 @@
 
 A fan-made **My Little Pony** fighting game, made by and for pony fans.
 Twilight, Rainbow Dash, Pinkie Pie, Applejack, Rarity, Fluttershy and Spike
-(plus two original ponies) are free from the start; rivals, guest ponies and
-the new generation are unlocked with **bits** earned by playing. Fight across
+are free from the start; Derpy is unlocked with **bits** earned by playing. Fight across
 Ponyville, Sweet Apple Acres, Canterlot, Cloudsdale, the Everfree Forest and
 Maretime Bay while a synthesized baby-dragon announcer calls the rounds.
 
@@ -35,10 +34,10 @@ community content.
 | Add-ons | `AddonLoader` with semver checks, dependency order and a hook registry (`sim.*`, `hud.draw`, `economy.*`, `match.*`) |
 | Character Select | Category tabs, matchup multipliers (Competitive/Neutral), locked cards with quick-unlock, animated previews, stat radar, Awakening preview, palettes, Strong/Weak-vs, lock-in animation |
 | Presentation | Rollback-safe VFX/SFX (event dedupe), WebAudio synth SFX and chiptune music, F1 debug overlay, F3 Perf HUD |
-| **Art (M3.5)** | A pose rig that splits each pony into body and legs and bakes 39 limb-posed fighting frames per pony (jabs, bucks, kicks, sweeps, hits, knockdowns, jumps, casts), unique sprites for the six variant ponies (Trixie's hat and cape, Starlight's star mark, Lightning Dust's goggles, Derpy's mail bag, Pipp's tiara, Izzy's flower, new cutie marks and emblems), and stage props drawn as sheet art. `npm run sprites -- bake` regenerates all of it |
+| **Art (M3.5)** | A pose rig that splits each pony into body and legs and bakes 39 limb-posed fighting frames per pony (jabs, bucks, kicks, sweeps, hits, knockdowns, jumps, casts), unique sprites for Derpy (wonky eye, bubble cutie mark, mail bag and emblem), and stage props drawn as sheet art. `npm run sprites -- bake` regenerates all of it |
 | **Release (1.0)** | Windows web installer (downloads the game from your server, shortcuts, uninstaller), self-updates on Windows/Linux and update notices on macOS, a private download page with a secret link hosted by the lobby server, uninstall from the game, app icon, crash recovery with crash reports in `logs/`, developer-only cheats, CI and a private tag-triggered release workflow, a Docker image for the server |
 | **Party & polish (M4)** | Free-for-all, 2v2 Teams and 2v2 Tag rules for 3–4 fighters (offline *Party Battle* and online rings), a full-mesh rollback session for 3–4 online fighters, mid-match reconnect with a 20 s grace period and resume from a restarted app, clean drops in bigger rings, spectator replay saving, a seekable replay viewer (timeline, round markers, pause, speed, frame step), accessibility options (colorblind HUD palettes, high-contrast HUD, reduced flashing and motion, announcer captions, simple inputs, input display) |
-| **Pony content (M3)** | Sprite-sheet pipeline (atlas JSON, derived poses, colour-swap palettes, `npm run sprites` tool), 15 ponies (9 free, 6 unlocked with bits) built from one template, 7 Equestria stages with critter/apple/lightning/icicle hazards and pony props, a formant-synth announcer in a baby-dragon voice, Equestrian holidays, friendship achievements, arcade ladders and an original story campaign |
+| **Pony content (M3)** | Sprite-sheet pipeline (atlas JSON, derived poses, colour-swap palettes, `npm run sprites` tool), 8 ponies (7 free, Derpy unlocked with bits) built from one template, 7 Equestria stages with critter/apple/lightning/icicle hazards and pony props, a formant-synth announcer in a baby-dragon voice, Equestrian holidays, friendship achievements, arcade ladders and an original story campaign |
 
 ## Quick start
 
@@ -229,7 +228,7 @@ npm run sprites -- preview twilight dash --out preview.png --scale 2      # ever
 - A browser build served over https needs a `wss://` server (a TLS reverse proxy in front of `npm run server`).
 - The fighting frames are generated, not hand-animated: the pose rig moves each pony's legs and body from its standing frame, so heads and manes don't change between poses. A hand-drawn frame added to the sheet as `<prefix>pose.<name>` (above `generatedFrom`) or named in a character's `derive` replaces a generated one without code changes.
 - The announcer is a small formant synthesizer. It sounds like a scratchy cartoon baby dragon, not like any specific voice actor, and some words are clearer than others.
-- The six variant ponies are built on their base pony's body (recoloured, with their own accessories, cutie marks and emblems), not drawn from scratch.
+- Derpy is built on a base pony's body (recoloured, with her own eye, mail bag, cutie mark and emblem), not drawn from scratch.
 - Gamepad slot assignment is chosen per session and is not saved.
 - The story modifier `hazardIntensity` is parsed but not yet applied.
 - Changing VSync applies after a restart in the desktop app. The FPS cap applies immediately.
