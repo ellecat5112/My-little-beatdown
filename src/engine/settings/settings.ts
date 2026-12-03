@@ -89,6 +89,8 @@ export interface AccessibilitySettings {
   reduceFlashing: boolean;
   /** No screen shake, afterimages, animated parallax or scrolling menu backgrounds. */
   reduceMotion: boolean;
+  /** Blood, red smears and gory bits in super cutscenes (off: sparkles and confetti instead). */
+  cutsceneGore: boolean;
   /** On-screen text for the announcer's lines (shown even with the voice off). */
   captions: boolean;
   largeCaptions: boolean;
@@ -169,6 +171,7 @@ export function defaultSettings(): Settings {
       highContrastHud: false,
       reduceFlashing: false,
       reduceMotion: false,
+      cutsceneGore: true,
       captions: false,
       largeCaptions: false,
       inputDisplay: false,

@@ -347,57 +347,6 @@
         }
       ]
     },
-    "a_ra_tc1": {
-      "frames": [
-        {
-          "sprite": "cast0",
-          "ticks": 5
-        },
-        {
-          "sprite": "cast2",
-          "ticks": 3,
-          "hit": [
-            [
-              16,
-              -40,
-              36,
-              12
-            ]
-          ],
-          "vfx": "sparkle"
-        },
-        {
-          "sprite": "cast1",
-          "ticks": 12
-        }
-      ]
-    },
-    "a_ra_tc2": {
-      "frames": [
-        {
-          "sprite": "super0",
-          "ticks": 9
-        },
-        {
-          "sprite": "cast2",
-          "ticks": 4,
-          "hit": [
-            [
-              14,
-              -46,
-              52,
-              30
-            ]
-          ],
-          "sfx": "whoosh",
-          "vfx": "sparkle"
-        },
-        {
-          "sprite": "cast1",
-          "ticks": 18
-        }
-      ]
-    },
     "a_ra_whip": {
       "frames": [
         {
@@ -420,6 +369,407 @@
         {
           "sprite": "cast1",
           "ticks": 18
+        }
+      ]
+    },
+    "a_ra_gown": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_ra_gown_cine": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 30,
+          "camera": {
+            "zoom": 1.6,
+            "focus": "self"
+          },
+          "sfx": "shimmer"
+        },
+        {
+          "sprite": "win1",
+          "ticks": 26,
+          "camera": {
+            "zoom": 1.5,
+            "focus": "self"
+          },
+          "sfx": "shimmer"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 40,
+          "camera": {
+            "zoom": 1.2,
+            "focus": "mid"
+          },
+          "sfx": "sizzle"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 26,
+          "camera": {
+            "zoom": 1.4,
+            "focus": "target"
+          },
+          "sfx": "sizzle"
+        },
+        {
+          "sprite": "win0",
+          "ticks": 28,
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "stand",
+          "ticks": 14
+        }
+      ]
+    },
+    "a_ra_critique": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 12,
+          "telegraph": [
+            [
+              8,
+              -60,
+              40,
+              60
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "walk1",
+          "ticks": 8,
+          "velocity": [
+            1.1,
+            0
+          ],
+          "throw": [
+            [
+              8,
+              -60,
+              40,
+              60
+            ]
+          ],
+          "telegraph": [
+            [
+              8,
+              -60,
+              40,
+              60
+            ]
+          ]
+        },
+        {
+          "sprite": "walk2",
+          "ticks": 8,
+          "velocity": [
+            1.1,
+            0
+          ],
+          "throw": [
+            [
+              8,
+              -60,
+              40,
+              60
+            ]
+          ],
+          "telegraph": [
+            [
+              8,
+              -60,
+              40,
+              60
+            ]
+          ]
+        },
+        {
+          "sprite": "walk1",
+          "ticks": 8,
+          "velocity": [
+            1.1,
+            0
+          ],
+          "throw": [
+            [
+              8,
+              -60,
+              40,
+              60
+            ]
+          ],
+          "telegraph": [
+            [
+              8,
+              -60,
+              40,
+              60
+            ]
+          ]
+        },
+        {
+          "sprite": "walk2",
+          "ticks": 8,
+          "velocity": [
+            1.1,
+            0
+          ],
+          "throw": [
+            [
+              8,
+              -60,
+              40,
+              60
+            ]
+          ],
+          "telegraph": [
+            [
+              8,
+              -60,
+              40,
+              60
+            ]
+          ]
+        },
+        {
+          "sprite": "walk1",
+          "ticks": 8,
+          "velocity": [
+            1.1,
+            0
+          ],
+          "throw": [
+            [
+              8,
+              -60,
+              40,
+              60
+            ]
+          ],
+          "telegraph": [
+            [
+              8,
+              -60,
+              40,
+              60
+            ]
+          ]
+        },
+        {
+          "sprite": "stand",
+          "ticks": 20,
+          "velocity": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "a_ra_critique_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 34,
+          "camera": {
+            "zoom": 1.5,
+            "focus": "mid"
+          },
+          "sfx": "rip"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 12,
+          "sfx": "hit_light"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 12,
+          "sfx": "hit_light"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 12,
+          "sfx": "hit_light"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 12,
+          "sfx": "hit_light"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 12,
+          "sfx": "hit_light"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 12,
+          "sfx": "hit_light"
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 12
+        },
+        {
+          "sprite": "throw2",
+          "ticks": 4,
+          "sfx": "rip",
+          "camera": {
+            "zoom": 1.6,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 12,
+          "sfx": "crunch"
+        },
+        {
+          "sprite": "win0",
+          "ticks": 50,
+          "camera": {
+            "zoom": 1.3,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "win1",
+          "ticks": 18,
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        }
+      ]
+    },
+    "a_ra_tc1": {
+      "frames": [
+        {
+          "sprite": "jab0",
+          "ticks": 2
+        },
+        {
+          "sprite": "jab1",
+          "ticks": 3,
+          "hit": [
+            [
+              10,
+              -28,
+              20,
+              14
+            ]
+          ]
+        },
+        {
+          "sprite": "jab0",
+          "ticks": 7
+        }
+      ]
+    },
+    "a_ra_tc2": {
+      "frames": [
+        {
+          "sprite": "strikeW",
+          "ticks": 4
+        },
+        {
+          "sprite": "strike1",
+          "ticks": 3,
+          "hit": [
+            [
+              12,
+              -34,
+              24,
+              16
+            ]
+          ],
+          "sfx": "whoosh",
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "strike2",
+          "ticks": 2
+        },
+        {
+          "sprite": "strike0",
+          "ticks": 9
+        }
+      ]
+    },
+    "a_ra_tc3": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 6
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 4,
+          "hit": [
+            [
+              10,
+              -40,
+              44,
+              30
+            ]
+          ],
+          "vfx": "magicflare",
+          "sfx": "hit_magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 16
         }
       ]
     }
@@ -634,7 +984,6 @@
       "posture": "stand",
       "anim": "a_5M",
       "chain": [
-        "ra_tc1",
         "5H",
         "2H",
         "3H"
@@ -651,49 +1000,6 @@
         "guard": "mid",
         "pushback": 2.2,
         "spark": "medium"
-      }
-    },
-    "ra_tc1": {
-      "kind": "command",
-      "posture": "stand",
-      "anim": "a_ra_tc1",
-      "cancels": [
-        "special",
-        "super"
-      ],
-      "chain": [
-        "ra_tc2"
-      ],
-      "hit": {
-        "damage": 42,
-        "hitstun": 17,
-        "blockstun": 12,
-        "hitstop": 5,
-        "guard": "mid",
-        "pushback": 1,
-        "spark": "special"
-      }
-    },
-    "ra_tc2": {
-      "kind": "command",
-      "posture": "stand",
-      "anim": "a_ra_tc2",
-      "cancels": [
-        "special",
-        "super"
-      ],
-      "hit": {
-        "damage": 80,
-        "hitstun": 30,
-        "blockstun": 14,
-        "hitstop": 12,
-        "guard": "mid",
-        "launch": [
-          -1.2,
-          4.2
-        ],
-        "shake": 4,
-        "spark": "special"
       }
     },
     "ra_whip": {
@@ -717,19 +1023,200 @@
         ],
         "spark": "special"
       }
+    },
+    "5L": {
+      "kind": "normal",
+      "posture": "stand",
+      "anim": "a_5L",
+      "chain": [
+        "ra_tc1",
+        "5L",
+        "5M",
+        "2L",
+        "2M"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 30,
+        "hitstun": 12,
+        "blockstun": 8,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1.6,
+        "spark": "light"
+      }
+    },
+    "ra_gown": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_ra_gown",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "ra_gown_cine"
+      }
+    },
+    "ra_gown_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_ra_gown_cine",
+      "invuln": [
+        0,
+        174
+      ],
+      "cinematic": "rarityGown",
+      "throw": {
+        "techWindow": 0,
+        "damage": 320,
+        "launch": [
+          1.4,
+          4.4
+        ],
+        "holdFrames": 150,
+        "hold": "inPlace"
+      }
+    },
+    "ra_critique": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_ra_critique",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        52
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "ra_critique_cine"
+      },
+      "friction": 0
+    },
+    "ra_critique_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_ra_critique_cine",
+      "invuln": [
+        0,
+        212
+      ],
+      "cinematic": "rarityCritique",
+      "throw": {
+        "techWindow": 0,
+        "damage": 400,
+        "launch": [
+          1.4,
+          3.4
+        ],
+        "holdFrames": 190,
+        "hold": "inPlace"
+      }
+    },
+    "ra_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_ra_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "ra_tc2"
+      ],
+      "hit": {
+        "damage": 22,
+        "hitstun": 13,
+        "blockstun": 8,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 0.5,
+        "spark": "light"
+      }
+    },
+    "ra_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_ra_tc2",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "ra_tc3"
+      ],
+      "hit": {
+        "damage": 45,
+        "hitstun": 16,
+        "blockstun": 11,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 0.8,
+        "spark": "medium"
+      }
+    },
+    "ra_tc3": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_ra_tc3",
+      "cancels": [
+        "super"
+      ],
+      "hit": {
+        "damage": 90,
+        "hitstun": 24,
+        "blockstun": 15,
+        "hitstop": 11,
+        "guard": "mid",
+        "launch": [
+          3.8,
+          4
+        ],
+        "knockdown": "soft",
+        "shake": 4,
+        "spark": "special",
+        "sfx": "hit_magic"
+      }
     }
   },
   "commands": [
     {
-      "name": "Needle Point",
-      "input": "M",
+      "name": "Measure",
+      "input": "L",
       "state": "ra_tc1",
       "chainOnly": true
     },
     {
-      "name": "Bolt of Fabric",
-      "input": "H",
+      "name": "Cut",
+      "input": "M",
       "state": "ra_tc2",
+      "chainOnly": true
+    },
+    {
+      "name": "Stitch",
+      "input": "H",
+      "state": "ra_tc3",
       "chainOnly": true
     },
     {
@@ -758,9 +1245,15 @@
       "state": "ra_whip"
     },
     {
-      "name": "Gem Storm",
+      "name": "The Critique",
       "input": "236S",
-      "state": "ra_gemstorm"
+      "state": "ra_critique",
+      "requiresAwakening": true
+    },
+    {
+      "name": "Haute Couture Inferno",
+      "input": "236S",
+      "state": "ra_gown"
     }
   ],
   "awakening": {
@@ -794,8 +1287,9 @@
     "combos": [
       [
         "5L",
-        "5M",
-        "ra_gem"
+        "ra_tc1",
+        "ra_tc2",
+        "ra_tc3"
       ],
       [
         "2L",

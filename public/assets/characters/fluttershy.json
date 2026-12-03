@@ -3,7 +3,7 @@
   "id": "fluttershy",
   "name": "Fluttershy",
   "title": "Element of Kindness",
-  "description": "A gentle pegasus who lets her animal friends do the fighting: Angel's kicks, a stunning Stare and a calming hover. Pushed too far she becomes Flutterbat.",
+  "description": "Shy, gentle and very well connected: Angel, bunnies and squirrels fight for her while she hides. Her friends include a bear. And a dragon.",
   "extends": "base_pony",
   "groups": [
     "mane6",
@@ -81,6 +81,13 @@
       "p_angel1": {
         "from": "angel1"
       }
+    },
+    "cells": {
+      "bunny0": "critters.pink0",
+      "bunny1": "critters.pink1",
+      "bunny2": "critters.pink2",
+      "squirrel0": "critters.brown0",
+      "squirrel1": "critters.brown1"
     }
   },
   "resources": [
@@ -346,6 +353,338 @@
           "ticks": 20
         }
       ]
+    },
+    "p_bunny": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "bunny0",
+          "ticks": 4
+        },
+        {
+          "sprite": "bunny1",
+          "ticks": 4
+        },
+        {
+          "sprite": "bunny2",
+          "ticks": 4
+        }
+      ]
+    },
+    "p_squirrel": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "squirrel0",
+          "ticks": 5
+        },
+        {
+          "sprite": "squirrel1",
+          "ticks": 5
+        }
+      ]
+    },
+    "a_fs_bunnies": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 10
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 4,
+          "spawn": "bunny",
+          "sfx": "boing"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 6,
+          "spawn": "bunny_far"
+        },
+        {
+          "sprite": "cast0",
+          "ticks": 16
+        }
+      ]
+    },
+    "a_fs_critters": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 12
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 4,
+          "spawn": "squirrel",
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 20
+        }
+      ]
+    },
+    "a_fs_hide": {
+      "frames": [
+        {
+          "sprite": "crouchblock",
+          "ticks": 4
+        },
+        {
+          "sprite": "crouchblock",
+          "ticks": 26,
+          "invuln": true,
+          "hurt": []
+        },
+        {
+          "sprite": "crouch",
+          "ticks": 10
+        },
+        {
+          "sprite": "stand",
+          "ticks": 6
+        }
+      ]
+    },
+    "a_fs_bear": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              240,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              240,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              240,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_fs_bear_cine": {
+      "frames": [
+        {
+          "sprite": "win1",
+          "ticks": 4,
+          "camera": {
+            "zoom": 1.6,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "win1",
+          "ticks": 30,
+          "sfx": "scream",
+          "camera": {
+            "zoom": 1.7,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "block",
+          "ticks": 26,
+          "sfx": "roar",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "block",
+          "ticks": 8,
+          "sfx": "crunch"
+        },
+        {
+          "sprite": "crouchblock",
+          "ticks": 8,
+          "sfx": "crunch"
+        },
+        {
+          "sprite": "block",
+          "ticks": 8,
+          "sfx": "crunch"
+        },
+        {
+          "sprite": "crouchblock",
+          "ticks": 8,
+          "sfx": "crunch"
+        },
+        {
+          "sprite": "block",
+          "ticks": 8,
+          "sfx": "crunch"
+        },
+        {
+          "sprite": "crouchblock",
+          "ticks": 8,
+          "sfx": "crunch"
+        },
+        {
+          "sprite": "block",
+          "ticks": 8,
+          "sfx": "crunch"
+        },
+        {
+          "sprite": "crouchblock",
+          "ticks": 8,
+          "sfx": "crunch"
+        },
+        {
+          "sprite": "block",
+          "ticks": 8,
+          "sfx": "crunch"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 24,
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 18,
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        }
+      ]
+    },
+    "a_fs_horde": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              300,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              300,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              300,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_fs_horde_cine": {
+      "frames": [
+        {
+          "sprite": "win0",
+          "ticks": 22,
+          "camera": {
+            "zoom": 1.4,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "win1",
+          "ticks": 50,
+          "sfx": "rumble",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win1",
+          "ticks": 40,
+          "sfx": "rumble"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 34,
+          "sfx": "roar",
+          "camera": {
+            "zoom": 1.1,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "block",
+          "ticks": 30,
+          "sfx": "fire",
+          "camera": {
+            "zoom": 1.4,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "block",
+          "ticks": 24,
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 14,
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        }
+      ]
     }
   },
   "projectiles": {
@@ -410,6 +749,97 @@
         "minDamage": 25,
         "spark": "special",
         "sfx": "boing"
+      }
+    },
+    "bunny": {
+      "anim": "p_bunny",
+      "speed": [
+        2.8,
+        0
+      ],
+      "life": 110,
+      "durability": 1,
+      "spawnOffset": [
+        14,
+        0
+      ],
+      "hitbox": [
+        -6,
+        -14,
+        12,
+        14
+      ],
+      "hit": {
+        "damage": 30,
+        "hitstun": 16,
+        "blockstun": 10,
+        "hitstop": 5,
+        "guard": "low",
+        "pushback": 1,
+        "spark": "light",
+        "sfx": "boing"
+      }
+    },
+    "bunny_far": {
+      "anim": "p_bunny",
+      "speed": [
+        3.6,
+        0
+      ],
+      "life": 110,
+      "durability": 1,
+      "spawnOffset": [
+        6,
+        0
+      ],
+      "hitbox": [
+        -6,
+        -14,
+        12,
+        14
+      ],
+      "hit": {
+        "damage": 30,
+        "hitstun": 16,
+        "blockstun": 10,
+        "hitstop": 5,
+        "guard": "low",
+        "pushback": 1.4,
+        "spark": "light",
+        "sfx": "boing"
+      }
+    },
+    "squirrel": {
+      "anim": "p_squirrel",
+      "speed": [
+        2.4,
+        4.4
+      ],
+      "gravity": 0.17,
+      "life": 130,
+      "durability": 1,
+      "spawnOffset": [
+        12,
+        -30
+      ],
+      "hitbox": [
+        -7,
+        -7,
+        14,
+        14
+      ],
+      "hit": {
+        "damage": 55,
+        "hitstun": 20,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "overhead",
+        "airLaunch": [
+          1,
+          3
+        ],
+        "spark": "medium",
+        "sfx": "chomp"
       }
     }
   },
@@ -566,6 +996,119 @@
         ],
         "spark": "light"
       }
+    },
+    "fs_bunnies": {
+      "anim": "a_fs_bunnies",
+      "kind": "special",
+      "posture": "stand",
+      "cancels": [
+        "super"
+      ]
+    },
+    "fs_critters": {
+      "anim": "a_fs_critters",
+      "kind": "special",
+      "posture": "stand",
+      "cancels": [
+        "super"
+      ]
+    },
+    "fs_hide": {
+      "anim": "a_fs_hide",
+      "kind": "special",
+      "posture": "crouch",
+      "invuln": [
+        4,
+        30
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ]
+    },
+    "fs_bear": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_fs_bear",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "fs_bear_cine"
+      }
+    },
+    "fs_bear_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_fs_bear_cine",
+      "invuln": [
+        0,
+        184
+      ],
+      "cinematic": "flutterBear",
+      "throw": {
+        "techWindow": 0,
+        "damage": 320,
+        "launch": [
+          1.4,
+          4
+        ],
+        "holdFrames": 160,
+        "hold": "inPlace"
+      }
+    },
+    "fs_horde": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_fs_horde",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 30,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "fs_horde_cine"
+      }
+    },
+    "fs_horde_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_fs_horde_cine",
+      "invuln": [
+        0,
+        224
+      ],
+      "cinematic": "flutterHorde",
+      "throw": {
+        "techWindow": 0,
+        "damage": 400,
+        "launch": [
+          1.4,
+          4
+        ],
+        "holdFrames": 200,
+        "hold": "inPlace"
+      }
     }
   },
   "commands": [
@@ -602,9 +1145,30 @@
       "state": "fs_yay"
     },
     {
-      "name": "Critter Stampede",
+      "name": "Bunny Brigade",
+      "input": "236M",
+      "state": "fs_bunnies"
+    },
+    {
+      "name": "Critter Toss",
+      "input": "236H",
+      "state": "fs_critters"
+    },
+    {
+      "name": "Hide Away",
+      "input": "214H",
+      "state": "fs_hide"
+    },
+    {
+      "name": "The Whole Forest",
       "input": "236S",
-      "state": "fs_stampede"
+      "state": "fs_horde",
+      "requiresAwakening": true
+    },
+    {
+      "name": "Bear Necessity",
+      "input": "236S",
+      "state": "fs_bear"
     }
   ],
   "awakening": {
@@ -628,14 +1192,17 @@
   "cpu": {
     "pokes": [
       "5M",
-      "fs_angel"
+      "fs_angel",
+      "fs_bunnies"
     ],
     "antiAir": [
       "fs_breeze",
       "fs_yay"
     ],
     "zoning": [
-      "fs_angel"
+      "fs_angel",
+      "fs_bunnies",
+      "fs_critters"
     ],
     "combos": [
       [

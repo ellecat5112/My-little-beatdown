@@ -182,6 +182,12 @@ bake so the generated copy is skipped or overwritten.
   launch). See Twilight's `tw_spike` / `tw_spike_cine`.
 - `cinematic`: names a scripted cutscene the renderer draws during the state
   (`src/engine/render/cinematics.ts`), e.g. `spikeGrowth`, `friendshipBlast`.
+  The Mane 6 supers live in `cineMane.ts`: `ajTree`, `ajBarrage`,
+  `rarityGown`, `rarityCritique`, `flutterBear`, `flutterHorde`,
+  `pinkieBalloons`, `pinkieTank`, `dashRainboom`, `dashTornado`. Each one's
+  hold time must match its `*_cine` state's `throw.holdFrames` (a test checks).
+  Cutscenes can hide, move, spin, squash or tint either fighter; blood and
+  smears follow the Cutscene Gore setting (Settings > Accessibility).
 
 ### Hit
 

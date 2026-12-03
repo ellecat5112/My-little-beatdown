@@ -3,7 +3,7 @@
   "id": "dash",
   "name": "Rainbow Dash",
   "title": "Element of Loyalty",
-  "description": "The fastest flier in Equestria: wing-fuelled hover, an air dash, a rainbow rush and Tank dropping in from above. Awakening makes her 20% cooler.",
+  "description": "The fastest flyer in Equestria: lots of light, lightning-fast hits instead of big ones. Her supers hit at the speed of sound.",
   "extends": "base_pony",
   "groups": [
     "mane6",
@@ -419,86 +419,6 @@
         }
       ]
     },
-    "a_rd_tc1": {
-      "frames": [
-        {
-          "sprite": "jab0",
-          "ticks": 2
-        },
-        {
-          "sprite": "jab1",
-          "ticks": 2,
-          "hit": [
-            [
-              10,
-              -28,
-              20,
-              14
-            ]
-          ]
-        },
-        {
-          "sprite": "jab2",
-          "ticks": 2,
-          "hit": [
-            [
-              10,
-              -24,
-              22,
-              14
-            ]
-          ],
-          "hitGroup": 1
-        },
-        {
-          "sprite": "jab1",
-          "ticks": 2,
-          "hit": [
-            [
-              10,
-              -30,
-              22,
-              14
-            ]
-          ],
-          "hitGroup": 2
-        },
-        {
-          "sprite": "jab0",
-          "ticks": 8
-        }
-      ]
-    },
-    "a_rd_tc2": {
-      "frames": [
-        {
-          "sprite": "riseM",
-          "ticks": 4
-        },
-        {
-          "sprite": "rise1",
-          "ticks": 4,
-          "hit": [
-            [
-              0,
-              -64,
-              26,
-              40
-            ]
-          ],
-          "velocity": [
-            1,
-            0
-          ],
-          "sfx": "whoosh",
-          "vfx": "rainbow"
-        },
-        {
-          "sprite": "rise1",
-          "ticks": 16
-        }
-      ]
-    },
     "a_rd_slash": {
       "frames": [
         {
@@ -531,6 +451,497 @@
             0,
             0
           ]
+        }
+      ]
+    },
+    "a_rd_machjab": {
+      "frames": [
+        {
+          "sprite": "charge",
+          "ticks": 4
+        },
+        {
+          "sprite": "jab1",
+          "ticks": 2,
+          "velocity": [
+            3.4,
+            0
+          ],
+          "hit": [
+            [
+              8,
+              -32,
+              24,
+              18
+            ]
+          ],
+          "hitGroup": 0,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "jab2",
+          "ticks": 2,
+          "velocity": [
+            0.8,
+            0
+          ],
+          "hit": [
+            [
+              8,
+              -32,
+              24,
+              18
+            ]
+          ],
+          "hitGroup": 1
+        },
+        {
+          "sprite": "jab1",
+          "ticks": 2,
+          "velocity": [
+            0.8,
+            0
+          ],
+          "hit": [
+            [
+              8,
+              -32,
+              24,
+              18
+            ]
+          ],
+          "hitGroup": 2,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "jab2",
+          "ticks": 2,
+          "velocity": [
+            0.8,
+            0
+          ],
+          "hit": [
+            [
+              8,
+              -32,
+              24,
+              18
+            ]
+          ],
+          "hitGroup": 3
+        },
+        {
+          "sprite": "jab1",
+          "ticks": 2,
+          "velocity": [
+            0.8,
+            0
+          ],
+          "hit": [
+            [
+              8,
+              -32,
+              24,
+              18
+            ]
+          ],
+          "hitGroup": 4,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "jab2",
+          "ticks": 2,
+          "velocity": [
+            0.8,
+            0
+          ],
+          "hit": [
+            [
+              8,
+              -32,
+              24,
+              18
+            ]
+          ],
+          "hitGroup": 5
+        },
+        {
+          "sprite": "jab1",
+          "ticks": 2,
+          "velocity": [
+            0.8,
+            0
+          ],
+          "hit": [
+            [
+              8,
+              -32,
+              24,
+              18
+            ]
+          ],
+          "hitGroup": 6,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "jab2",
+          "ticks": 2,
+          "velocity": [
+            0.8,
+            0
+          ],
+          "hit": [
+            [
+              8,
+              -32,
+              24,
+              18
+            ]
+          ],
+          "hitGroup": 7
+        },
+        {
+          "sprite": "jab0",
+          "ticks": 12,
+          "velocity": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "a_rd_boom": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              300,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              300,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              300,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_rd_boom_cine": {
+      "frames": [
+        {
+          "sprite": "jump",
+          "ticks": 18,
+          "sfx": "whoosh",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "stand",
+          "ticks": 16
+        },
+        {
+          "sprite": "stand",
+          "ticks": 30,
+          "sfx": "rumble",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "stand",
+          "ticks": 20,
+          "sfx": "rainboom"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 12,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "stomp2",
+          "ticks": 40,
+          "sfx": "splat",
+          "camera": {
+            "zoom": 1.4,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "jump",
+          "ticks": 14,
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 16
+        }
+      ]
+    },
+    "a_rd_tornado": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              300,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              300,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              300,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_rd_tornado_cine": {
+      "frames": [
+        {
+          "sprite": "stand",
+          "ticks": 24,
+          "camera": {
+            "zoom": 1.3,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 10,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 42,
+          "sfx": "whoosh",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "stand",
+          "ticks": 72,
+          "sfx": "rumble",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "stand",
+          "ticks": 28,
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "stand",
+          "ticks": 14,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.3,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "win1",
+          "ticks": 24,
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        }
+      ]
+    },
+    "a_rd_tc1": {
+      "frames": [
+        {
+          "sprite": "jab0",
+          "ticks": 1
+        },
+        {
+          "sprite": "jab1",
+          "ticks": 2,
+          "hit": [
+            [
+              10,
+              -30,
+              22,
+              14
+            ]
+          ],
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "jab0",
+          "ticks": 5
+        }
+      ]
+    },
+    "a_rd_tc3": {
+      "frames": [
+        {
+          "sprite": "jab0",
+          "ticks": 1
+        },
+        {
+          "sprite": "jab2",
+          "ticks": 2,
+          "hit": [
+            [
+              10,
+              -27,
+              22,
+              14
+            ]
+          ],
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "jab0",
+          "ticks": 5
+        }
+      ]
+    },
+    "a_rd_tc4": {
+      "frames": [
+        {
+          "sprite": "jab0",
+          "ticks": 1
+        },
+        {
+          "sprite": "jab1",
+          "ticks": 2,
+          "hit": [
+            [
+              10,
+              -24,
+              22,
+              14
+            ]
+          ],
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "jab0",
+          "ticks": 5
+        }
+      ]
+    },
+    "a_rd_tc5": {
+      "frames": [
+        {
+          "sprite": "jab0",
+          "ticks": 1
+        },
+        {
+          "sprite": "jab2",
+          "ticks": 2,
+          "hit": [
+            [
+              10,
+              -30,
+              22,
+              14
+            ]
+          ],
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "jab0",
+          "ticks": 5
+        }
+      ]
+    },
+    "a_rd_tc2": {
+      "frames": [
+        {
+          "sprite": "riseM",
+          "ticks": 3
+        },
+        {
+          "sprite": "rise1",
+          "ticks": 4,
+          "hit": [
+            [
+              0,
+              -64,
+              26,
+              40
+            ]
+          ],
+          "velocity": [
+            1,
+            0
+          ],
+          "sfx": "whoosh",
+          "vfx": "rainbow"
+        },
+        {
+          "sprite": "rise1",
+          "ticks": 14
         }
       ]
     }
@@ -779,72 +1190,6 @@
         "spark": "light"
       }
     },
-    "rd_tc1": {
-      "kind": "command",
-      "posture": "stand",
-      "anim": "a_rd_tc1",
-      "cancels": [
-        "special",
-        "super"
-      ],
-      "chain": [
-        "rd_tc2"
-      ],
-      "afterimage": true,
-      "hits": [
-        {
-          "damage": 14,
-          "hitstun": 13,
-          "blockstun": 8,
-          "hitstop": 5,
-          "guard": "mid",
-          "pushback": 0.4,
-          "spark": "light"
-        },
-        {
-          "damage": 14,
-          "hitstun": 13,
-          "blockstun": 8,
-          "hitstop": 5,
-          "guard": "mid",
-          "pushback": 0.4,
-          "spark": "light"
-        },
-        {
-          "damage": 20,
-          "hitstun": 15,
-          "blockstun": 9,
-          "hitstop": 5,
-          "guard": "mid",
-          "pushback": 1,
-          "spark": "medium"
-        }
-      ]
-    },
-    "rd_tc2": {
-      "kind": "command",
-      "posture": "stand",
-      "anim": "a_rd_tc2",
-      "cancels": [
-        "special",
-        "super"
-      ],
-      "jumpCancel": true,
-      "hit": {
-        "damage": 85,
-        "hitstun": 28,
-        "blockstun": 14,
-        "hitstop": 11,
-        "guard": "mid",
-        "launch": [
-          0.8,
-          6.8
-        ],
-        "juggleCost": 2,
-        "shake": 4,
-        "spark": "heavy"
-      }
-    },
     "rd_slash": {
       "anim": "a_rd_slash",
       "kind": "special",
@@ -868,13 +1213,311 @@
         "spark": "heavy",
         "shake": 3
       }
+    },
+    "rd_machjab": {
+      "anim": "a_rd_machjab",
+      "kind": "special",
+      "posture": "stand",
+      "afterimage": true,
+      "friction": 0,
+      "cancels": [
+        "super"
+      ],
+      "hits": [
+        {
+          "damage": 9,
+          "hitstun": 12,
+          "blockstun": 6,
+          "hitstop": 2,
+          "guard": "mid",
+          "pushback": 0.15,
+          "spark": "light"
+        },
+        {
+          "damage": 9,
+          "hitstun": 12,
+          "blockstun": 6,
+          "hitstop": 2,
+          "guard": "mid",
+          "pushback": 0.15,
+          "spark": "light"
+        },
+        {
+          "damage": 9,
+          "hitstun": 12,
+          "blockstun": 6,
+          "hitstop": 2,
+          "guard": "mid",
+          "pushback": 0.15,
+          "spark": "light"
+        },
+        {
+          "damage": 9,
+          "hitstun": 12,
+          "blockstun": 6,
+          "hitstop": 2,
+          "guard": "mid",
+          "pushback": 0.15,
+          "spark": "light"
+        },
+        {
+          "damage": 9,
+          "hitstun": 12,
+          "blockstun": 6,
+          "hitstop": 2,
+          "guard": "mid",
+          "pushback": 0.15,
+          "spark": "light"
+        },
+        {
+          "damage": 9,
+          "hitstun": 12,
+          "blockstun": 6,
+          "hitstop": 2,
+          "guard": "mid",
+          "pushback": 0.15,
+          "spark": "light"
+        },
+        {
+          "damage": 9,
+          "hitstun": 12,
+          "blockstun": 6,
+          "hitstop": 2,
+          "guard": "mid",
+          "pushback": 0.15,
+          "spark": "light"
+        },
+        {
+          "damage": 24,
+          "hitstun": 20,
+          "blockstun": 10,
+          "hitstop": 6,
+          "guard": "mid",
+          "pushback": 1.6,
+          "spark": "medium"
+        }
+      ]
+    },
+    "rd_boom": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_rd_boom",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "rd_boom_cine"
+      }
+    },
+    "rd_boom_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_rd_boom_cine",
+      "invuln": [
+        0,
+        176
+      ],
+      "cinematic": "dashRainboom",
+      "throw": {
+        "techWindow": 0,
+        "damage": 320,
+        "launch": [
+          1.6,
+          5
+        ],
+        "holdFrames": 150,
+        "hold": "inPlace"
+      }
+    },
+    "rd_tornado": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_rd_tornado",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 30,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "rd_tornado_cine"
+      }
+    },
+    "rd_tornado_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_rd_tornado_cine",
+      "invuln": [
+        0,
+        224
+      ],
+      "cinematic": "dashTornado",
+      "throw": {
+        "techWindow": 0,
+        "damage": 400,
+        "launch": [
+          1,
+          3.2
+        ],
+        "holdFrames": 200,
+        "hold": "inPlace"
+      }
+    },
+    "rd_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_rd_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "rd_tc3"
+      ],
+      "afterimage": true,
+      "hit": {
+        "damage": 12,
+        "hitstun": 13,
+        "blockstun": 7,
+        "hitstop": 3,
+        "guard": "mid",
+        "pushback": 0.25,
+        "spark": "light"
+      }
+    },
+    "rd_tc3": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_rd_tc3",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "rd_tc4"
+      ],
+      "afterimage": true,
+      "hit": {
+        "damage": 12,
+        "hitstun": 13,
+        "blockstun": 7,
+        "hitstop": 3,
+        "guard": "mid",
+        "pushback": 0.25,
+        "spark": "light"
+      }
+    },
+    "rd_tc4": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_rd_tc4",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "rd_tc5"
+      ],
+      "afterimage": true,
+      "hit": {
+        "damage": 12,
+        "hitstun": 13,
+        "blockstun": 7,
+        "hitstop": 3,
+        "guard": "mid",
+        "pushback": 0.25,
+        "spark": "light"
+      }
+    },
+    "rd_tc5": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_rd_tc5",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "rd_tc2"
+      ],
+      "afterimage": true,
+      "hit": {
+        "damage": 12,
+        "hitstun": 14,
+        "blockstun": 7,
+        "hitstop": 3,
+        "guard": "mid",
+        "pushback": 0.3,
+        "spark": "light"
+      }
+    },
+    "rd_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_rd_tc2",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "jumpCancel": true,
+      "hit": {
+        "damage": 60,
+        "hitstun": 28,
+        "blockstun": 14,
+        "hitstop": 9,
+        "guard": "mid",
+        "launch": [
+          0.8,
+          6.8
+        ],
+        "juggleCost": 2,
+        "shake": 3,
+        "spark": "heavy"
+      }
     }
   },
   "commands": [
     {
-      "name": "Hoof Flurry",
+      "name": "Hoof Flurry I",
       "input": "L",
       "state": "rd_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Hoof Flurry II",
+      "input": "L",
+      "state": "rd_tc3",
+      "chainOnly": true
+    },
+    {
+      "name": "Hoof Flurry III",
+      "input": "L",
+      "state": "rd_tc4",
+      "chainOnly": true
+    },
+    {
+      "name": "Hoof Flurry IV",
+      "input": "L",
+      "state": "rd_tc5",
       "chainOnly": true
     },
     {
@@ -909,9 +1552,20 @@
       "state": "rd_slash"
     },
     {
+      "name": "Mach Jab",
+      "input": "236L",
+      "state": "rd_machjab"
+    },
+    {
+      "name": "Wonderbolt Tornado",
+      "input": "236S",
+      "state": "rd_tornado",
+      "requiresAwakening": true
+    },
+    {
       "name": "Sonic Rainboom",
       "input": "236S",
-      "state": "rd_rainboom"
+      "state": "rd_boom"
     }
   ],
   "awakening": {
@@ -943,7 +1597,8 @@
     "pokes": [
       "5M",
       "rd_rush",
-      "rd_slash"
+      "rd_slash",
+      "rd_machjab"
     ],
     "antiAir": [
       "rd_cloudkick"
@@ -954,13 +1609,16 @@
     "combos": [
       [
         "5L",
-        "5M",
-        "rd_rush"
+        "rd_tc1",
+        "rd_tc3",
+        "rd_tc4",
+        "rd_tc5",
+        "rd_tc2"
       ],
       [
         "2L",
         "2M",
-        "rd_cloudkick"
+        "rd_machjab"
       ]
     ]
   }

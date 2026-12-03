@@ -191,6 +191,7 @@ export class App {
       flash: a.reduceFlashing ? 0 : intensityPermille(g.hitFlash),
       shake: a.reduceMotion ? 0 : intensityPermille(g.screenShake),
       afterimages: g.afterimages && !a.reduceMotion,
+      gore: a.cutsceneGore,
     };
   }
 

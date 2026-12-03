@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { IN_DOWN, IN_HEAVY, IN_LIGHT, IN_MEDIUM, IN_RIGHT, IN_SPECIAL } from '../src/engine/core/input';
+import { IN_DOWN, IN_HEAVY, IN_LEFT, IN_LIGHT, IN_MEDIUM, IN_RIGHT, IN_SPECIAL } from '../src/engine/core/input';
 import { createWorld, step } from '../src/engine/sim/simulate';
 import { CS, MOVE_BASE, MOVE_KIND, PHASE, type MatchContext, type WorldState } from '../src/engine/sim/types';
 import { loadRegistry, makeCtx } from './helpers';
@@ -190,5 +190,97 @@ describe('supers on the S button', () => {
     tw.awakened = 600;
     play(ctx, w, [IN_SPECIAL]);
     expect(stateName(ctx, w, 0)).toBe('tw_spike');
+  });
+});
+
+describe('Mane 6 cinematic supers', () => {
+  // [character, default super, awakened super, a distance inside both grab boxes (px)]
+  const SUPERS: Array<[string, string, string, number]> = [
+    ['applejack', 'aj_tree', 'aj_barrage', 90],
+    ['rarity', 'ra_gown', 'ra_critique', 40],
+    ['fluttershy', 'fs_bear', 'fs_horde', 120],
+    ['pinkie', 'pp_balloons', 'pp_tank', 120],
+    ['dash', 'rd_boom', 'rd_tornado', 150],
+  ];
+
+  it('every cutscene hold in the move data matches the cutscene timeline', async () => {
+    const { MANE_HOLDS } = await import('../src/engine/render/cineMane');
+    const reg = await loadRegistry();
+    for (const [id, a, b] of SUPERS) {
+      const c = makeCtx(reg, [id, 'applejack'], 'training_grid').chars[0]!;
+      for (const s of [a, b]) {
+        const cine = c.states.find((x) => x.name === `${s}_cine`)!;
+        expect(cine.cinematic, s).toBeTruthy();
+        expect(cine.throwDef!.holdFrames, s).toBe(MANE_HOLDS[cine.cinematic!]);
+      }
+    }
+  });
+
+  it.each(SUPERS)('%s: the default super grabs, holds through the cutscene, then hurts', async (id, def, _aw, dist) => {
+    for (const awakened of [false, true]) {
+      const { ctx, w } = await match(id);
+      const [me, them] = w.fighters as [typeof w.fighters[0], typeof w.fighters[0]];
+      me.res[0] = 3000;
+      if (awakened) me.awakened = 900;
+      them.x = me.x + dist * PX;
+      const hp = them.hp;
+      play(ctx, w, QCF(IN_SPECIAL));
+      expect(stateName(ctx, w, 0)).toBe(awakened ? _aw : def);
+      let grabbed = false;
+      for (let i = 0; i < 120 && !grabbed; i++) {
+        step(ctx, w, [0, 0]);
+        grabbed = stateName(ctx, w, 0).endsWith('_cine');
+      }
+      expect(grabbed, `${id} ${awakened ? 'awakened' : 'default'} grab`).toBe(true);
+      const hold = ctx.chars[0]!.states[me.state - MOVE_BASE]!.throwDef!.holdFrames;
+      for (let i = 0; i < hold - 10; i++) step(ctx, w, [0, 0]);
+      expect(them.state).toBe(CS.THROWN);
+      expect(them.hp).toBe(hp);
+      for (let i = 0; i < 40; i++) step(ctx, w, [0, 0]);
+      expect(them.state).not.toBe(CS.THROWN);
+      expect(hp - them.hp, id).toBeGreaterThan(awakened ? 330 : 260);
+    }
+  });
+
+  it('Rarity struts into range for The Critique', async () => {
+    const { ctx, w } = await match('rarity');
+    const [me, them] = w.fighters as [typeof w.fighters[0], typeof w.fighters[0]];
+    me.res[0] = 3000;
+    me.awakened = 900;
+    them.x = me.x + 70 * PX;
+    play(ctx, w, QCF(IN_SPECIAL));
+    let grabbed = false;
+    for (let i = 0; i < 120 && !grabbed; i++) {
+      step(ctx, w, [0, 0]);
+      grabbed = stateName(ctx, w, 0) === 'ra_critique_cine';
+    }
+    expect(grabbed).toBe(true);
+  });
+
+  it('the supers miss outside their red box', async () => {
+    const { ctx, w } = await match('applejack');
+    const [me, them] = w.fighters;
+    me!.res[0] = 3000;
+    them!.x = me!.x + 260 * PX;
+    play(ctx, w, QCF(IN_SPECIAL), 90);
+    expect(w.fighters.some((f) => f.state === CS.THROWN)).toBe(false);
+  });
+
+  it('new specials come out', async () => {
+    const cases: Array<[string, number[], string]> = [
+      ['applejack', [IN_LEFT | IN_HEAVY], 'aj_backbuck'],
+      ['fluttershy', QCF(IN_MEDIUM), 'fs_bunnies'],
+      ['fluttershy', QCF(IN_HEAVY), 'fs_critters'],
+      ['fluttershy', [IN_DOWN, IN_DOWN | IN_LEFT, IN_LEFT | IN_HEAVY], 'fs_hide'],
+      ['pinkie', [IN_DOWN, IN_DOWN | IN_LEFT, IN_LEFT | IN_MEDIUM], 'pp_pop'],
+      ['pinkie', [IN_DOWN, 0, IN_DOWN | IN_LIGHT], 'pp_decoy'],
+      ['dash', QCF(IN_LIGHT), 'rd_machjab'],
+    ];
+    for (const [id, seq, want] of cases) {
+      const { ctx, w } = await match(id);
+      w.fighters[1]!.x = w.fighters[0]!.x + 120 * PX;
+      play(ctx, w, seq);
+      expect(stateName(ctx, w, 0), id).toBe(want);
+    }
   });
 });

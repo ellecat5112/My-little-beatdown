@@ -287,6 +287,7 @@ export class SettingsScene implements Scene {
       this.toggle('High-Contrast HUD', () => a().highContrastHud, (v) => set('highContrastHud', v), 'White outlines on bars and solid panels behind HUD text.'),
       this.toggle('Reduce Flashing', () => a().reduceFlashing, (v) => set('reduceFlashing', v), 'Turns off hit flashes and white screen flashes (photosensitivity).'),
       this.toggle('Reduce Motion', () => a().reduceMotion, (v) => set('reduceMotion', v), 'No screen shake, afterimages, animated backgrounds or scrolling menus.'),
+      this.toggle('Cutscene Gore', () => a().cutsceneGore, (v) => set('cutsceneGore', v), 'Blood and red smears in super cutscenes. Off: sparkles, confetti and stars instead.'),
       { label: 'HEARING', header: true },
       this.toggle('Announcer Captions', () => a().captions, (v) => set('captions', v), "On-screen text for the announcer's calls (works with the voice off too)."),
       this.toggle('Large Captions', () => a().largeCaptions, (v) => set('largeCaptions', v), 'Double-size caption text.'),

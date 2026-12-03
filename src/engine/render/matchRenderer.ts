@@ -11,7 +11,7 @@ import { VH, VW } from './screen';
 import { SpriteBank } from './sprites';
 import type { HazardSpritesJson } from '../data/schema';
 import { StageRenderer } from './stageRenderer';
-import { CINEMATICS, type CineEnv, type Cinematic } from './cinematics';
+import { CINEMATICS, type CineEnv, type Cinematic, type FighterFx } from './cinematics';
 import type { SheetSpriteJson } from '../data/schema';
 import type { VfxManager } from './vfx';
 
@@ -44,6 +44,26 @@ export interface HudExtras {
   modeLabel: string;
 }
 
+/**
+ * Run cutscene drawing so a bug in one never takes the match down: the
+ * canvas state is restored and the error is logged once per message.
+ */
+const cineErrors = new Set<string>();
+function safeCine(fn: () => void, g: CanvasRenderingContext2D): void {
+  g.save();
+  try {
+    fn();
+  } catch (err) {
+    const msg = String((err as Error)?.message ?? err);
+    if (!cineErrors.has(msg)) {
+      cineErrors.add(msg);
+      console.error('cutscene error:', err);
+    }
+  } finally {
+    g.restore();
+  }
+}
+
 export class MatchRenderer {
   readonly stage = new StageRenderer();
   readonly cam: Camera = { left: -VW / 2, yOff: 0, groundY: 196 };
@@ -59,8 +79,8 @@ export class MatchRenderer {
   private zoomFocus: [number, number] = [0, -30];
   /** Per-slot cutscene frame last seen (one-shot effects fire once). */
   private cineSeen = new Map<number, { state: number; t: number }>();
-  /** Victim squash for this frame, by slot. */
-  private squash = new Map<number, [number, number]>();
+  /** Cutscene changes to how fighters are drawn this frame, by slot. */
+  private fighterFx = new Map<number, FighterFx>();
   private letterbox = 0;
 
   constructor(private readonly vfx: VfxManager, readonly sprites: SpriteBank = new SpriteBank()) {}
@@ -72,7 +92,7 @@ export class MatchRenderer {
     this.cam.left = -VW / 2;
     this.zoom = 1;
     this.cineSeen.clear();
-    this.squash.clear();
+    this.fighterFx.clear();
     this.letterbox = 0;
   }
 
@@ -213,10 +233,15 @@ export class MatchRenderer {
       g.translate(-fx, -fy);
     }
     const cines = this.cinematics(ctx, w, this.timeSec, g);
-    this.squash.clear();
+    this.fighterFx.clear();
     for (const { cine, env } of cines) {
-      const sq = cine.squash?.(env);
-      if (sq && env.target) this.squash.set(env.target.slot, sq);
+      safeCine(() => {
+        const sq = cine.squash?.(env);
+        const vfx = cine.victim ? cine.victim(env) : sq ? { squash: sq } : null;
+        if (vfx && env.target) this.fighterFx.set(env.target.slot, vfx);
+        const mine = cine.self?.(env);
+        if (mine) this.fighterFx.set(env.self.slot, mine);
+      }, g);
     }
     // Stage renderer expects the camera's left edge measured from the left wall.
     const stageLeftEdgeX = Math.round(this.cam.left + ctx.stage.layouts[w.stage.layout]!.width / 2);
@@ -229,13 +254,13 @@ export class MatchRenderer {
     }
 
     this.drawStageObjects(g, ctx, w);
-    for (const { cine, env } of cines) cine.back?.(env);
+    for (const { cine, env } of cines) safeCine(() => cine.back?.(env), g);
     // Fighters: draw the one currently attacking last so it sits on top.
     const order = w.fighters.filter((f) => !f.benched).sort((a, b) => (a.state >= MOVE_BASE ? 1 : 0) - (b.state >= MOVE_BASE ? 1 : 0));
     for (const f of order) this.drawFighter(g, ctx, w, f, extras.paletteIds[f.slot] ?? 'default');
     for (const f of order) this.drawSwing(g, ctx, w, f, extras.paletteIds[f.slot] ?? 'default');
     this.drawProjectiles(g, ctx, w, extras.paletteIds);
-    for (const { cine, env } of cines) cine.front?.(env);
+    for (const { cine, env } of cines) safeCine(() => cine.front?.(env), g);
     for (const f of order) this.drawTelegraph(g, ctx, w, f);
     this.vfx.draw(g, this.cam.left, this.cam.yOff - this.cam.groundY);
     this.stage.draw(g, ctx.stage, w.stage.layout, stageLeftEdgeX, this.cam.yOff, this.timeSec, this.animatedParallax, true);
@@ -453,8 +478,10 @@ export class MatchRenderer {
     const anim = c.anims[f.anim]!;
     const fr = anim.frames[Math.min(f.animFrame, anim.frames.length - 1)]!;
     if (f.state === CS.TRANSITION) return;
-    const px = fpToPx(f.x);
-    const py = fpToPx(f.y);
+    const fx = this.fighterFx.get(f.slot);
+    if (fx?.hide) return;
+    const px = fpToPx(f.x) + (fx?.dx ?? 0);
+    const py = fpToPx(f.y) + (fx?.dy ?? 0);
     const awakened = f.awakened !== 0 && !!c.awakening;
     const pal = awakened ? c.awakening!.palette : paletteId;
     const ghosts = (this.ghosts[f.slot] ??= []);
@@ -493,17 +520,27 @@ export class MatchRenderer {
     if (invulnBlink) g.globalAlpha = 0.6;
     const shakeX = f.hitstop > 0 && (f.hitstun > 0 || f.blockstun > 0) ? (w.frame % 2 ? 1 : -1) : 0;
     const [pvx, pvy] = this.sprites.framePivot(c, fr);
-    const sq = this.squash.get(f.slot);
-    if (sq) {
-      const fx = this.sx(px);
-      const fy = this.sy(py);
+    const sq = fx?.squash;
+    const xform = !!(sq || fx?.rot);
+    if (xform) {
+      const ox = this.sx(px);
+      const oy = this.sy(py);
       g.save();
-      g.translate(fx, fy);
-      g.scale(sq[0], sq[1]);
-      g.translate(-fx, -fy);
+      g.translate(ox, oy);
+      if (fx?.rot) g.rotate(fx.rot);
+      if (sq) g.scale(sq[0], sq[1]);
+      g.translate(-ox, -oy);
     }
+    if (fx?.alpha !== undefined) g.globalAlpha = Math.max(0, Math.min(1, fx.alpha));
     this.blit(g, img, px, py, f.facing, pvx, pvy, fr.offX + shakeX, fr.offY);
-    if (sq) g.restore();
+    if (fx?.tint && (fx.tintAlpha ?? 1) > 0) {
+      const over = this.sprites.get(c, fr.sprite, { kind: 'tint', color: fx.tint, alpha: 1 });
+      if (over) {
+        g.globalAlpha = Math.min(1, fx.tintAlpha ?? 1) * (fx.alpha ?? 1);
+        this.blit(g, over, px, py, f.facing, pvx, pvy, fr.offX + shakeX, fr.offY);
+      }
+    }
+    if (xform) g.restore();
     g.globalAlpha = 1;
   }
 

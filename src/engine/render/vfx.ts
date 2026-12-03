@@ -28,6 +28,8 @@ export interface VfxSettings {
   flash: number; // permille
   shake: number; // permille
   afterimages: boolean;
+  /** Blood and gore in super cutscenes. */
+  gore: boolean;
 }
 
 const SPARK_COLORS: Record<string, string[]> = {
@@ -62,7 +64,7 @@ export class VfxManager {
   screenFlash = 0;
   screenFlashColor = '#ffffff';
   superDarken = 0;
-  settings: VfxSettings = { density: 1000, flash: 1000, shake: 1000, afterimages: true };
+  settings: VfxSettings = { density: 1000, flash: 1000, shake: 1000, afterimages: true, gore: true };
   /** Optional extra frames of slowdown on KO (presentation-only feel). */
   koZoom = 0;
 

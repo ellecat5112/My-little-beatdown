@@ -3,7 +3,7 @@
   "id": "pinkie",
   "name": "Pinkie Pie",
   "title": "Element of Laughter",
-  "description": "Party pony chaos: floating balloons, a tossed cake, Gummy chomping at ankles and a bouncy anti-air. Her Awakening, Pinkamena, is no laughing matter.",
+  "description": "Unpredictable party pony: balloons, decoys and popping up where you least expect. Her supers end the party. Permanently.",
   "extends": "base_pony",
   "groups": [
     "mane6",
@@ -331,73 +331,6 @@
         }
       ]
     },
-    "a_pp_tc1": {
-      "frames": [
-        {
-          "sprite": "jab0",
-          "ticks": 3
-        },
-        {
-          "sprite": "jab1",
-          "ticks": 2,
-          "hit": [
-            [
-              10,
-              -30,
-              20,
-              14
-            ]
-          ]
-        },
-        {
-          "sprite": "jab0",
-          "ticks": 2
-        },
-        {
-          "sprite": "jab1",
-          "ticks": 2,
-          "hit": [
-            [
-              10,
-              -26,
-              20,
-              14
-            ]
-          ],
-          "hitGroup": 1
-        },
-        {
-          "sprite": "jab2",
-          "ticks": 8
-        }
-      ]
-    },
-    "a_pp_tc2": {
-      "frames": [
-        {
-          "sprite": "super0",
-          "ticks": 8
-        },
-        {
-          "sprite": "super1",
-          "ticks": 4,
-          "hit": [
-            [
-              10,
-              -50,
-              40,
-              50
-            ]
-          ],
-          "vfx": "confetti",
-          "sfx": "hit_heavy"
-        },
-        {
-          "sprite": "win0",
-          "ticks": 18
-        }
-      ]
-    },
     "a_pp_cannon": {
       "frames": [
         {
@@ -422,6 +355,346 @@
             0,
             0
           ]
+        }
+      ]
+    },
+    "a_pp_pop": {
+      "frames": [
+        {
+          "sprite": "crouch",
+          "ticks": 5
+        },
+        {
+          "sprite": "jump",
+          "ticks": 10,
+          "velocity": [
+            7.5,
+            0
+          ],
+          "invuln": true,
+          "push": null,
+          "vfx": "confetti",
+          "sfx": "pop"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 12,
+          "velocity": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "a_pp_decoy": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 6,
+          "spawn": "decoy",
+          "sfx": "boing"
+        },
+        {
+          "sprite": "backdash",
+          "ticks": 12,
+          "velocity": [
+            -4,
+            0
+          ],
+          "invuln": true,
+          "push": null
+        },
+        {
+          "sprite": "stand",
+          "ticks": 10,
+          "velocity": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "a_pp_balloons": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              260,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              260,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              260,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_pp_balloons_cine": {
+      "frames": [
+        {
+          "sprite": "win0",
+          "ticks": 12,
+          "sfx": "party",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 12
+        },
+        {
+          "sprite": "win1",
+          "ticks": 12
+        },
+        {
+          "sprite": "win0",
+          "ticks": 12
+        },
+        {
+          "sprite": "win1",
+          "ticks": 12
+        },
+        {
+          "sprite": "win0",
+          "ticks": 12
+        },
+        {
+          "sprite": "win1",
+          "ticks": 12
+        },
+        {
+          "sprite": "win0",
+          "ticks": 12
+        },
+        {
+          "sprite": "win1",
+          "ticks": 12
+        },
+        {
+          "sprite": "win0",
+          "ticks": 12
+        },
+        {
+          "sprite": "win1",
+          "ticks": 12
+        },
+        {
+          "sprite": "win0",
+          "ticks": 12
+        },
+        {
+          "sprite": "win1",
+          "ticks": 12
+        },
+        {
+          "sprite": "stand",
+          "ticks": 22,
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          },
+          "sfx": "thud"
+        },
+        {
+          "sprite": "win1",
+          "ticks": 14,
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        }
+      ]
+    },
+    "a_pp_tank": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              300,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              300,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              300,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_pp_tank_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 22,
+          "sfx": "boing",
+          "camera": {
+            "zoom": 1.4,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "cast0",
+          "ticks": 34,
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "stand",
+          "ticks": 18,
+          "camera": {
+            "zoom": 1.4,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "stand",
+          "ticks": 34,
+          "sfx": "rumble",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "stand",
+          "ticks": 16,
+          "sfx": "party"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 26,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.3,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 20,
+          "sfx": "pop",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win1",
+          "ticks": 14
+        }
+      ]
+    },
+    "a_pp_tc1": {
+      "frames": [
+        {
+          "sprite": "jump",
+          "ticks": 4,
+          "velocity": [
+            3,
+            0
+          ],
+          "push": null
+        },
+        {
+          "sprite": "strike1",
+          "ticks": 3,
+          "hit": [
+            [
+              10,
+              -34,
+              24,
+              18
+            ]
+          ],
+          "vfx": "confetti",
+          "sfx": "pop"
+        },
+        {
+          "sprite": "strike0",
+          "ticks": 10,
+          "velocity": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "a_pp_tc2": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 5
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 3,
+          "spawn": "confetti",
+          "sfx": "party"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 16
         }
       ]
     }
@@ -554,6 +827,40 @@
         "spark": "super",
         "sfx": "pop"
       }
+    },
+    "decoy": {
+      "anim": "p_balloon",
+      "speed": [
+        0.3,
+        0.08
+      ],
+      "life": 150,
+      "durability": 3,
+      "spawnOffset": [
+        8,
+        -26
+      ],
+      "hitbox": [
+        -10,
+        -12,
+        20,
+        24
+      ],
+      "rehit": 20,
+      "hit": {
+        "damage": 35,
+        "hitstun": 18,
+        "blockstun": 10,
+        "hitstop": 5,
+        "guard": "mid",
+        "airLaunch": [
+          0.6,
+          2.6
+        ],
+        "juggleCost": 0,
+        "spark": "special",
+        "sfx": "pop"
+      }
     }
   },
   "states": {
@@ -663,6 +970,127 @@
         "spark": "light"
       }
     },
+    "pp_cannon": {
+      "anim": "a_pp_cannon",
+      "kind": "special",
+      "posture": "stand",
+      "cancels": [
+        "super"
+      ]
+    },
+    "pp_pop": {
+      "anim": "a_pp_pop",
+      "kind": "special",
+      "posture": "stand",
+      "invuln": [
+        5,
+        15
+      ],
+      "afterimage": true,
+      "friction": 0,
+      "cancels": [
+        "special",
+        "super"
+      ]
+    },
+    "pp_decoy": {
+      "anim": "a_pp_decoy",
+      "kind": "special",
+      "posture": "stand",
+      "invuln": [
+        6,
+        18
+      ],
+      "friction": 0,
+      "cancels": [
+        "special",
+        "super"
+      ]
+    },
+    "pp_balloons": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_pp_balloons",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "pp_balloons_cine"
+      }
+    },
+    "pp_balloons_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_pp_balloons_cine",
+      "invuln": [
+        0,
+        202
+      ],
+      "cinematic": "pinkieBalloons",
+      "throw": {
+        "techWindow": 0,
+        "damage": 320,
+        "launch": [
+          1,
+          3.4
+        ],
+        "holdFrames": 180,
+        "hold": "inPlace"
+      }
+    },
+    "pp_tank": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_pp_tank",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 30,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "pp_tank_cine"
+      }
+    },
+    "pp_tank_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_pp_tank_cine",
+      "invuln": [
+        0,
+        194
+      ],
+      "cinematic": "pinkieTank",
+      "throw": {
+        "techWindow": 0,
+        "damage": 400,
+        "launch": [
+          3,
+          5.4
+        ],
+        "holdFrames": 170,
+        "hold": "inPlace"
+      }
+    },
     "pp_tc1": {
       "kind": "command",
       "posture": "stand",
@@ -674,67 +1102,37 @@
       "chain": [
         "pp_tc2"
       ],
-      "hits": [
-        {
-          "damage": 22,
-          "hitstun": 15,
-          "blockstun": 10,
-          "hitstop": 5,
-          "guard": "mid",
-          "pushback": 0.4,
-          "spark": "light"
-        },
-        {
-          "damage": 26,
-          "hitstun": 16,
-          "blockstun": 11,
-          "hitstop": 5,
-          "guard": "mid",
-          "pushback": 1,
-          "spark": "medium"
-        }
-      ]
+      "friction": 0,
+      "hit": {
+        "damage": 40,
+        "hitstun": 17,
+        "blockstun": 11,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 0.6,
+        "spark": "special",
+        "sfx": "pop"
+      }
     },
     "pp_tc2": {
       "kind": "command",
       "posture": "stand",
       "anim": "a_pp_tc2",
       "cancels": [
-        "super"
-      ],
-      "hit": {
-        "damage": 85,
-        "hitstun": 26,
-        "blockstun": 14,
-        "hitstop": 12,
-        "guard": "mid",
-        "launch": [
-          3.2,
-          5.2
-        ],
-        "knockdown": "hard",
-        "shake": 5,
-        "spark": "heavy"
-      }
-    },
-    "pp_cannon": {
-      "anim": "a_pp_cannon",
-      "kind": "special",
-      "posture": "stand",
-      "cancels": [
+        "special",
         "super"
       ]
     }
   },
   "commands": [
     {
-      "name": "Hoof Drum",
+      "name": "Surprise!",
       "input": "M",
       "state": "pp_tc1",
       "chainOnly": true
     },
     {
-      "name": "Ta-Da!",
+      "name": "Party Popper",
       "input": "M",
       "state": "pp_tc2",
       "chainOnly": true
@@ -765,9 +1163,25 @@
       "state": "pp_cannon"
     },
     {
-      "name": "Surprise Party",
+      "name": "Pinkie Pop",
+      "input": "214M",
+      "state": "pp_pop"
+    },
+    {
+      "name": "Balloon Decoy",
+      "input": "22L",
+      "state": "pp_decoy"
+    },
+    {
+      "name": "Party Tank",
       "input": "236S",
-      "state": "pp_party"
+      "state": "pp_tank",
+      "requiresAwakening": true
+    },
+    {
+      "name": "Party of the Century",
+      "input": "236S",
+      "state": "pp_balloons"
     }
   ],
   "awakening": {
@@ -798,13 +1212,14 @@
     "zoning": [
       "pp_balloon",
       "pp_cake",
-      "pp_cannon"
+      "pp_cannon",
+      "pp_decoy"
     ],
     "combos": [
       [
         "5L",
-        "5M",
-        "pp_gummy"
+        "pp_tc1",
+        "pp_tc2"
       ],
       [
         "2L",
