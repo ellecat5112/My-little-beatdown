@@ -18,7 +18,7 @@ interface Particle {
   color: string;
   size: number;
   gravity: number;
-  kind: 'dot' | 'ring' | 'line' | 'text';
+  kind: 'dot' | 'ring' | 'line' | 'text' | 'burst' | 'disc' | 'streak';
   text?: string;
   radius?: number;
 }
@@ -137,19 +137,39 @@ export class VfxManager {
     if (id.startsWith('spark_') || id === 'counter' || id === 'block') {
       const type = id === 'counter' ? 'counter' : id === 'block' ? 'block' : id.slice(6);
       const cols = SPARK_COLORS[type] ?? SPARK_COLORS['light']!;
-      const n = type === 'light' ? 6 : type === 'medium' ? 10 : type === 'heavy' ? 16 : 22;
+      const power = type === 'light' ? 0 : type === 'medium' || type === 'block' ? 1 : type === 'heavy' || type === 'counter' ? 2 : 3;
+      const n = [8, 14, 22, 30][power]!;
       const dir = param >= 0 ? 1 : -1;
+      // Spray of sparks, mostly in the direction of the blow.
       for (let i = 0; i < this.count(n); i++) {
-        const a = this.rand(-1.2, 1.2);
-        const s = this.rand(1, type === 'light' ? 2.5 : 4);
-        this.dot(x, y, Math.cos(a) * s * dir, Math.sin(a) * s, cols[i % cols.length]!, 10 + Math.floor(Math.random() * 10), i % 3 === 0 ? 2 : 1, 0.05);
+        const a = this.rand(-1.3, 1.3);
+        const s = this.rand(1.2, 2.5 + power * 1.3);
+        this.dot(x, y, Math.cos(a) * s * dir, Math.sin(a) * s, cols[i % cols.length]!, 10 + Math.floor(Math.random() * (10 + power * 4)), i % 3 === 0 ? 2 : 1, 0.06);
       }
+      // Impact star: a jagged white burst that pops and shrinks.
+      this.particles.push({ x, y, vx: 0, vy: 0, life: 5 + power * 2, max: 5 + power * 2, color: cols[1] ?? '#ffffff', size: 6 + power * 5, gravity: 0, kind: 'burst', radius: Math.random() * Math.PI });
+      this.particles.push({ x, y, vx: 0, vy: 0, life: 3 + power, max: 3 + power, color: '#ffffff', size: 4 + power * 3, gravity: 0, kind: 'disc' });
       // Starburst lines
-      for (let i = 0; i < this.count(type === 'light' ? 2 : 4); i++) {
+      for (let i = 0; i < this.count(2 + power * 2); i++) {
         const a = Math.random() * Math.PI * 2;
-        this.particles.push({ x, y, vx: Math.cos(a), vy: Math.sin(a), life: 6, max: 6, color: '#ffffff', size: type === 'light' ? 5 : 9, gravity: 0, kind: 'line' });
+        this.particles.push({ x, y, vx: Math.cos(a), vy: Math.sin(a), life: 6 + power, max: 6 + power, color: '#ffffff', size: 6 + power * 5, gravity: 0, kind: 'line' });
       }
-      if (type === 'counter' || type === 'super') this.ring(x, y, cols[1]!, 16);
+      if (type === 'block') return;
+      if (power >= 1) this.ring(x, y, cols[1]!, 10 + power * 4);
+      if (power >= 2) {
+        // Heavy blows: a second shockwave, flying debris and radial speed lines.
+        this.ring(x, y, '#ffffff', 8 + power * 3);
+        for (let i = 0; i < this.count(4 + power * 2); i++) this.dot(x, y, this.rand(0.5, 3.5) * dir, this.rand(-4, -1), i % 2 ? '#ffffff' : cols[2] ?? '#ffd040', 30, 2, 0.22);
+        for (let i = 0; i < this.count(8 + power * 4); i++) {
+          const a = (i / (8 + power * 4)) * Math.PI * 2 + Math.random() * 0.3;
+          this.particles.push({ x, y, vx: Math.cos(a), vy: Math.sin(a), life: 8, max: 8, color: i % 2 ? '#ffffff' : cols[1]!, size: 18 + power * 8, gravity: 0, kind: 'streak', radius: 8 + power * 2 });
+        }
+        if (this.settings.flash > 0) {
+          // A one or two frame impact flash sells the weight of the hit.
+          this.screenFlashColor = type === 'super' ? '#fff0ff' : '#ffffff';
+          this.screenFlash = Math.max(this.screenFlash, Math.round(((power - 1) * 3 * this.settings.flash) / 1000));
+        }
+      }
       return;
     }
     switch (id) {
@@ -224,6 +244,41 @@ export class VfxManager {
         this.ring(x, y - 16, '#ffffff', 18);
         break;
       }
+      case 'slam':
+        // Something huge hit the ground: dust walls both ways, rocks and a big ring.
+        for (let i = 0; i < this.count(40); i++) {
+          const side = i % 2 ? 1 : -1;
+          this.dot(x + side * this.rand(0, 30), y - this.rand(0, 6), side * this.rand(1, 5), this.rand(-2.5, -0.2), i % 3 ? '#c8b8a0' : '#a08a6a', 34, 3, 0.04);
+        }
+        for (let i = 0; i < this.count(16); i++) this.dot(x + this.rand(-20, 20), y - 4, this.rand(-3, 3), this.rand(-6, -2), i % 2 ? '#7a6a5a' : '#5a4a3a', 40, 2, 0.25);
+        this.ring(x, y - 4, '#ffffff', 26);
+        this.ring(x, y - 4, '#e0d0b0', 34);
+        this.shake(10, 'v');
+        break;
+      case 'magicburst': {
+        const cols = ['#ffffff', '#ffd0ff', '#e070ff', '#a040ff'];
+        for (let i = 0; i < this.count(36); i++) {
+          const a = (i / 36) * Math.PI * 2;
+          const s = this.rand(1.5, 4.5);
+          this.dot(x, y, Math.cos(a) * s, Math.sin(a) * s, cols[i % cols.length]!, 24, i % 3 === 0 ? 2 : 1, 0);
+        }
+        this.ring(x, y, '#ffffff', 24);
+        this.ring(x, y, '#e070ff', 32);
+        this.particles.push({ x, y, vx: 0, vy: 0, life: 8, max: 8, color: '#ffffff', size: 16, gravity: 0, kind: 'disc' });
+        break;
+      }
+      case 'magicflare':
+        // Frame effect: a burst of magic in front of the caster (param = facing).
+        this.spawn('magicburst', x + (param >= 0 ? 1 : -1) * 34, y - 28, 0);
+        this.shake(3, 'h');
+        break;
+      case 'poof':
+        for (let i = 0; i < this.count(28); i++) {
+          const a = this.rand(0, Math.PI * 2);
+          this.dot(x + Math.cos(a) * this.rand(0, 20), y - this.rand(0, 50), Math.cos(a) * this.rand(0.3, 1.5), this.rand(-1.4, 0.2), i % 2 ? '#ffffff' : '#e8e0f0', 30, 3, -0.01);
+        }
+        this.ring(x, y - 24, '#ffffff', 20);
+        break;
       case 'confetti':
         for (let i = 0; i < this.count(20); i++) {
           this.dot(x + this.rand(-8, 8), y - this.rand(10, 30), this.rand(-1.8, 1.8), this.rand(-2.5, -0.5), ['#ff5fa8', '#ffe066', '#5ab4ff', '#7ae05a', '#c08aff'][i % 5]!, 34, 2, 0.06);
@@ -232,6 +287,12 @@ export class VfxManager {
       default:
         break;
     }
+  }
+
+  /** A single particle for scripted effects (cinematics). */
+  puff(x: number, y: number, vx: number, vy: number, color: string, life: number, size = 1, gravity = 0): void {
+    if (this.settings.density <= 0 || Math.random() * 1000 > this.settings.density) return;
+    this.dot(x, y, vx, vy, color, life, size, gravity);
   }
 
   /** Continuous emitters driven by the renderer (trails, auras). */
@@ -248,6 +309,10 @@ export class VfxManager {
   /** Advance one presentation frame. */
   update(): void {
     for (const p of this.particles) {
+      if (p.kind === 'streak' || p.kind === 'burst' || p.kind === 'disc') {
+        p.life--;
+        continue;
+      }
       p.x += p.vx;
       p.y += p.vy;
       p.vy += p.gravity;
@@ -296,6 +361,33 @@ export class VfxManager {
         g.beginPath();
         g.arc(x + 0.5, y + 0.5, p.radius ?? 2, 0, Math.PI * 2);
         g.stroke();
+      } else if (p.kind === 'burst') {
+        // Jagged 8-point star, shrinking as it fades.
+        const r = p.size * (0.5 + 0.5 * (p.life / p.max));
+        g.fillStyle = p.color;
+        g.beginPath();
+        for (let i = 0; i < 16; i++) {
+          const ang = (p.radius ?? 0) + (i / 16) * Math.PI * 2;
+          const rr = i % 2 ? r * 0.38 : r;
+          const px = x + Math.cos(ang) * rr;
+          const py = y + Math.sin(ang) * rr;
+          if (i === 0) g.moveTo(px, py);
+          else g.lineTo(px, py);
+        }
+        g.closePath();
+        g.fill();
+      } else if (p.kind === 'disc') {
+        g.fillStyle = p.color;
+        g.beginPath();
+        g.arc(x + 0.5, y + 0.5, Math.max(1, p.size * (p.life / p.max)), 0, Math.PI * 2);
+        g.fill();
+      } else if (p.kind === 'streak') {
+        // Radial speed line moving outwards from the impact.
+        g.fillStyle = p.color;
+        const t = 1 - p.life / p.max;
+        const r0 = (p.radius ?? 6) + t * p.size;
+        const len = Math.round(p.size * 0.6 * (1 - t) + 3);
+        for (let i = 0; i < len; i++) g.fillRect(Math.round(x + p.vx * (r0 + i)), Math.round(y + p.vy * (r0 + i)), 1, 1);
       } else if (p.kind === 'text' && p.text) {
         drawText(g, p.text, x, y, { color: p.color, align: 'center' });
       }

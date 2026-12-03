@@ -55,7 +55,7 @@ export function applyTemplate(char: CharacterJson, tpl: ParentDef | undefined): 
   // inheriting from a character it also replaces one with the same input, so
   // variants can rename moves ("Owlowiscious" -> "Kite Strike").
   const cmdNames = new Set((char.commands ?? []).map((c) => c.name));
-  const cmdInputs = new Set(fromCharacter ? (char.commands ?? []).map((c) => c.input) : []);
+  const cmdInputs = new Set(fromCharacter ? (char.commands ?? []).filter((c) => !c.chainOnly).map((c) => c.input) : []);
   return {
     ...char,
     title: char.title ?? (fromCharacter ? tpl.title : undefined),
@@ -200,6 +200,9 @@ function compileAnim(name: string, a: AnimJson, def: CharacterJson, projIndex: R
       spawn,
       sfx: f.sfx ?? null,
       vfx: f.vfx ?? null,
+      telegraph: (f.telegraph ?? []).map(box),
+      camZoom: f.camera ? Math.max(250, Math.min(4000, Math.round(f.camera.zoom * 1000))) : 0,
+      camFocus: f.camera?.focus === 'target' ? 1 : f.camera?.focus === 'mid' ? 2 : 0,
     };
   });
   return { name, loop: !!a.loop, loopFrom: (a.loopFrom ?? 0) | 0, frames, length };
@@ -297,6 +300,8 @@ export function compileCharacter(
       hitbox: box(p.hitbox),
       hit: compileHit(p.hit, `${src} projectile ${n}`),
       trail: !!p.trail,
+      rehit: Math.max(0, (p.rehit ?? 0) | 0),
+      look: p.look ?? null,
     };
   });
 
@@ -367,11 +372,15 @@ export function compileCharacter(
             launch: s.throw.launch ? [toFP(s.throw.launch[0]), toFP(s.throw.launch[1])] : [toFP(2.5), toFP(3)],
             holdFrames: (s.throw.holdFrames ?? 20) | 0,
             backThrow: s.throw.direction === 'back',
+            inPlace: s.throw.hold === 'inPlace',
+            anyState: !!s.throw.anyState,
+            onGrab: -1,
           }
         : null,
       afterimage: !!s.afterimage,
       superFreeze: (s.superFreeze ?? 0) | 0,
       requiresAwakening: !!s.requiresAwakening,
+      cinematic: s.cinematic ?? null,
       activeStart,
       activeEnd,
     };
@@ -385,6 +394,11 @@ export function compileCharacter(
     st.landing = resolveState(s.landing, CS.LAND, `state "${n}" landing`);
     st.next = resolveState(s.next, st.next, `state "${n}" next`);
     st.onGuardPoint = s.onGuardPoint ? resolveState(s.onGuardPoint, -1, `state "${n}" onGuardPoint`) : -1;
+    if (st.throwDef && s.throw?.onGrab) {
+      const g = resolveState(s.throw.onGrab, -1, `state "${n}" throw.onGrab`);
+      if (g < MOVE_BASE || !states[g - MOVE_BASE]!.throwDef) throw new DataError(src, `state "${n}" throw.onGrab "${s.throw.onGrab}" must be a move with its own throw`);
+      st.throwDef.onGrab = g;
+    }
   });
 
   // Commands
@@ -399,7 +413,8 @@ export function compileCharacter(
     }
     const sdef = def.states[c.state]!;
     const base = KIND_PRIORITY[sdef.kind] ?? 10;
-    const priority = c.priority ?? base * 100 + parsed.motion.length * 10 + (parsed.charge ? 15 : 0) + (parsed.held ? 5 : 0) - order * 0;
+    // Chain-only follow-ups are tried before the plain move on the same button.
+    const priority = c.priority ?? base * 100 + parsed.motion.length * 10 + (parsed.charge ? 15 : 0) + (parsed.held ? 5 : 0) + (c.chainOnly ? 500 : 0);
     return {
       name: c.name,
       motion: parsed.motion,
@@ -411,6 +426,7 @@ export function compileCharacter(
       priority,
       requiresAwakening: !!(c.requiresAwakening || sdef.requiresAwakening),
       directional: parsed.directional,
+      chainOnly: !!c.chainOnly,
     };
   });
   // Stable sort by priority (desc).

@@ -21,7 +21,7 @@ const ALL_LEVELS = CANCEL_BIT.normal | CANCEL_BIT.command | CANCEL_BIT.special |
 
 function coreCommand(input: string, state: number): CCommand {
   const p = parseCommandInput(input);
-  return { name: input, motion: p.motion, charge: null, held: 0, buttons: 0, air: false, state, priority: 0, requiresAwakening: false, directional: true };
+  return { name: input, motion: p.motion, charge: null, held: 0, buttons: 0, air: false, state, priority: 0, requiresAwakening: false, directional: true, chainOnly: false };
 }
 const DASH_CMD = coreCommand('66', CS.DASH);
 const BACKDASH_CMD = coreCommand('44', CS.BACKDASH);
@@ -184,6 +184,7 @@ function tryCommands(ctx: MatchContext, w: WorldState, f: FighterState, air: boo
   for (const cmd of c.commands) {
     if (cmd.air !== air) continue;
     if (cmd.requiresAwakening && f.awakened === 0) continue;
+    if (cmd.chainOnly && (!from || !explicit.includes(cmd.state))) continue;
     const sd = c.states[cmd.state - MOVE_BASE]!;
     if (from) {
       const lvl = cancelLevelOf(sd.kind);

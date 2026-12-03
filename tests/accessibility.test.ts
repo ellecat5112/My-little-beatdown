@@ -36,7 +36,7 @@ describe('simple inputs assist', () => {
     expect(await moveFor(IN_SPECIAL | IN_MEDIUM)).toBe('Owlowiscious'); // 236M
     expect(await moveFor(IN_LEFT | IN_SPECIAL)).toBe('Teleport'); // 214L
     expect(await moveFor(IN_LEFT | IN_SPECIAL | IN_MEDIUM)).toBe('Teleport (Back)'); // 214M
-    expect(await moveFor(IN_SPECIAL)).toBe('Friendship Burst'); // 236S
+    expect(await moveFor(IN_SPECIAL)).toBe('Supermassive Friendship Blast'); // 236S
   });
 
   it('does not fire twice while the buttons stay held, and passes the tag chord through', async () => {

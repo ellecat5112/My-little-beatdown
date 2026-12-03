@@ -386,8 +386,9 @@ export function resolveThrows(ctx: MatchContext, w: WorldState): void {
     if (fr.throwBoxes.length === 0) continue;
     for (const d of fs) {
       if (d.team === a.team || !d.grounded || d.koFlag) continue;
-      if (isInvulnerable(ctx, d) || d.throwInvuln > 0 || d.hitstun > 0 || d.blockstun > 0) continue;
-      if (d.state === CS.KNOCKDOWN || d.state === CS.THROWN || isHitState(d.state)) continue;
+      const any = sd.throwDef.anyState;
+      if (isInvulnerable(ctx, d) || (!any && (d.throwInvuln > 0 || d.hitstun > 0 || d.blockstun > 0))) continue;
+      if (d.state === CS.KNOCKDOWN || d.state === CS.THROWN || (!any && isHitState(d.state))) continue;
       const push = worldBox(d, frameOf(ctx, d).push);
       if (!fr.throwBoxes.some((tb) => overlap(worldBox(a, tb), push))) continue;
       a.landed = 1;
@@ -398,9 +399,23 @@ export function resolveThrows(ctx: MatchContext, w: WorldState): void {
       d.vx = 0;
       d.vy = 0;
       d.facing = -a.facing;
+      d.hitstun = 0;
+      d.blockstun = 0;
       setState(ctx, w, d, CS.THROWN);
-      emit(w, 'sfx', 'throw', a.slot, d.x, d.y);
-      emit(w, 'text', 'throw', a.slot, a.x, a.y);
+      const g = sd.throwDef.onGrab;
+      if (g >= 0) {
+        // Cinematic: the thrower moves on to its scripted state, which holds the victim.
+        setState(ctx, w, a, g);
+        a.landed = 1;
+        const gd = moveDef(ctx, a)!.throwDef!;
+        d.throwTimer = gd.holdFrames;
+        d.throwTech = gd.techWindow;
+        d.throwState = a.state;
+        emit(w, 'sfx', 'super', a.slot, d.x, d.y);
+      } else {
+        emit(w, 'sfx', 'throw', a.slot, d.x, d.y);
+        emit(w, 'text', 'throw', a.slot, a.x, a.y);
+      }
       break;
     }
   }
@@ -414,18 +429,25 @@ export function resolveThrows(ctx: MatchContext, w: WorldState): void {
       setState(ctx, w, d, CS.IDLE);
       continue;
     }
-    d.x = a.x + a.facing * (16 << 8);
+    if (!sd.throwDef.inPlace) d.x = a.x + a.facing * (16 << 8);
     d.y = 0;
     if (d.throwTimer > 0) d.throwTimer--;
     if (d.throwTimer > 0) continue;
     const td = sd.throwDef;
     const dir = td.backThrow ? -a.facing : a.facing;
-    if (td.backThrow) d.x = a.x - a.facing * (16 << 8);
+    if (td.backThrow && !td.inPlace) d.x = a.x - a.facing * (16 << 8);
     const throwHit: CHit = {
       damage: td.damage, chip: 0, minDamage: 0, hitstun: 30, blockstun: 0, hitstop: 8, guard: GUARD.unblockable,
       pushback: 0, launch: td.launch, airLaunch: null, knockdown: 2, groundBounce: false, wallBounce: false, otg: false,
       juggleCost: 0, meterGain: 60, spark: 'heavy', sfx: 'hit_heavy', shake: 4, airUnblockable: true,
     };
+    if (sd.cinematic) {
+      // The finishing blow of a cutscene lands hard.
+      throwHit.hitstop = 18;
+      throwHit.spark = 'super';
+      throwHit.shake = 10;
+      throwHit.meterGain = 0;
+    }
     d.throwBy = -1;
     d.state = CS.IDLE; // leave THROWN so applyHit can launch
     applyHit(ctx, w, { src: 'fighter', attacker: a.slot, defender: d.slot, hit: throwHit, x: d.x, y: d.y - (16 << 8), dir, group: 7, proj: -1 });
@@ -444,6 +466,7 @@ export function updateProjectiles(ctx: MatchContext, w: WorldState): void {
     p.y += p.vy;
     p.life--;
     p.animTick++;
+    if (def.rehit > 0 && p.animTick % def.rehit === 0) p.hitMask = 0;
     if (p.life <= 0 || p.x > half || p.x < -half || (def.gravity > 0 && p.y >= 0)) {
       p.dead = true;
       emit(w, 'vfx', 'fizzle', p.owner, p.x, p.y);

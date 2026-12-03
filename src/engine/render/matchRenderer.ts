@@ -4,13 +4,15 @@
  * projectiles, particles and the HUD. Reads the world state; never writes it.
  */
 import { fpToPx } from '../core/fixed';
-import { CS, PHASE, MOVE_BASE, type CompiledCharacter, type FighterState, type MatchContext, type WorldState } from '../sim/types';
+import { CS, PHASE, MOVE_BASE, MOVE_KIND, type CBox, type CFrame, type CompiledCharacter, type FighterState, type MatchContext, type WorldState } from '../sim/types';
 import { DEFAULT_HUD_THEME, type HudTheme } from './hudTheme';
 import { drawText, textWidth } from './font';
 import { VH, VW } from './screen';
 import { SpriteBank } from './sprites';
 import type { HazardSpritesJson } from '../data/schema';
 import { StageRenderer } from './stageRenderer';
+import { CINEMATICS, type CineEnv, type Cinematic } from './cinematics';
+import type { SheetSpriteJson } from '../data/schema';
 import type { VfxManager } from './vfx';
 
 export interface Camera {
@@ -52,6 +54,14 @@ export class MatchRenderer {
   animatedParallax = true;
   /** HUD colors (accessibility: colorblind palettes, high contrast). */
   theme: HudTheme = DEFAULT_HUD_THEME;
+  /** Camera zoom (1 = normal) and the stage point it pushes in on. */
+  private zoom = 1;
+  private zoomFocus: [number, number] = [0, -30];
+  /** Per-slot cutscene frame last seen (one-shot effects fire once). */
+  private cineSeen = new Map<number, { state: number; t: number }>();
+  /** Victim squash for this frame, by slot. */
+  private squash = new Map<number, [number, number]>();
+  private letterbox = 0;
 
   constructor(private readonly vfx: VfxManager, readonly sprites: SpriteBank = new SpriteBank()) {}
 
@@ -60,6 +70,99 @@ export class MatchRenderer {
     this.hpTrail = [];
     this.lastLayout = -1;
     this.cam.left = -VW / 2;
+    this.zoom = 1;
+    this.cineSeen.clear();
+    this.squash.clear();
+    this.letterbox = 0;
+  }
+
+  private frameOf(ctx: MatchContext, f: FighterState): CFrame {
+    const anim = ctx.chars[f.slot]!.anims[f.anim]!;
+    return anim.frames[Math.min(f.animFrame, anim.frames.length - 1)]!;
+  }
+
+  /** Who a fighter's camera/cutscene is about: the held victim, else the nearest opponent. */
+  private targetOf(w: WorldState, f: FighterState): FighterState | null {
+    const held = w.fighters.find((d) => d.state === CS.THROWN && d.throwBy === f.slot);
+    if (held) return held;
+    let best: FighterState | null = null;
+    for (const d of w.fighters) {
+      if (d.team === f.team || d.benched || d.koFlag) continue;
+      if (!best || Math.abs(d.x - f.x) < Math.abs(best.x - f.x)) best = d;
+    }
+    return best;
+  }
+
+  /** Active cutscenes this frame. */
+  private cinematics(ctx: MatchContext, w: WorldState, timeSec: number, g: CanvasRenderingContext2D): Array<{ cine: Cinematic; env: CineEnv }> {
+    const out: Array<{ cine: Cinematic; env: CineEnv }> = [];
+    for (const f of w.fighters) {
+      if (f.benched || f.state < MOVE_BASE) {
+        this.cineSeen.delete(f.slot);
+        continue;
+      }
+      const c = ctx.chars[f.slot]!;
+      const sd = c.states[f.state - MOVE_BASE]!;
+      const cine = sd.cinematic ? CINEMATICS[sd.cinematic] : undefined;
+      if (!cine) {
+        this.cineSeen.delete(f.slot);
+        continue;
+      }
+      const seen = this.cineSeen.get(f.slot);
+      const last = seen && seen.state === f.state && seen.t <= f.stateFrame ? seen.t : -1;
+      const t = f.stateFrame;
+      this.cineSeen.set(f.slot, { state: f.state, t });
+      const fr = this.frameOf(ctx, f);
+      const anchors = (c.sprite as SheetSpriteJson).anchors;
+      const horn = anchors?.horn ?? [18, -50];
+      const box = (b: CBox): [number, number, number, number] => {
+        const x0 = fpToPx(f.x) + (f.facing > 0 ? fpToPx(b.x) : -fpToPx(b.x + b.w));
+        const y0 = fpToPx(f.y) + fpToPx(b.y);
+        return [x0, y0, x0 + fpToPx(b.w), y0 + fpToPx(b.h)];
+      };
+      const env: CineEnv = {
+        g,
+        sx: (x) => this.sx(x),
+        sy: (y) => this.sy(y),
+        sprites: this.sprites,
+        vfx: this.vfx,
+        self: f,
+        char: c,
+        target: this.targetOf(w, f),
+        t,
+        time: timeSec,
+        frameIndex: f.animFrame,
+        at: (n) => last < n && t >= n,
+        horn: () => [fpToPx(f.x) + f.facing * horn[0]!, fpToPx(f.y) + horn[1]!],
+        hitBoxes: () => fr.hit.map(box),
+      };
+      out.push({ cine, env });
+    }
+    return out;
+  }
+
+  /** Zoom target from the frame data of whoever is mid-cinematic. */
+  private updateZoom(ctx: MatchContext, w: WorldState): void {
+    let want = 1;
+    let focus: [number, number] | null = null;
+    for (const f of w.fighters) {
+      if (f.benched) continue;
+      const fr = this.frameOf(ctx, f);
+      if (fr.camZoom <= 0) continue;
+      want = fr.camZoom / 1000;
+      const me: [number, number] = [fpToPx(f.x), fpToPx(f.y) - 26];
+      const tg = this.targetOf(w, f);
+      const them: [number, number] = tg ? [fpToPx(tg.x), fpToPx(tg.y) - 26] : me;
+      focus = fr.camFocus === 1 ? them : fr.camFocus === 2 ? [(me[0] + them[0]) / 2, (me[1] + them[1]) / 2] : me;
+      if (w.superFreezeOwner === f.slot) break;
+    }
+    want = Math.max(1, want);
+    this.zoom += (want - this.zoom) * (want > this.zoom ? 0.18 : 0.12);
+    if (Math.abs(want - this.zoom) < 0.005) this.zoom = want;
+    if (focus) {
+      this.zoomFocus[0] += (focus[0] - this.zoomFocus[0]) * 0.2;
+      this.zoomFocus[1] += (focus[1] - this.zoomFocus[1]) * 0.2;
+    }
   }
 
   private updateCamera(ctx: MatchContext, w: WorldState): void {
@@ -95,10 +198,26 @@ export class MatchRenderer {
   draw(g: CanvasRenderingContext2D, ctx: MatchContext, w: WorldState, extras: HudExtras, dtSec: number): void {
     this.timeSec += dtSec;
     this.updateCamera(ctx, w);
+    this.updateZoom(ctx, w);
     const shakeX = this.vfx.shakeX;
     const shakeY = this.vfx.shakeY;
     g.save();
     g.translate(shakeX, shakeY);
+    if (this.zoom > 1.001) {
+      // Push in on the focus point, drifting it towards the middle of the screen.
+      const fx = this.sx(this.zoomFocus[0]);
+      const fy = this.sy(this.zoomFocus[1]);
+      const pull = Math.min(1, (this.zoom - 1) * 1.5);
+      g.translate(fx + (VW / 2 - fx) * pull, fy + (VH * 0.55 - fy) * pull);
+      g.scale(this.zoom, this.zoom);
+      g.translate(-fx, -fy);
+    }
+    const cines = this.cinematics(ctx, w, this.timeSec, g);
+    this.squash.clear();
+    for (const { cine, env } of cines) {
+      const sq = cine.squash?.(env);
+      if (sq && env.target) this.squash.set(env.target.slot, sq);
+    }
     // Stage renderer expects the camera's left edge measured from the left wall.
     const stageLeftEdgeX = Math.round(this.cam.left + ctx.stage.layouts[w.stage.layout]!.width / 2);
     this.stage.draw(g, ctx.stage, w.stage.layout, stageLeftEdgeX, this.cam.yOff, this.timeSec, this.animatedParallax, false);
@@ -110,13 +229,27 @@ export class MatchRenderer {
     }
 
     this.drawStageObjects(g, ctx, w);
+    for (const { cine, env } of cines) cine.back?.(env);
     // Fighters: draw the one currently attacking last so it sits on top.
     const order = w.fighters.filter((f) => !f.benched).sort((a, b) => (a.state >= MOVE_BASE ? 1 : 0) - (b.state >= MOVE_BASE ? 1 : 0));
     for (const f of order) this.drawFighter(g, ctx, w, f, extras.paletteIds[f.slot] ?? 'default');
+    for (const f of order) this.drawSwing(g, ctx, w, f, extras.paletteIds[f.slot] ?? 'default');
     this.drawProjectiles(g, ctx, w, extras.paletteIds);
+    for (const { cine, env } of cines) cine.front?.(env);
+    for (const f of order) this.drawTelegraph(g, ctx, w, f);
     this.vfx.draw(g, this.cam.left, this.cam.yOff - this.cam.groundY);
     this.stage.draw(g, ctx.stage, w.stage.layout, stageLeftEdgeX, this.cam.yOff, this.timeSec, this.animatedParallax, true);
     g.restore();
+
+    // Letterbox bars slide in for cutscenes.
+    const bars = cines.some((c) => c.cine.letterbox);
+    this.letterbox += ((bars ? 1 : 0) - this.letterbox) * 0.2;
+    if (this.letterbox > 0.02) {
+      const hgt = Math.round(this.letterbox * 22);
+      g.fillStyle = '#000000';
+      g.fillRect(0, 0, VW, hgt);
+      g.fillRect(0, VH - hgt, VW, hgt);
+    }
 
     if (w.stage.transitionTimer > 0) this.drawTransition(g, ctx, w);
     if (this.vfx.screenFlash > 0) {
@@ -125,7 +258,89 @@ export class MatchRenderer {
       g.fillRect(0, 0, VW, VH);
       g.globalAlpha = 1;
     }
-    this.drawHud(g, ctx, w, extras);
+    if (this.letterbox < 0.5) this.drawHud(g, ctx, w, extras);
+  }
+
+  /**
+   * Swing smear: a crescent of light along the reach of a physical attack
+   * while its hit boxes are out, so hooves and headbutts read as fast,
+   * heavy swings rather than poses.
+   */
+  private drawSwing(g: CanvasRenderingContext2D, ctx: MatchContext, w: WorldState, f: FighterState, paletteId: string): void {
+    if (f.state < MOVE_BASE || f.hitstop > 0 && f.landed === 0) return;
+    const c = ctx.chars[f.slot]!;
+    const sd = c.states[f.state - MOVE_BASE]!;
+    if (sd.cinematic || (sd.kind !== MOVE_KIND.normal && sd.kind !== MOVE_KIND.command && sd.kind !== MOVE_KIND.special)) return;
+    const fr = this.frameOf(ctx, f);
+    if (fr.hit.length === 0) return;
+    const pal = f.awakened !== 0 && c.awakening ? c.awakening.palette : paletteId;
+    const accent = this.sprites.accent(c, pal);
+    const cx = this.sx(fpToPx(f.x));
+    const cy = this.sy(fpToPx(f.y) - 22);
+    for (const b of fr.hit) {
+      const bx1 = fpToPx(b.x + b.w);
+      const by0 = fpToPx(b.y) + 22;
+      const by1 = fpToPx(b.y + b.h) + 22;
+      if (bx1 < 4) continue;
+      const R = Math.min(60, Math.hypot(bx1, (by0 + by1) / 2) + 2);
+      if (R < 10) continue;
+      // Angles (screen: y down). Sweep from behind/above the box to its far edge.
+      const aTop = Math.atan2(by0, bx1);
+      const aBot = Math.atan2(by1, bx1);
+      const low = by0 > 6;
+      const a0 = low ? aBot + 0.9 : aTop - 0.9;
+      const a1 = low ? aTop : aBot;
+      const from = Math.min(a0, a1);
+      const to = Math.max(a0, a1);
+      const flip = f.facing < 0;
+      const ang = (a: number) => (flip ? Math.PI - a : a);
+      const fade = 0.75 - 0.25 * ((w.frame >> 1) % 2);
+      g.save();
+      g.globalAlpha = fade;
+      g.fillStyle = accent;
+      g.beginPath();
+      g.arc(cx, cy, R, ang(from), ang(to), flip);
+      g.arc(cx, cy, R - 5, ang(to), ang(from), !flip);
+      g.closePath();
+      g.fill();
+      g.globalAlpha = Math.min(1, fade + 0.2);
+      g.strokeStyle = '#ffffff';
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.arc(cx, cy, R, ang(from + (to - from) * 0.35), ang(to), flip);
+      g.stroke();
+      g.restore();
+    }
+  }
+
+  /** Red range warning (e.g. a cinematic grab's reach). */
+  private drawTelegraph(g: CanvasRenderingContext2D, ctx: MatchContext, w: WorldState, f: FighterState): void {
+    if (f.benched || f.state < MOVE_BASE) return;
+    const fr = this.frameOf(ctx, f);
+    if (fr.telegraph.length === 0) return;
+    const pulse = 0.25 + 0.15 * Math.sin(this.timeSec * 18);
+    for (const b of fr.telegraph) {
+      const x0 = fpToPx(f.x) + (f.facing > 0 ? fpToPx(b.x) : -fpToPx(b.x + b.w));
+      const y0 = fpToPx(f.y) + fpToPx(b.y);
+      const sx = this.sx(x0);
+      const sy = this.sy(y0);
+      const bw = fpToPx(b.w);
+      const bh = fpToPx(b.h);
+      g.globalAlpha = pulse;
+      g.fillStyle = '#ff2030';
+      g.fillRect(sx, sy, bw, bh);
+      g.globalAlpha = 0.95;
+      g.strokeStyle = '#ff3040';
+      g.lineWidth = 1;
+      g.strokeRect(sx + 0.5, sy + 0.5, bw - 1, bh - 1);
+      // Corner brackets
+      g.fillStyle = '#ffffff';
+      for (const [px, py] of [[sx, sy], [sx + bw - 4, sy], [sx, sy + bh - 1], [sx + bw - 4, sy + bh - 1]] as const) g.fillRect(px, py, 4, 1);
+      for (const [px, py] of [[sx, sy], [sx + bw - 1, sy], [sx, sy + bh - 4], [sx + bw - 1, sy + bh - 4]] as const) g.fillRect(px, py, 1, 4);
+      g.globalAlpha = 1;
+      if (w.frame % 16 < 10) drawText(g, 'RANGE', sx + (bw >> 1), sy - 9, { color: '#ff5060', align: 'center' });
+    }
+    g.globalAlpha = 1;
   }
 
   private drawStageObjects(g: CanvasRenderingContext2D, ctx: MatchContext, w: WorldState): void {
@@ -244,13 +459,15 @@ export class MatchRenderer {
     const pal = awakened ? c.awakening!.palette : paletteId;
     const ghosts = (this.ghosts[f.slot] ??= []);
     const sd = f.state >= MOVE_BASE ? c.states[f.state - MOVE_BASE] : null;
-    const trailing = this.vfx.settings.afterimages && (sd?.afterimage || f.state === CS.DASH || f.state === CS.AIRDASH || f.state === CS.BACKDASH || (awakened && f.state >= MOVE_BASE));
+    const launched = f.hitstun > 0 && !f.grounded && Math.abs(f.vx) + Math.abs(f.vy) > 3 << 8;
+    const trailing =
+      this.vfx.settings.afterimages && (sd?.afterimage || launched || f.state === CS.DASH || f.state === CS.AIRDASH || f.state === CS.BACKDASH || (awakened && f.state >= MOVE_BASE));
     if (trailing && w.frame % 2 === 0) {
       const [gpx, gpy] = this.sprites.framePivot(c, fr);
       ghosts.push({ x: px, y: py, sprite: fr.sprite, facing: f.facing, pivotX: gpx, pivotY: gpy, life: 10 });
       if (ghosts.length > 5) ghosts.shift();
     }
-    const tint = awakened ? c.awakening!.auraColor : '#7ab8ff';
+    const tint = launched ? '#ffffff' : awakened ? c.awakening!.auraColor : '#7ab8ff';
     for (const gh of ghosts) {
       gh.life--;
       const img = this.sprites.get(c, gh.sprite, { kind: 'tint', color: tint, alpha: 0.55 });
@@ -276,7 +493,17 @@ export class MatchRenderer {
     if (invulnBlink) g.globalAlpha = 0.6;
     const shakeX = f.hitstop > 0 && (f.hitstun > 0 || f.blockstun > 0) ? (w.frame % 2 ? 1 : -1) : 0;
     const [pvx, pvy] = this.sprites.framePivot(c, fr);
+    const sq = this.squash.get(f.slot);
+    if (sq) {
+      const fx = this.sx(px);
+      const fy = this.sy(py);
+      g.save();
+      g.translate(fx, fy);
+      g.scale(sq[0], sq[1]);
+      g.translate(-fx, -fy);
+    }
     this.blit(g, img, px, py, f.facing, pvx, pvy, fr.offX + shakeX, fr.offY);
+    if (sq) g.restore();
     g.globalAlpha = 1;
   }
 
@@ -314,6 +541,25 @@ export class MatchRenderer {
       const pivot = this.sprites.framePivot(c, fr);
       const x = fpToPx(p.x);
       const y = fpToPx(p.y);
+      if (def.look) {
+        // Glow behind the sprite: a pulsing halo (orbs) or a twinkling star.
+        const accent = this.sprites.accent(c, pal);
+        const cx = this.sx(x);
+        const cy = this.sy(y);
+        const pulse = Math.sin((p.animTick + p.id * 7) * 0.4);
+        g.globalAlpha = 0.45;
+        g.fillStyle = accent;
+        g.beginPath();
+        g.arc(cx + 0.5, cy + 0.5, (def.look === 'orb' ? 9 : 6) + pulse * 1.5, 0, Math.PI * 2);
+        g.fill();
+        g.globalAlpha = 1;
+        if (def.look === 'star') {
+          g.fillStyle = '#ffffff';
+          const r = 5 + Math.round(pulse * 2);
+          g.fillRect(cx - r, cy, r * 2 + 1, 1);
+          g.fillRect(cx, cy - r, 1, r * 2 + 1);
+        }
+      }
       if (img) this.blit(g, img, x, y, p.facing, pivot[0], pivot[1], 0, 0);
       if (def.trail) {
         this.vfx.trail(x - p.facing * 6, y, this.sprites.accent(c, pal));

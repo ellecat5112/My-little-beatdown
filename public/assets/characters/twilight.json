@@ -3,97 +3,1651 @@
   "id": "twilight",
   "name": "Twilight Sparkle",
   "title": "Element of Magic",
-  "description": "A studious unicorn zoner: magic bolts, a swooping owl assist and a blink teleport. Awakening crowns her an alicorn with true flight.",
+  "description": "A studious unicorn zoner who keeps you at hoof's length: bolts, star volleys, a lingering arcane orb, teleports and the Supermassive Friendship Blast. Awakened, her super becomes Entrance Exam: if you are inside the red box, baby Spike gets a magic surge.",
   "extends": "base_pony",
-  "groups": ["mane6", "unicorn"],
+  "groups": [
+    "mane6",
+    "unicorn"
+  ],
   "lockedByDefault": false,
   "unlockCost": 0,
-  "radar": { "power": 3, "speed": 3, "range": 5, "defense": 2, "technique": 4 },
-  "stats": { "maxHp": 950, "walkSpeed": 1.4, "jumpVelocity": 5.5 },
+  "radar": {
+    "power": 3,
+    "speed": 3,
+    "range": 5,
+    "defense": 2,
+    "technique": 5
+  },
+  "stats": {
+    "maxHp": 950,
+    "walkSpeed": 1.4,
+    "jumpVelocity": 5.5
+  },
   "sprite": {
     "type": "sheet",
     "atlas": "equestria",
     "prefix": "twilight.",
     "emblem": "twilight.mark",
-    "anchors": { "head": [12, -36], "horn": [20, -49], "magic": "#e070ff" },
+    "anchors": {
+      "head": [
+        12,
+        -36
+      ],
+      "horn": [
+        20,
+        -49
+      ],
+      "magic": "#e070ff"
+    },
     "derive": {
-      "p_bolt0": { "from": "bolt0", "ops": [ { "op": "flipX" } ] },
-      "p_bolt1": { "from": "bolt1", "ops": [ { "op": "flipX" } ] },
-      "p_bolt2": { "from": "bolt2", "ops": [ { "op": "flipX" } ] },
-      "p_burst0": { "from": "magic", "ops": [ { "op": "scale", "x": 2, "y": 2, "about": "center" } ] },
-      "p_burst1": { "from": "magic", "ops": [ { "op": "scale", "x": 2.4, "y": 2, "about": "center" }, { "op": "flipX" } ] },
-      "blink": { "from": "cast1", "ops": [ { "op": "tint", "color": "#ffffff", "amount": 0.6 } ] }
+      "p_bolt0": {
+        "from": "bolt0",
+        "ops": [
+          {
+            "op": "flipX"
+          }
+        ]
+      },
+      "p_bolt1": {
+        "from": "bolt1",
+        "ops": [
+          {
+            "op": "flipX"
+          }
+        ]
+      },
+      "p_bolt2": {
+        "from": "bolt2",
+        "ops": [
+          {
+            "op": "flipX"
+          }
+        ]
+      },
+      "blink": {
+        "from": "cast1",
+        "ops": [
+          {
+            "op": "tint",
+            "color": "#ffffff",
+            "amount": 0.6
+          }
+        ]
+      },
+      "p_orb0": {
+        "from": "magic",
+        "ops": [
+          {
+            "op": "scale",
+            "x": 1.6,
+            "y": 1.6,
+            "about": "center"
+          }
+        ]
+      },
+      "p_orb1": {
+        "from": "magic",
+        "ops": [
+          {
+            "op": "scale",
+            "x": 1.8,
+            "y": 1.5,
+            "about": "center"
+          },
+          {
+            "op": "flipX"
+          }
+        ]
+      },
+      "p_page": {
+        "from": "magic",
+        "ops": [
+          {
+            "op": "scale",
+            "x": 1.2,
+            "y": 1.2,
+            "about": "center"
+          }
+        ]
+      },
+      "p_lance0": {
+        "from": "bolt1",
+        "ops": [
+          {
+            "op": "flipX"
+          },
+          {
+            "op": "scale",
+            "x": 2.6,
+            "y": 1.2,
+            "about": "center"
+          }
+        ]
+      },
+      "p_lance1": {
+        "from": "bolt2",
+        "ops": [
+          {
+            "op": "flipX"
+          },
+          {
+            "op": "scale",
+            "x": 2.8,
+            "y": 1.3,
+            "about": "center"
+          }
+        ]
+      },
+      "p_star0": {
+        "from": "bolt0",
+        "ops": [
+          {
+            "op": "flipX"
+          },
+          {
+            "op": "rotate",
+            "deg": -40,
+            "about": "center"
+          }
+        ]
+      },
+      "p_star1": {
+        "from": "bolt1",
+        "ops": [
+          {
+            "op": "flipX"
+          },
+          {
+            "op": "rotate",
+            "deg": -40,
+            "about": "center"
+          }
+        ]
+      }
     }
   },
   "resources": [
-    { "id": "meter", "name": "Magic", "kind": "meter", "max": 3000, "start": 0, "segments": 3, "color": "#e070ff" }
+    {
+      "id": "meter",
+      "name": "Magic",
+      "kind": "meter",
+      "max": 3000,
+      "start": 0,
+      "segments": 3,
+      "color": "#e070ff"
+    }
   ],
   "palettes": [
-    { "id": "default", "name": "Library Lavender", "accent": "#e070ff" },
-    { "id": "midnight", "name": "Midnight Scholar", "accent": "#40e0ff", "lockedByDefault": true, "unlockCost": 400,
-      "map": { "#c0a6c6": "#6a5a9a", "#b89bbd": "#5f5090", "#5f4266": "#2a2050", "#312b4f": "#141028", "#433a6b": "#241a48", "#ac3cbd": "#00d8ff", "#8a43a9": "#a040ff", "#770077": "#00a0c0" } },
-    { "id": "sunset", "name": "Celestia's Student", "accent": "#ffd040", "lockedByDefault": true, "unlockCost": 400,
-      "map": { "#c0a6c6": "#f4f0ff", "#b89bbd": "#e8e0f8", "#5f4266": "#9a8ab8", "#312b4f": "#3a8ae0", "#433a6b": "#5ab0f0", "#ac3cbd": "#ff9ad8", "#8a43a9": "#7ae0c0" } },
-    { "id": "alicorn", "name": "Alicorn Ascension (Awakened)", "accent": "#ffd0ff",
-      "map": { "#c0a6c6": "#ecd0f4", "#b89bbd": "#e0c0ec", "#5f4266": "#8a5aa0", "#312b4f": "#3a2a8a", "#433a6b": "#5a40b0", "#ac3cbd": "#ff7ae0", "#8a43a9": "#c070ff" } }
+    {
+      "id": "default",
+      "name": "Library Lavender",
+      "accent": "#e070ff"
+    },
+    {
+      "id": "midnight",
+      "name": "Midnight Scholar",
+      "accent": "#40e0ff",
+      "lockedByDefault": true,
+      "unlockCost": 400,
+      "map": {
+        "#c0a6c6": "#6a5a9a",
+        "#b89bbd": "#5f5090",
+        "#5f4266": "#2a2050",
+        "#312b4f": "#141028",
+        "#433a6b": "#241a48",
+        "#ac3cbd": "#00d8ff",
+        "#8a43a9": "#a040ff",
+        "#770077": "#00a0c0"
+      }
+    },
+    {
+      "id": "sunset",
+      "name": "Celestia's Student",
+      "accent": "#ffd040",
+      "lockedByDefault": true,
+      "unlockCost": 400,
+      "map": {
+        "#c0a6c6": "#f4f0ff",
+        "#b89bbd": "#e8e0f8",
+        "#5f4266": "#9a8ab8",
+        "#312b4f": "#3a8ae0",
+        "#433a6b": "#5ab0f0",
+        "#ac3cbd": "#ff9ad8",
+        "#8a43a9": "#7ae0c0"
+      }
+    },
+    {
+      "id": "alicorn",
+      "name": "Alicorn Ascension (Awakened)",
+      "accent": "#ffd0ff",
+      "map": {
+        "#c0a6c6": "#ecd0f4",
+        "#b89bbd": "#e0c0ec",
+        "#5f4266": "#8a5aa0",
+        "#312b4f": "#3a2a8a",
+        "#433a6b": "#5a40b0",
+        "#ac3cbd": "#ff7ae0",
+        "#8a43a9": "#c070ff"
+      }
+    }
   ],
   "animations": {
-    "a_bolt": { "frames": [
-      { "sprite": "cast0", "ticks": 8 },
-      { "sprite": "cast1", "ticks": 3, "spawn": "bolt", "sfx": "magic" },
-      { "sprite": "cast1", "ticks": 18 } ] },
-    "a_owl": { "frames": [
-      { "sprite": "cast0", "ticks": 10 },
-      { "sprite": "cast1", "ticks": 3, "spawn": "owl", "sfx": "magic" },
-      { "sprite": "cast1", "ticks": 20 } ] },
-    "a_blink": { "frames": [
-      { "sprite": "cast0", "ticks": 4 },
-      { "sprite": "blink", "ticks": 8, "velocity": [7, 0], "invuln": true, "push": null, "vfx": "sparkle" },
-      { "sprite": "cast1", "ticks": 12, "velocity": [0, 0] } ] },
-    "a_blink_back": { "frames": [
-      { "sprite": "cast0", "ticks": 4 },
-      { "sprite": "blink", "ticks": 8, "velocity": [-7, 0], "invuln": true, "push": null, "vfx": "sparkle" },
-      { "sprite": "cast1", "ticks": 10, "velocity": [0, 0] } ] },
-    "a_burst": { "frames": [
-      { "sprite": "super0", "ticks": 10 },
-      { "sprite": "cast1", "ticks": 4, "spawn": "burst", "sfx": "magic" },
-      { "sprite": "cast1", "ticks": 30 } ] },
-    "p_bolt": { "loop": true, "frames": [ { "sprite": "p_bolt0", "ticks": 3 }, { "sprite": "p_bolt1", "ticks": 3 }, { "sprite": "p_bolt2", "ticks": 3 } ] },
-    "p_owl": { "loop": true, "frames": [ { "sprite": "owl", "ticks": 60 } ] },
-    "p_burst": { "loop": true, "frames": [ { "sprite": "p_burst0", "ticks": 4 }, { "sprite": "p_burst1", "ticks": 4 } ] }
+    "a_bolt": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 3,
+          "spawn": "bolt",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 18
+        }
+      ]
+    },
+    "a_owl": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 10
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 3,
+          "spawn": "owl",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 20
+        }
+      ]
+    },
+    "a_blink": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 4
+        },
+        {
+          "sprite": "blink",
+          "ticks": 8,
+          "velocity": [
+            7,
+            0
+          ],
+          "invuln": true,
+          "push": null,
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 12,
+          "velocity": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "a_blink_back": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 4
+        },
+        {
+          "sprite": "blink",
+          "ticks": 8,
+          "velocity": [
+            -7,
+            0
+          ],
+          "invuln": true,
+          "push": null,
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 10,
+          "velocity": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "p_bolt": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "p_bolt0",
+          "ticks": 3
+        },
+        {
+          "sprite": "p_bolt1",
+          "ticks": 3
+        },
+        {
+          "sprite": "p_bolt2",
+          "ticks": 3
+        }
+      ]
+    },
+    "p_owl": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "owl",
+          "ticks": 60
+        }
+      ]
+    },
+    "a_5M": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 5
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 3,
+          "hit": [
+            [
+              18,
+              -52,
+              30,
+              22
+            ]
+          ],
+          "hurt": [
+            [
+              -16,
+              -40,
+              34,
+              40
+            ],
+            [
+              16,
+              -48,
+              18,
+              14
+            ]
+          ],
+          "sfx": "magic",
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "cast0",
+          "ticks": 11
+        }
+      ]
+    },
+    "a_5MM": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 6
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 3,
+          "hit": [
+            [
+              14,
+              -46,
+              34,
+              24
+            ]
+          ],
+          "spawn": "page",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 13
+        }
+      ]
+    },
+    "a_5MMH": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 11,
+          "velocity": [
+            -0.6,
+            0
+          ]
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 4,
+          "velocity": [
+            0,
+            0
+          ],
+          "hit": [
+            [
+              12,
+              -60,
+              52,
+              60
+            ]
+          ],
+          "hurt": [
+            [
+              -16,
+              -40,
+              34,
+              40
+            ],
+            [
+              12,
+              -56,
+              30,
+              40
+            ]
+          ],
+          "vfx": "magicflare",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 20
+        }
+      ]
+    },
+    "a_5H": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 9,
+          "velocity": [
+            -0.4,
+            0
+          ]
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 3,
+          "velocity": [
+            0,
+            0
+          ],
+          "spawn": "lance",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 17
+        }
+      ]
+    },
+    "a_jH": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 7,
+          "hurt": [
+            [
+              -16,
+              -42,
+              32,
+              32
+            ]
+          ]
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 3,
+          "spawn": "star",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "fall",
+          "ticks": 14
+        }
+      ]
+    },
+    "a_volley": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 3,
+          "spawn": "bolt_up",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 3,
+          "spawn": "bolt"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 3,
+          "spawn": "bolt_low"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 20
+        }
+      ]
+    },
+    "a_orb": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 12
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 3,
+          "spawn": "orb",
+          "sfx": "magic",
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 22
+        }
+      ]
+    },
+    "a_shield": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 3
+        },
+        {
+          "sprite": "super0",
+          "ticks": 4,
+          "guardPoint": true
+        },
+        {
+          "sprite": "super0",
+          "ticks": 5,
+          "hit": [
+            [
+              -18,
+              -66,
+              58,
+              66
+            ]
+          ],
+          "hurt": [
+            [
+              -16,
+              -40,
+              34,
+              40
+            ]
+          ],
+          "vfx": "magicflare",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast0",
+          "ticks": 20
+        }
+      ]
+    },
+    "a_airstar": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 6,
+          "hurt": [
+            [
+              -16,
+              -42,
+              32,
+              32
+            ]
+          ]
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 3,
+          "spawn": "star",
+          "sfx": "magic",
+          "velocity": [
+            -1.2,
+            -1.6
+          ]
+        },
+        {
+          "sprite": "fall",
+          "ticks": 16
+        }
+      ]
+    },
+    "a_blast": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 16,
+          "camera": {
+            "zoom": 1.35,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 6,
+          "hit": [
+            [
+              16,
+              -64,
+              280,
+              38
+            ]
+          ],
+          "hitGroup": 0,
+          "camera": {
+            "zoom": 1.12,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 6,
+          "hit": [
+            [
+              16,
+              -64,
+              280,
+              38
+            ]
+          ],
+          "hitGroup": 1,
+          "camera": {
+            "zoom": 1.12,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 6,
+          "hit": [
+            [
+              16,
+              -64,
+              280,
+              38
+            ]
+          ],
+          "hitGroup": 2,
+          "camera": {
+            "zoom": 1.12,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 6,
+          "hit": [
+            [
+              16,
+              -64,
+              280,
+              38
+            ]
+          ],
+          "hitGroup": 3,
+          "camera": {
+            "zoom": 1.12,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 6,
+          "hit": [
+            [
+              16,
+              -64,
+              280,
+              38
+            ]
+          ],
+          "hitGroup": 4,
+          "camera": {
+            "zoom": 1.12,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 6,
+          "hit": [
+            [
+              16,
+              -64,
+              280,
+              38
+            ]
+          ],
+          "hitGroup": 5,
+          "camera": {
+            "zoom": 1.12,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 26
+        }
+      ]
+    },
+    "a_spike": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              16,
+              -64,
+              104,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              16,
+              -64,
+              104,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              16,
+              -64,
+              104,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 26
+        }
+      ]
+    },
+    "a_spike_cine": {
+      "frames": [
+        {
+          "sprite": "throw1",
+          "ticks": 30,
+          "camera": {
+            "zoom": 1.45,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "cast0",
+          "ticks": 14,
+          "camera": {
+            "zoom": 1.45,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "super0",
+          "ticks": 52,
+          "camera": {
+            "zoom": 2.0,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 16,
+          "camera": {
+            "zoom": 1.6,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 36
+        },
+        {
+          "sprite": "cast0",
+          "ticks": 20
+        },
+        {
+          "sprite": "win0",
+          "ticks": 32
+        },
+        {
+          "sprite": "win1",
+          "ticks": 14
+        },
+        {
+          "sprite": "cast0",
+          "ticks": 18
+        }
+      ]
+    },
+    "p_orb": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "p_orb0",
+          "ticks": 5
+        },
+        {
+          "sprite": "p_orb1",
+          "ticks": 5
+        }
+      ]
+    },
+    "p_page": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "p_page",
+          "ticks": 60
+        }
+      ]
+    },
+    "p_lance": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "p_lance0",
+          "ticks": 2
+        },
+        {
+          "sprite": "p_lance1",
+          "ticks": 2
+        }
+      ]
+    },
+    "p_star": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "p_star0",
+          "ticks": 3
+        },
+        {
+          "sprite": "p_star1",
+          "ticks": 3
+        }
+      ]
+    }
   },
   "projectiles": {
-    "bolt": { "anim": "p_bolt", "speed": [4.6, 0], "life": 70, "durability": 1, "spawnOffset": [24, -44], "hitbox": [-12, -5, 24, 10],
-      "hit": { "damage": 45, "chip": 6, "hitstun": 15, "blockstun": 11, "hitstop": 4, "guard": "mid", "pushback": 1.6, "spark": "special", "sfx": "hit_magic" } },
-    "owl": { "anim": "p_owl", "speed": [2.4, 0.9], "life": 110, "durability": 2, "spawnOffset": [10, -60], "hitbox": [-10, -10, 20, 20],
-      "hit": { "damage": 50, "chip": 6, "hitstun": 18, "blockstun": 12, "hitstop": 5, "guard": "mid", "airLaunch": [1, 2.5], "spark": "light" } },
-    "burst": { "anim": "p_burst", "speed": [2.0, 0], "life": 120, "durability": 6, "spawnOffset": [26, -36], "hitbox": [-14, -14, 28, 28], "trail": true,
-      "hit": { "damage": 50, "chip": 8, "hitstun": 18, "blockstun": 8, "hitstop": 3, "guard": "mid", "launch": [0.3, 3], "airLaunch": [0.3, 2.5], "juggleCost": 0, "minDamage": 22, "spark": "special", "sfx": "hit_magic" } }
+    "bolt": {
+      "anim": "p_bolt",
+      "speed": [
+        4.8,
+        0
+      ],
+      "life": 70,
+      "durability": 1,
+      "spawnOffset": [
+        24,
+        -44
+      ],
+      "hitbox": [
+        -12,
+        -5,
+        24,
+        10
+      ],
+      "hit": {
+        "damage": 45,
+        "chip": 6,
+        "hitstun": 15,
+        "blockstun": 11,
+        "hitstop": 4,
+        "guard": "mid",
+        "pushback": 1.6,
+        "spark": "special",
+        "sfx": "hit_magic"
+      }
+    },
+    "owl": {
+      "anim": "p_owl",
+      "speed": [
+        2.4,
+        0.9
+      ],
+      "life": 110,
+      "durability": 2,
+      "spawnOffset": [
+        10,
+        -60
+      ],
+      "hitbox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
+      "hit": {
+        "damage": 50,
+        "chip": 6,
+        "hitstun": 18,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "mid",
+        "airLaunch": [
+          1,
+          2.5
+        ],
+        "spark": "light"
+      }
+    },
+    "bolt_up": {
+      "anim": "p_bolt",
+      "speed": [
+        4.2,
+        -1.3
+      ],
+      "life": 70,
+      "durability": 1,
+      "spawnOffset": [
+        24,
+        -44
+      ],
+      "hitbox": [
+        -12,
+        -5,
+        24,
+        10
+      ],
+      "hit": {
+        "damage": 35,
+        "chip": 6,
+        "hitstun": 15,
+        "blockstun": 11,
+        "hitstop": 4,
+        "guard": "mid",
+        "pushback": 1.6,
+        "spark": "special",
+        "sfx": "hit_magic",
+        "airLaunch": [
+          1,
+          2
+        ]
+      }
+    },
+    "bolt_low": {
+      "anim": "p_bolt",
+      "speed": [
+        4.6,
+        0
+      ],
+      "life": 70,
+      "durability": 1,
+      "spawnOffset": [
+        24,
+        -16
+      ],
+      "hitbox": [
+        -12,
+        -5,
+        24,
+        10
+      ],
+      "hit": {
+        "damage": 35,
+        "chip": 6,
+        "hitstun": 15,
+        "blockstun": 11,
+        "hitstop": 4,
+        "guard": "low",
+        "pushback": 1.6,
+        "spark": "special",
+        "sfx": "hit_magic"
+      }
+    },
+    "page": {
+      "anim": "p_page",
+      "speed": [
+        3.4,
+        0
+      ],
+      "life": 22,
+      "durability": 1,
+      "spawnOffset": [
+        30,
+        -36
+      ],
+      "hitbox": [
+        -8,
+        -8,
+        16,
+        16
+      ],
+      "look": "orb",
+      "hit": {
+        "damage": 30,
+        "chip": 4,
+        "hitstun": 18,
+        "blockstun": 12,
+        "hitstop": 4,
+        "guard": "mid",
+        "pushback": 3.4,
+        "spark": "special",
+        "sfx": "hit_magic"
+      }
+    },
+    "lance": {
+      "anim": "p_lance",
+      "speed": [
+        7.5,
+        0
+      ],
+      "life": 15,
+      "durability": 1,
+      "spawnOffset": [
+        34,
+        -40
+      ],
+      "hitbox": [
+        -22,
+        -5,
+        44,
+        10
+      ],
+      "hit": {
+        "damage": 72,
+        "chip": 9,
+        "hitstun": 19,
+        "blockstun": 14,
+        "hitstop": 7,
+        "guard": "mid",
+        "pushback": 3.4,
+        "spark": "special",
+        "sfx": "hit_magic",
+        "shake": 2
+      }
+    },
+    "star": {
+      "anim": "p_star",
+      "speed": [
+        3.2,
+        3.2
+      ],
+      "life": 40,
+      "durability": 1,
+      "spawnOffset": [
+        14,
+        -30
+      ],
+      "hitbox": [
+        -7,
+        -7,
+        14,
+        14
+      ],
+      "look": "star",
+      "gravity": 0.01,
+      "hit": {
+        "damage": 55,
+        "chip": 7,
+        "hitstun": 16,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "high",
+        "pushback": 2,
+        "airLaunch": [
+          1.2,
+          -2
+        ],
+        "spark": "special",
+        "sfx": "hit_magic"
+      }
+    },
+    "orb": {
+      "anim": "p_orb",
+      "speed": [
+        1.1,
+        0
+      ],
+      "life": 170,
+      "durability": 4,
+      "rehit": 14,
+      "spawnOffset": [
+        26,
+        -36
+      ],
+      "hitbox": [
+        -12,
+        -12,
+        24,
+        24
+      ],
+      "look": "orb",
+      "trail": true,
+      "hit": {
+        "damage": 26,
+        "chip": 5,
+        "hitstun": 16,
+        "blockstun": 11,
+        "hitstop": 3,
+        "guard": "mid",
+        "pushback": 1.4,
+        "minDamage": 10,
+        "juggleCost": 0,
+        "airLaunch": [
+          0.6,
+          2
+        ],
+        "spark": "special",
+        "sfx": "hit_magic"
+      }
+    }
   },
   "states": {
-    "tw_bolt": { "kind": "special", "posture": "stand", "anim": "a_bolt", "cancels": ["super"] },
-    "tw_owl": { "kind": "special", "posture": "stand", "anim": "a_owl", "cancels": ["super"] },
-    "tw_blink": { "kind": "special", "posture": "stand", "anim": "a_blink", "invuln": [4, 12], "afterimage": true, "friction": 0 },
-    "tw_blink_back": { "kind": "special", "posture": "stand", "anim": "a_blink_back", "invuln": [4, 12], "afterimage": true, "friction": 0 },
-    "tw_burst": { "kind": "super", "posture": "stand", "anim": "a_burst", "cost": { "resource": "meter", "amount": 1000 }, "superFreeze": 30, "invuln": [0, 10] }
+    "tw_bolt": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_bolt",
+      "cancels": [
+        "super"
+      ]
+    },
+    "tw_owl": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_owl",
+      "cancels": [
+        "super"
+      ]
+    },
+    "tw_blink": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_blink",
+      "invuln": [
+        4,
+        12
+      ],
+      "afterimage": true,
+      "friction": 0
+    },
+    "tw_blink_back": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_blink_back",
+      "invuln": [
+        4,
+        12
+      ],
+      "afterimage": true,
+      "friction": 0
+    },
+    "5M": {
+      "kind": "normal",
+      "posture": "stand",
+      "anim": "a_5M",
+      "chain": [
+        "tw_5MM",
+        "5H",
+        "2H",
+        "3H"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 50,
+        "hitstun": 16,
+        "blockstun": 12,
+        "hitstop": 7,
+        "guard": "mid",
+        "pushback": 2.4,
+        "spark": "special",
+        "sfx": "hit_magic"
+      }
+    },
+    "tw_5MM": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_5MM",
+      "chain": [
+        "tw_5MMH"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 6,
+        "guard": "mid",
+        "pushback": 1.2,
+        "spark": "special",
+        "sfx": "hit_magic"
+      }
+    },
+    "tw_5MMH": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_5MMH",
+      "cancels": [
+        "super"
+      ],
+      "friction": 0.2,
+      "hit": {
+        "damage": 95,
+        "hitstun": 26,
+        "blockstun": 16,
+        "hitstop": 11,
+        "guard": "mid",
+        "pushback": 4,
+        "launch": [
+          4.4,
+          3.4
+        ],
+        "wallBounce": true,
+        "knockdown": "hard",
+        "shake": 6,
+        "spark": "special",
+        "sfx": "hit_heavy"
+      }
+    },
+    "5H": {
+      "kind": "normal",
+      "posture": "stand",
+      "anim": "a_5H",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "whiffCancel": false
+    },
+    "jH": {
+      "kind": "normal",
+      "posture": "air",
+      "anim": "a_jH",
+      "cancels": [
+        "special"
+      ]
+    },
+    "tw_volley": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_volley",
+      "cancels": [
+        "super"
+      ]
+    },
+    "tw_orb": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_orb",
+      "cancels": [
+        "super"
+      ]
+    },
+    "tw_shield": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_shield",
+      "invuln": [
+        1,
+        7
+      ],
+      "hit": {
+        "damage": 70,
+        "hitstun": 22,
+        "blockstun": 14,
+        "hitstop": 9,
+        "guard": "mid",
+        "launch": [
+          3.6,
+          3.6
+        ],
+        "knockdown": "soft",
+        "shake": 4,
+        "spark": "special",
+        "sfx": "hit_magic"
+      }
+    },
+    "tw_airstar": {
+      "kind": "special",
+      "posture": "air",
+      "anim": "a_airstar",
+      "physics": "air"
+    },
+    "tw_blast": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_blast",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 30,
+      "invuln": [
+        0,
+        22
+      ],
+      "cinematic": "friendshipBlast",
+      "hits": [
+        {
+          "damage": 40,
+          "chip": 8,
+          "minDamage": 20,
+          "hitstun": 40,
+          "blockstun": 14,
+          "hitstop": 3,
+          "guard": "mid",
+          "pushback": 0.3,
+          "airLaunch": [
+            0.2,
+            1.2
+          ],
+          "juggleCost": 0,
+          "meterGain": 0,
+          "spark": "special",
+          "sfx": "hit_magic"
+        },
+        {
+          "damage": 40,
+          "chip": 8,
+          "minDamage": 20,
+          "hitstun": 40,
+          "blockstun": 14,
+          "hitstop": 3,
+          "guard": "mid",
+          "pushback": 0.3,
+          "airLaunch": [
+            0.2,
+            1.2
+          ],
+          "juggleCost": 0,
+          "meterGain": 0,
+          "spark": "special",
+          "sfx": "hit_magic"
+        },
+        {
+          "damage": 40,
+          "chip": 8,
+          "minDamage": 20,
+          "hitstun": 40,
+          "blockstun": 14,
+          "hitstop": 3,
+          "guard": "mid",
+          "pushback": 0.3,
+          "airLaunch": [
+            0.2,
+            1.2
+          ],
+          "juggleCost": 0,
+          "meterGain": 0,
+          "spark": "special",
+          "sfx": "hit_magic"
+        },
+        {
+          "damage": 40,
+          "chip": 8,
+          "minDamage": 20,
+          "hitstun": 40,
+          "blockstun": 14,
+          "hitstop": 3,
+          "guard": "mid",
+          "pushback": 0.3,
+          "airLaunch": [
+            0.2,
+            1.2
+          ],
+          "juggleCost": 0,
+          "meterGain": 0,
+          "spark": "special",
+          "sfx": "hit_magic"
+        },
+        {
+          "damage": 40,
+          "chip": 8,
+          "minDamage": 20,
+          "hitstun": 40,
+          "blockstun": 14,
+          "hitstop": 3,
+          "guard": "mid",
+          "pushback": 0.3,
+          "airLaunch": [
+            0.2,
+            1.2
+          ],
+          "juggleCost": 0,
+          "meterGain": 0,
+          "spark": "special",
+          "sfx": "hit_magic"
+        },
+        {
+          "damage": 140,
+          "chip": 20,
+          "minDamage": 60,
+          "hitstun": 40,
+          "blockstun": 16,
+          "hitstop": 14,
+          "guard": "mid",
+          "pushback": 2,
+          "launch": [
+            5,
+            4.5
+          ],
+          "airLaunch": [
+            5,
+            4.5
+          ],
+          "wallBounce": true,
+          "knockdown": "hard",
+          "juggleCost": 0,
+          "meterGain": 0,
+          "shake": 8,
+          "spark": "super",
+          "sfx": "hit_heavy"
+        }
+      ]
+    },
+    "tw_spike": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_spike",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 20,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "tw_spike_cine"
+      }
+    },
+    "tw_spike_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_spike_cine",
+      "invuln": [
+        0,
+        240
+      ],
+      "cinematic": "spikeGrowth",
+      "throw": {
+        "techWindow": 0,
+        "damage": 360,
+        "launch": [
+          2.6,
+          6
+        ],
+        "holdFrames": 200,
+        "hold": "inPlace"
+      }
+    }
   },
   "commands": [
-    { "name": "Magic Bolt", "input": "236L", "state": "tw_bolt" },
-    { "name": "Owlowiscious", "input": "236M", "state": "tw_owl" },
-    { "name": "Teleport", "input": "214L", "state": "tw_blink" },
-    { "name": "Teleport (Back)", "input": "214M", "state": "tw_blink_back" },
-    { "name": "Friendship Burst", "input": "236S", "state": "tw_burst" }
+    {
+      "name": "Page Turner",
+      "input": "M",
+      "state": "tw_5MM",
+      "chainOnly": true
+    },
+    {
+      "name": "Final Exam",
+      "input": "H",
+      "state": "tw_5MMH",
+      "chainOnly": true
+    },
+    {
+      "name": "Spark Flare",
+      "input": "M",
+      "state": "5M"
+    },
+    {
+      "name": "Arcane Lance",
+      "input": "H",
+      "state": "5H"
+    },
+    {
+      "name": "Starfall",
+      "input": "j.H",
+      "state": "jH"
+    },
+    {
+      "name": "Magic Bolt",
+      "input": "236L",
+      "state": "tw_bolt"
+    },
+    {
+      "name": "Owlowiscious",
+      "input": "236M",
+      "state": "tw_owl"
+    },
+    {
+      "name": "Teleport",
+      "input": "214L",
+      "state": "tw_blink"
+    },
+    {
+      "name": "Teleport (Back)",
+      "input": "214M",
+      "state": "tw_blink_back"
+    },
+    {
+      "name": "Star Volley",
+      "input": "236H",
+      "state": "tw_volley"
+    },
+    {
+      "name": "Arcane Orb",
+      "input": "214H",
+      "state": "tw_orb"
+    },
+    {
+      "name": "Shield Spell",
+      "input": "623M",
+      "state": "tw_shield"
+    },
+    {
+      "name": "Shooting Star",
+      "input": "j.236L",
+      "state": "tw_airstar"
+    },
+    {
+      "name": "Entrance Exam",
+      "input": "236S",
+      "state": "tw_spike",
+      "requiresAwakening": true
+    },
+    {
+      "name": "Supermassive Friendship Blast",
+      "input": "236S",
+      "state": "tw_blast"
+    }
   ],
   "awakening": {
     "name": "Alicorn Ascension",
-    "description": "Spend 1.5 bars: 9s of 8-way flight, faster magic and +10% damage.",
+    "description": "Spend 1.5 bars: 9s of flight, faster magic, +10% damage, and 236S becomes Entrance Exam (red box = range): Spike gets a magic surge and lands on them.",
     "mode": "boost",
-    "trigger": { "type": "meter", "resource": "meter", "cost": 1500 },
+    "trigger": {
+      "type": "meter",
+      "resource": "meter",
+      "cost": 1500
+    },
     "durationFrames": 540,
     "palette": "alicorn",
-    "statOverrides": { "airJumps": 1, "flight": { "mode": "flight", "speed": 2.2, "maxFrames": 240 } },
+    "statOverrides": {
+      "airJumps": 1,
+      "flight": {
+        "mode": "flight",
+        "speed": 2.2,
+        "maxFrames": 240
+      }
+    },
     "damageMultiplier": 1.1,
     "auraColor": "#ffd0ff"
   },
-  "cpu": { "pokes": ["5M", "tw_bolt"], "antiAir": ["3H"], "zoning": ["tw_bolt", "tw_owl"], "combos": [["5L", "5M", "tw_bolt"], ["2L", "2M", "5H"]] }
+  "cpu": {
+    "pokes": [
+      "5M",
+      "5H",
+      "tw_bolt"
+    ],
+    "antiAir": [
+      "tw_shield",
+      "3H"
+    ],
+    "zoning": [
+      "tw_bolt",
+      "tw_volley",
+      "tw_orb",
+      "tw_owl"
+    ],
+    "combos": [
+      [
+        "5L",
+        "5M",
+        "tw_5MM",
+        "tw_5MMH"
+      ],
+      [
+        "2L",
+        "2M",
+        "tw_volley"
+      ],
+      [
+        "5M",
+        "tw_5MM",
+        "tw_blast"
+      ]
+    ]
+  }
 }

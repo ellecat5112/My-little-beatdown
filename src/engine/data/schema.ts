@@ -154,6 +154,13 @@ export interface AnimFrameJson {
   spawn?: string;
   sfx?: string;
   vfx?: string;
+  /**
+   * Presentation only: boxes drawn as a red "range" warning while this frame
+   * shows (e.g. the reach of a cinematic grab).
+   */
+  telegraph?: BoxJson[];
+  /** Presentation only: camera zoom (1 = normal) and what to centre on. */
+  camera?: { zoom: number; focus?: 'self' | 'target' | 'mid' };
 }
 
 export interface AnimJson {
@@ -200,6 +207,15 @@ export interface ThrowJson {
   holdFrames?: number;
   /** Throw direction: forward or back (swap sides). */
   direction?: 'forward' | 'back';
+  /** 'pull' (default) drags the victim in front of the thrower; 'inPlace' leaves them where they stood. */
+  hold?: 'pull' | 'inPlace';
+  /** Also grabs victims in hitstun or blockstun (cinematic supers that combo). */
+  anyState?: boolean;
+  /**
+   * On a successful grab, switch the thrower to this state (a cinematic).
+   * That state's own `throw` then sets the hold time, damage and launch.
+   */
+  onGrab?: string;
 }
 
 export interface MoveStateJson {
@@ -229,6 +245,8 @@ export interface MoveStateJson {
   afterimage?: boolean;
   superFreeze?: number;
   requiresAwakening?: boolean;
+  /** Presentation only: a scripted cutscene the renderer draws during this state (see render/cinematics.ts). */
+  cinematic?: string;
 }
 
 export interface CommandJson {
@@ -238,6 +256,12 @@ export interface CommandJson {
   state: string;
   priority?: number;
   requiresAwakening?: boolean;
+  /**
+   * Only usable as a target-combo follow-up (listed in the previous move's
+   * `chain`), never from neutral. Lets one button do different things in a
+   * personal combo, e.g. M, M, H.
+   */
+  chainOnly?: boolean;
 }
 
 export interface ProjectileJson {
@@ -250,6 +274,10 @@ export interface ProjectileJson {
   hitbox: BoxJson;
   hit: HitJson;
   trail?: boolean;
+  /** Re-hit the same target every N frames (multi-hit fields and beams). 0 = once. */
+  rehit?: number;
+  /** Presentation only: how the projectile is drawn on top of its sprite. */
+  look?: 'orb' | 'star' | 'rainbow';
 }
 
 export type AwakeningTrigger =

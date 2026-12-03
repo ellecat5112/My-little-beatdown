@@ -23,7 +23,7 @@ function fighter(): FighterState {
 }
 function cmd(input: string): CCommand {
   const p = parseCommandInput(input);
-  return { name: input, ...p, state: 100, priority: 0, requiresAwakening: false };
+  return { name: input, ...p, state: 100, priority: 0, requiresAwakening: false, chainOnly: false };
 }
 
 describe('input buffer & motions', () => {

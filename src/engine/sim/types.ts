@@ -91,6 +91,11 @@ export interface CFrame {
   spawn: number;
   sfx: string | null;
   vfx: string | null;
+  /** Presentation: red range-warning boxes. */
+  telegraph: CBox[];
+  /** Presentation: camera zoom in permille (0 = no change) and focus (0 self, 1 target, 2 midpoint). */
+  camZoom: number;
+  camFocus: number;
 }
 
 export interface CAnim {
@@ -131,6 +136,12 @@ export interface CThrow {
   launch: [number, number];
   holdFrames: number;
   backThrow: boolean;
+  /** Leave the victim where they were grabbed instead of pulling them in. */
+  inPlace: boolean;
+  /** Can grab victims in hitstun / blockstun. */
+  anyState: boolean;
+  /** State the thrower switches to on a grab (cinematic), or -1. */
+  onGrab: number;
 }
 
 export interface CState {
@@ -160,6 +171,8 @@ export interface CState {
   afterimage: boolean;
   superFreeze: number;
   requiresAwakening: boolean;
+  /** Presentation: name of a scripted cutscene drawn during this state, or null. */
+  cinematic: string | null;
   /** First/last tick (inclusive) of the animation with hitboxes or throw boxes; -1 if none. */
   activeStart: number;
   activeEnd: number;
@@ -179,6 +192,8 @@ export interface CCommand {
   requiresAwakening: boolean;
   /** Pure direction commands (dash) without buttons. */
   directional: boolean;
+  /** Only reachable through a chain (target combo). */
+  chainOnly: boolean;
 }
 
 export interface CProjectile {
@@ -194,6 +209,9 @@ export interface CProjectile {
   hitbox: CBox;
   hit: CHit;
   trail: boolean;
+  /** Frames between re-hits on the same target (0 = once). */
+  rehit: number;
+  look: string | null;
 }
 
 export interface CFlight {
