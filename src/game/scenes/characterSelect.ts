@@ -19,6 +19,7 @@ import { VH, VW } from '../../engine/render/screen';
 import type { CompiledCharacter } from '../../engine/sim/types';
 import type { App, Scene } from '../app';
 import { PlayerMenuReader } from '../ui/playerMenuReader';
+import { LINES, nameDictionary } from '../announcer';
 import { backdrop, bar, drawTabs, lockIcon, panel, UI } from '../ui/widgets';
 
 export interface PickResult {
@@ -115,7 +116,7 @@ class AnimPreview {
     }
   }
 
-  frame(): { sprite: string; pivotX: number; pivotY: number } | null {
+  frame(): { sprite: string; pivotSet: boolean; pivotX: number; pivotY: number } | null {
     if (!this.c) return null;
     const a = this.c.anims[this.anim]!;
     let t = a.loop ? this.tick % Math.max(1, a.length) : Math.min(this.tick, a.length - 1);
@@ -139,6 +140,11 @@ export class CharacterSelectScene implements Scene {
   private flash = 0;
   private tabRects: Array<[number, number]> = [];
   private sparks: Array<{ x: number; y: number; vx: number; vy: number; life: number; color: string }> = [];
+
+  enter(): void {
+    const lines = LINES.select;
+    this.app.audio.say(lines[Math.floor(Math.random() * lines.length)]!);
+  }
 
   constructor(private readonly app: App, private readonly opts: CssOptions) {
     const reg = app.svc.registry;
@@ -347,6 +353,8 @@ export class CharacterSelectScene implements Scene {
     p.lockAnim = 24;
     this.flash = 6;
     this.app.sfx('lock_in');
+    const c = this.cellChar(p);
+    if (c) this.app.audio.say(c.announce ? c.name.toLowerCase().replace(/[^a-z]/g, '') : c.name, { extra: nameDictionary([c]) });
     this.burst(p, p.color);
     if (this.pickers.every((x) => x.phase === 'locked')) this.doneTimer = 50;
   }
@@ -556,8 +564,8 @@ export class CharacterSelectScene implements Scene {
         g.fillRect(cell.x + CELL - 8, cell.y, 8, 2);
       }
       const img = unlocked
-        ? this.matchSprites().get(c, 'idle0', { kind: 'palette', id: c.palettes[0]!.id })
-        : this.matchSprites().get(c, 'idle0', { kind: 'tint', color: '#2a2440', alpha: 1 });
+        ? this.matchSprites().icon(c, { kind: 'palette', id: c.palettes[0]!.id })
+        : this.matchSprites().icon(c, { kind: 'tint', color: '#2a2440', alpha: 1 });
       if (img) g.drawImage(img, cell.x, cell.y + 1);
       if (!unlocked) {
         lockIcon(g, cell.x + 3, cell.y + 5);
@@ -631,9 +639,12 @@ export class CharacterSelectScene implements Scene {
     }
     if (img && fr) {
       g.imageSmoothingEnabled = false;
-      const dw = Math.round(img.width * zoom);
-      const dh = Math.round(img.height * zoom);
-      g.drawImage(img, Math.round(cx - fr.pivotX * zoom), Math.round(groundY - fr.pivotY * zoom), dw, dh);
+      const [pvx, pvy] = this.app.sprites.framePivot(c, fr);
+      // Big sheet sprites preview at 1.5x, tiny procedural ones at 2x.
+      const z = c.sprite.type === 'sheet' ? zoom * 0.75 : zoom;
+      const dw = Math.round(img.width * z);
+      const dh = Math.round(img.height * z);
+      g.drawImage(img, Math.round(cx - pvx * z), Math.round(groundY - pvy * z), dw, dh);
     }
     if (!unlocked) {
       lockIcon(g, cx - 3, y + 55, UI.accent);
@@ -680,9 +691,10 @@ export class CharacterSelectScene implements Scene {
         const sx = x + 4 + i * 12;
         g.fillStyle = '#000';
         g.fillRect(sx - 1, sy - 1, 10, 10);
-        g.fillStyle = pp.colors[3] ?? '#fff';
+        const sw = this.app.sprites.swatch(c, pp.id, 2);
+        g.fillStyle = sw[0] ?? '#fff';
         g.fillRect(sx, sy, 8, 8);
-        g.fillStyle = pp.colors[5] ?? '#fff';
+        g.fillStyle = sw[1] ?? '#fff';
         g.fillRect(sx, sy + 5, 8, 3);
         if (!eco.isPaletteUnlocked(c.id, pp.id)) {
           g.fillStyle = 'rgba(0,0,0,0.6)';

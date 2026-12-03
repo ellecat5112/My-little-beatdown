@@ -5,7 +5,7 @@
  * integers, booleans, strings and arrays/objects of those. That is what makes
  * `structuredClone` snapshots, checksums and rollback exact.
  */
-import type { CharacterJson, PaletteJson, RadarJson, SpriteJson, StageJson, LayerJson } from '../data/schema';
+import type { CharacterJson, HazardSpritesJson, PaletteJson, RadarJson, SpriteJson, StageJson, LayerJson } from '../data/schema';
 
 // ------------------------------------------------------------ core states
 
@@ -73,6 +73,8 @@ export interface CBox { x: number; y: number; w: number; h: number }
 export interface CFrame {
   sprite: string;
   ticks: number;
+  /** True when the animation frame overrides the sprite's own pivot. */
+  pivotSet: boolean;
   pivotX: number;
   pivotY: number;
   offX: number;
@@ -264,6 +266,8 @@ export interface CAwakening {
 export interface CompiledCharacter {
   id: string;
   name: string;
+  /** Announcer pronunciation (ARPAbet) or '' to guess from the name. */
+  announce: string;
   title: string;
   description: string;
   groups: string[];
@@ -305,6 +309,8 @@ export interface CHazard {
   sfxWarn: string;
   sfxActive: string;
   color: string;
+  /** Presentation only: atlas cells to draw (not part of the simulation). */
+  sprites: HazardSpritesJson | null;
 }
 
 export interface CInteractable {
@@ -320,6 +326,8 @@ export interface CInteractable {
   hit: CHit;
   respawn: number;
   color: string;
+  /** Presentation only. */
+  look: string;
 }
 
 export interface CTransition {

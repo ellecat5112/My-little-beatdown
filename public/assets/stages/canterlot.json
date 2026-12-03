@@ -1,0 +1,251 @@
+{
+ "schema": "mlb.stage/1",
+ "id": "canterlot",
+ "name": "Canterlot",
+ "description": "The palace courtyard high on the mountain. A rowdy enough knockback sends a pony tumbling into the Royal Gardens.",
+ "lockedByDefault": true,
+ "unlockCost": 800,
+ "initialLayout": "courtyard",
+ "startDistance": 120,
+ "layouts": [
+  {
+   "id": "courtyard",
+   "name": "Palace Courtyard",
+   "width": 768,
+   "groundY": 196,
+   "music": "match",
+   "layers": [
+    {
+     "id": "sky",
+     "parallax": 0,
+     "kind": "gradient",
+     "colors": [
+      "#5a8ae0",
+      "#8ab4f0",
+      "#ffd8e8",
+      "#fff0d0"
+     ]
+    },
+    {
+     "id": "sun",
+     "parallax": 15,
+     "kind": "sun",
+     "colors": [
+      "#fff6c0",
+      "#ffe0a0"
+     ],
+     "x": 80,
+     "y": 36,
+     "height": 12
+    },
+    {
+     "id": "clouds",
+     "parallax": 100,
+     "kind": "clouds",
+     "colors": [
+      "#ffffffb0"
+     ],
+     "y": 60,
+     "seed": 11,
+     "scroll": 4,
+     "animated": true
+    },
+    {
+     "id": "mountains",
+     "parallax": 150,
+     "kind": "hills",
+     "colors": [
+      "#9aa8d8",
+      "#b8c4e8"
+     ],
+     "y": 100,
+     "height": 60,
+     "seed": 2
+    },
+    {
+     "id": "castle",
+     "parallax": 350,
+     "kind": "castle",
+     "colors": [
+      "#f4f0ff",
+      "#c8c0e0",
+      "#8a5ad0",
+      "#ffd040",
+      "#5ab4ff"
+     ],
+     "y": 140,
+     "height": 40,
+     "seed": 5
+    },
+    {
+     "id": "hedge",
+     "parallax": 750,
+     "kind": "fence",
+     "colors": [
+      "#e8e0f0",
+      "#b0a8c8"
+     ],
+     "y": 174,
+     "height": 20
+    },
+    {
+     "id": "ground",
+     "parallax": 1000,
+     "kind": "planks",
+     "colors": [
+      "#e8e4f0",
+      "#b8b0c8",
+      "#ffffff"
+     ],
+     "y": 196
+    }
+   ],
+   "hazards": [],
+   "interactables": [
+    {
+     "id": "teacart",
+     "name": "Tea Cart",
+     "look": "barrel",
+     "x": -280,
+     "box": [
+      -9,
+      -16,
+      18,
+      16
+     ],
+     "zone": [
+      -26,
+      -30,
+      52,
+      30
+     ],
+     "hp": 70,
+     "action": "throw",
+     "respawn": 900,
+     "color": "#d0b0f0",
+     "hit": {
+      "damage": 70,
+      "hitstun": 24,
+      "blockstun": 14,
+      "guard": "mid",
+      "launch": [
+       2,
+       3.5
+      ],
+      "knockdown": "soft"
+     }
+    },
+    {
+     "id": "fountain",
+     "name": "Fountain Spring",
+     "look": "trampoline",
+     "x": 160,
+     "box": [
+      -12,
+      -10,
+      24,
+      10
+     ],
+     "zone": [
+      -30,
+      -40,
+      60,
+      40
+     ],
+     "hp": 1,
+     "action": "launch",
+     "meterCost": 500,
+     "respawn": 1200,
+     "color": "#8ad0ff",
+     "hit": {
+      "damage": 110,
+      "hitstun": 30,
+      "blockstun": 18,
+      "guard": "unblockable",
+      "launch": [
+       1,
+       6.5
+      ],
+      "knockdown": "hard"
+     }
+    }
+   ],
+   "transitions": [
+    {
+     "id": "to_gardens",
+     "side": "left",
+     "toLayout": "gardens",
+     "minSpeed": 3,
+     "damage": 120,
+     "sequenceFrames": 90
+    }
+   ]
+  },
+  {
+   "id": "gardens",
+   "name": "Royal Gardens",
+   "width": 640,
+   "groundY": 196,
+   "music": "match",
+   "layers": [
+    {
+     "id": "sky",
+     "parallax": 0,
+     "kind": "gradient",
+     "colors": [
+      "#6a9ae8",
+      "#a0c8f8",
+      "#e8f4ff"
+     ]
+    },
+    {
+     "id": "castle",
+     "parallax": 120,
+     "kind": "castle",
+     "colors": [
+      "#e8e4f8",
+      "#c0b8d8",
+      "#8a5ad0",
+      "#ffd040",
+      "#5ab4ff"
+     ],
+     "y": 100,
+     "height": 30,
+     "seed": 9
+    },
+    {
+     "id": "hedges",
+     "parallax": 450,
+     "kind": "trees",
+     "colors": [
+      "#4a6a30",
+      "#3a8a3a",
+      "#5aaa4a",
+      "#ff9ad0"
+     ],
+     "y": 160,
+     "height": 30,
+     "seed": 14
+    },
+    {
+     "id": "ground",
+     "parallax": 1000,
+     "kind": "grass",
+     "colors": [
+      "#d8c8a0",
+      "#5ab84a",
+      "#3a983a",
+      "#ff9ad0",
+      "#ffffff",
+      "#c08aff"
+     ],
+     "y": 196,
+     "seed": 2
+    }
+   ],
+   "hazards": [],
+   "interactables": [],
+   "transitions": []
+  }
+ ]
+}

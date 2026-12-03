@@ -2,14 +2,91 @@
   "schema": "mlb.arcade/1",
   "ladders": [
     {
-      "id": "elemental_gauntlet", "name": "Elemental Gauntlet", "description": "Face every element in escalating difficulty.",
+      "id": "harmony_trail",
+      "name": "Harmony Trail",
+      "description": "Spar with each Element of Harmony, one town at a time.",
       "stages": [
-        { "opponent": "zephyr", "stage": "ember_foundry", "difficulty": 2, "rivalCallout": "Try to keep up!" },
-        { "opponent": "tidecaller", "stage": "ember_foundry", "difficulty": 3, "rivalCallout": "The tide always returns." },
-        { "opponent": "boulder", "stage": "ember_foundry", "difficulty": 5, "rivalCallout": "You will not move me." },
-        { "opponent": "ember", "palette": "ash", "stage": "ember_foundry", "difficulty": 7, "rivalCallout": "Your flame is a candle beside mine.", "modifiers": { "opponentAwakened": true } }
+        {
+          "opponent": "fluttershy",
+          "stage": "ponyville",
+          "difficulty": 2,
+          "rivalCallout": "Oh, um... I'll try to be gentle. If that's okay."
+        },
+        {
+          "opponent": "pinkie",
+          "stage": "ponyville",
+          "difficulty": 3,
+          "rivalCallout": "A sparring party? Best. Idea. Ever!"
+        },
+        {
+          "opponent": "rarity",
+          "stage": "canterlot",
+          "difficulty": 4,
+          "rivalCallout": "Do try not to scuff the marble, darling."
+        },
+        {
+          "opponent": "applejack",
+          "stage": "sweet_apple_acres",
+          "difficulty": 5,
+          "rivalCallout": "Let's settle this fair and square, partner."
+        },
+        {
+          "opponent": "dash",
+          "stage": "cloudsdale",
+          "difficulty": 6,
+          "rivalCallout": "Ten seconds flat. Try to keep up!"
+        },
+        {
+          "opponent": "twilight",
+          "palette": "sunset",
+          "stage": "canterlot",
+          "difficulty": 7,
+          "rivalCallout": "I've studied every move you know. Let's see what you've learned!",
+          "modifiers": {
+            "opponentAwakened": true
+          }
+        }
       ],
-      "clearReward": { "type": "currency", "amount": 400 }
+      "clearReward": {
+        "type": "character",
+        "id": "starlight"
+      }
+    },
+    {
+      "id": "maretime_mayhem",
+      "name": "Maretime Mayhem",
+      "description": "A new generation wants a turn in the ring.",
+      "stages": [
+        {
+          "opponent": "izzy",
+          "stage": "maretime_bay",
+          "difficulty": 3,
+          "rivalCallout": "Ooh, a fight! Can I bedazzle it first?"
+        },
+        {
+          "opponent": "pipp",
+          "stage": "maretime_bay",
+          "difficulty": 4,
+          "rivalCallout": "Smile for the stream, this one's going viral!"
+        },
+        {
+          "opponent": "trixie",
+          "stage": "everfree",
+          "difficulty": 5,
+          "rivalCallout": "Behold, the Great and Powerful Trixie's newest trick!"
+        },
+        {
+          "opponent": "crescent",
+          "palette": "eclipse",
+          "stage": "everfree",
+          "difficulty": 6,
+          "rivalCallout": "The moon is up. Now I'm at full strength."
+        }
+      ],
+      "clearReward": {
+        "type": "currency",
+        "amount": 500
+      }
     }
   ]
 }

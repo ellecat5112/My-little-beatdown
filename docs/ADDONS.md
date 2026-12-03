@@ -16,9 +16,10 @@ Bundled assets stay read-only.
 The sample pack in `public/addons-sample/winter-frost-pack/` is copied into
 the folder on first run. It contributes these:
 
-- a fighter (Frostbite)
-- an Ember palette
-- Ice matchups
+- a pony (Frostbite, an original pegasus that `extends` Honeybolt)
+- a frosty Fluttershy palette
+- a stage (the Frozen North) with its own small sprite sheet for icicles
+- a Frost matchup group
 - an achievement
 - an arcade ladder
 - a story chapter
@@ -31,8 +32,10 @@ the folder on first run. It contributes these:
 addons/
   winter-frost-pack/
     addon.json                 required manifest
+    sprites/winter.atlas.json  atlas JSON + winter_sheet.png
     characters/frostbite.json
-    palettes/ember_frost.json
+    stages/frozen_north.json
+    palettes/fluttershy_frost.json
     matchup_chart.json
     achievements.json
     holidays.json
@@ -54,11 +57,12 @@ addons/
   "description": "What it adds.",
   "engine": ">=0.1.0 <1.0.0",
   "dependencies": { "some-other-pack": "^1.2.0" },
-  "overrides": ["character:ember"],
+  "overrides": ["character:fluttershy"],
   "contributes": {
+    "atlases": ["sprites/winter.atlas.json"],
     "characters": ["characters/frostbite.json"],
-    "stages": [],
-    "palettes": [ { "character": "ember", "file": "palettes/ember_frost.json" } ],
+    "stages": ["stages/frozen_north.json"],
+    "palettes": [ { "character": "fluttershy", "file": "palettes/fluttershy_frost.json" } ],
     "matchups": "matchup_chart.json",
     "achievements": "achievements.json",
     "holidays": "holidays.json",
@@ -75,7 +79,7 @@ addons/
 | `version` | semver (`1.0.0`) |
 | `engine` | semver range; the add-on is rejected if the running engine does not satisfy it |
 | `dependencies` | `{ id: range }`; loaded first; missing or incompatible dependencies mark the add-on as errored |
-| `overrides` | `character:<id>` / `stage:<id>` you are allowed to replace. Without it, a clashing id is an error |
+| `overrides` | `character:<id>` / `stage:<id>` / `atlas:<id>` you are allowed to replace. Without it, a clashing id is an error |
 | `contributes.*` | paths relative to the add-on folder |
 
 Each contribution is loaded on its own. If one file is broken, the add-on is
@@ -88,14 +92,21 @@ their profile.
 The file formats are the same as core content. See
 [DATA_LAYOUT.md](DATA_LAYOUT.md). Notes for add-on content:
 
-- **Characters** may `extends` the core template `base_humanoid` to inherit
-  the standard movement, normals and throws, and then add their own specials.
-  Give them `groups` that exist in some matchup chart, either core or your own.
-- **Palettes** for existing characters are single palette objects. Use the
-  same number of colours as the character's base palette, which is 8 for
-  procedural sprites.
+- **Atlases** load before everything else, so your characters' `sprite.atlas`
+  and your stages' hazard `sprites.atlas` can name them. The image path is
+  relative to the atlas file. Atlas ids are global: prefix your cell names
+  (`winter.icicle0`).
+- **Characters** may `extends` the core template `base_pony` (standard
+  movement, normals, throws and every derived pose) or an existing pony, as
+  Frostbite does with Honeybolt, and then override palettes, sprites and
+  moves. Give them `groups` that exist in some matchup chart, either core or
+  your own, and an `announce` pronunciation if the name is unusual.
+- **Palettes** for existing sheet characters are colour-swap maps
+  (`{ id, name, map: { "#from": "#to" } }`). Run
+  `npm run sprites -- preview <id>` and pick colours from the sheet, or read
+  them from the character's own palettes.
 - **Matchup charts** merge with the core chart. You can add new groups (for
-  example `ice`) and relationships in both directions with the existing
+  example `frost`) and relationships in both directions with the existing
   groups.
 - **Holidays, achievements, ladders and chapters** are added by id. Story
   chapters can `requires` core chapters, and that is how branches are hooked

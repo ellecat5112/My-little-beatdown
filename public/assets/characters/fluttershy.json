@@ -1,0 +1,187 @@
+{
+  "schema": "mlb.character/1",
+  "id": "fluttershy",
+  "name": "Fluttershy",
+  "title": "Element of Kindness",
+  "description": "A gentle pegasus who lets her animal friends do the fighting: Angel's kicks, a stunning Stare and a calming hover. Pushed too far she becomes Flutterbat.",
+  "extends": "base_pony",
+  "groups": [
+    "mane6",
+    "pegasus"
+  ],
+  "lockedByDefault": false,
+  "unlockCost": 0,
+  "radar": { "power": 2, "speed": 3, "range": 4, "defense": 4, "technique": 3 },
+  "stats": {
+    "maxHp": 1050,
+    "weight": 95,
+    "walkSpeed": 1.3,
+    "jumpVelocity": 5.4,
+    "gravity": 0.27,
+    "defense": 0.95,
+    "flight": { "mode": "hover", "speed": 1.3, "maxFrames": 120 }
+  },
+  "sprite": {
+    "type": "sheet",
+    "atlas": "equestria",
+    "prefix": "fluttershy.",
+    "emblem": "fluttershy.mark",
+    "anchors": { "head": [11, -36], "horn": [16, -44], "magic": "#faabf3" },
+    "derive": {
+      "hover": { "from": "fly" },
+      "jump": {
+        "from": "fly",
+        "ops": [
+          { "op": "rotate", "deg": -10 }
+        ]
+      },
+      "stare": {
+        "from": "stand",
+        "ops": [
+          { "op": "shear", "k": 0.12 },
+          { "op": "glow", "at": "head", "r": 2, "color": "#00e0e0" }
+        ]
+      },
+      "p_angel0": { "from": "angel0" },
+      "p_angel1": { "from": "angel1" }
+    }
+  },
+  "resources": [
+    { "id": "meter", "name": "Magic", "kind": "meter", "max": 3000, "start": 0, "segments": 3, "color": "#faabf3" }
+  ],
+  "palettes": [
+    { "id": "default", "name": "Sweet Feather", "accent": "#faabf3" },
+    {
+      "id": "gala",
+      "name": "Grand Galloping Gala",
+      "accent": "#80e0a0",
+      "lockedByDefault": true,
+      "unlockCost": 400,
+      "map": { "#faabf3": "#ffd0f4", "#f228e3": "#e080d8", "#fcfa94": "#fffcd0", "#f0e615": "#f0e080" }
+    },
+    {
+      "id": "windigo",
+      "name": "Hearth's Warming Chill",
+      "accent": "#a0e0ff",
+      "lockedByDefault": true,
+      "unlockCost": 400,
+      "map": { "#faabf3": "#c8e8ff", "#f228e3": "#7ab0e0", "#fcfa94": "#f0f8ff", "#f0e615": "#c8d8f0" }
+    },
+    {
+      "id": "flutterbat",
+      "name": "Flutterbat (Awakened)",
+      "accent": "#ff2040",
+      "map": { "#faabf3": "#b04a8a", "#f228e3": "#6a1a4a", "#fcfa94": "#d8c070", "#f0e615": "#a08a30", "#00b0b0": "#ff1030" }
+    }
+  ],
+  "animations": {
+    "hover": {
+      "loop": true,
+      "frames": [
+        { "sprite": "hover", "ticks": 8 },
+        { "sprite": "jump", "ticks": 8 }
+      ]
+    },
+    "a_angel": {
+      "frames": [
+        { "sprite": "throw0", "ticks": 9 },
+        { "sprite": "throw1", "ticks": 3, "spawn": "angel", "sfx": "boing" },
+        { "sprite": "throw1", "ticks": 20 }
+      ]
+    },
+    "a_stare": {
+      "frames": [
+        { "sprite": "strike0", "ticks": 14 },
+        { "sprite": "stare", "ticks": 10, "hit": [[10, -46, 30, 30]], "vfx": "sparkle", "sfx": "stare" },
+        { "sprite": "stare", "ticks": 22 }
+      ]
+    },
+    "a_breeze": {
+      "frames": [
+        { "sprite": "rise0", "ticks": 4 },
+        { "sprite": "hover", "ticks": 6, "velocity": [0.4, 4.4], "hit": [[-10, -46, 34, 34]], "vfx": "wind_burst", "sfx": "whoosh" },
+        { "sprite": "fall", "ticks": 18 }
+      ]
+    },
+    "a_stampede": {
+      "frames": [
+        { "sprite": "super0", "ticks": 10 },
+        { "sprite": "throw1", "ticks": 8, "spawn": "angel_super" },
+        { "sprite": "throw1", "ticks": 8, "spawn": "angel_super" },
+        { "sprite": "throw1", "ticks": 8, "spawn": "angel_super" },
+        { "sprite": "throw1", "ticks": 20 }
+      ]
+    },
+    "p_angel": {
+      "loop": true,
+      "frames": [
+        { "sprite": "p_angel0", "ticks": 6 },
+        { "sprite": "p_angel1", "ticks": 6 }
+      ]
+    }
+  },
+  "projectiles": {
+    "angel": {
+      "anim": "p_angel",
+      "speed": [2.4, 0],
+      "life": 110,
+      "durability": 1,
+      "spawnOffset": [16, 0],
+      "hitbox": [-6, -22, 12, 22],
+      "hit": { "damage": 40, "hitstun": 16, "blockstun": 12, "hitstop": 5, "guard": "low", "pushback": 1.6, "spark": "light", "sfx": "boing" }
+    },
+    "angel_super": {
+      "anim": "p_angel",
+      "speed": [3.4, 0],
+      "life": 90,
+      "durability": 3,
+      "spawnOffset": [16, 0],
+      "hitbox": [-8, -24, 16, 24],
+      "hit": { "damage": 55, "hitstun": 24, "blockstun": 10, "hitstop": 4, "guard": "low", "launch": [0.6, 3], "juggleCost": 0, "minDamage": 25, "spark": "special", "sfx": "boing" }
+    }
+  },
+  "states": {
+    "fs_angel": { "kind": "special", "posture": "stand", "anim": "a_angel", "cancels": [ "super" ] },
+    "fs_stare": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_stare",
+      "hit": { "damage": 25, "hitstun": 48, "blockstun": 8, "hitstop": 12, "guard": "unblockable", "pushback": 0.5, "spark": "special", "sfx": "stare" }
+    },
+    "fs_breeze": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_breeze",
+      "invuln": [0, 5],
+      "physics": "keep",
+      "next": "fall",
+      "hit": { "damage": 55, "hitstun": 22, "blockstun": 12, "hitstop": 7, "guard": "mid", "launch": [1, 5], "airLaunch": [1, 4], "knockdown": "soft", "spark": "medium" }
+    },
+    "fs_stampede": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_stampede",
+      "cost": { "resource": "meter", "amount": 1000 },
+      "superFreeze": 30,
+      "invuln": [0, 10]
+    }
+  },
+  "commands": [
+    { "name": "Angel's Kick", "input": "236L", "state": "fs_angel" },
+    { "name": "The Stare", "input": "214M", "state": "fs_stare" },
+    { "name": "Gentle Breeze", "input": "623L", "state": "fs_breeze" },
+    { "name": "Critter Stampede", "input": "236S", "state": "fs_stampede" }
+  ],
+  "awakening": {
+    "name": "Flutterbat",
+    "description": "At 30% health: Flutterbat awakens for the rest of the round with +18% damage and faster movement.",
+    "mode": "install",
+    "trigger": { "type": "lowHp", "thresholdPercent": 30 },
+    "durationFrames": 0,
+    "palette": "flutterbat",
+    "statOverrides": { "walkSpeed": 1.7, "dashSpeed": 4.4, "airJumps": 1 },
+    "damageMultiplier": 1.18,
+    "auraColor": "#ff2040"
+  },
+  "cpu": { "pokes": [ "5M", "fs_angel" ], "antiAir": [ "fs_breeze" ], "zoning": [ "fs_angel" ], "combos": [[ "5L", "5M", "fs_angel" ], [ "2L", "2M", "2H" ]] }
+}

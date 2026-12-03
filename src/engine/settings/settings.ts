@@ -38,6 +38,9 @@ export interface AudioSettings {
   sfx: number;
   synthSfx: boolean;
   muteUnfocused: boolean;
+  /** Announcer voice volume (0-100) and on/off. */
+  voice: number;
+  announcer: boolean;
 }
 
 export type KeyBindings = Record<GameAction, string[]>;
@@ -115,7 +118,7 @@ export function defaultSettings(): Settings {
       afterimages: true, hitFlash: '100', screenShake: '100', parallax: 'animated', vsync: true, fpsCap: '60',
       backgroundFps: '15', perfHud: false,
     },
-    audio: { master: 80, music: 60, sfx: 80, synthSfx: true, muteUnfocused: false },
+    audio: { master: 80, music: 60, sfx: 80, synthSfx: true, muteUnfocused: false, voice: 85, announcer: true },
     input: {
       keyboard: [structuredClone(DEFAULT_KEYS_P1), structuredClone(DEFAULT_KEYS_P2)],
       gamepad: [structuredClone(DEFAULT_PAD), structuredClone(DEFAULT_PAD)],

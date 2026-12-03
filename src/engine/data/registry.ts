@@ -6,8 +6,9 @@
 import { compileCharacter, DataError } from './characterLoader';
 import { compileStage } from './stageLoader';
 import { MatchupChart } from './matchups';
+import { missingSprites, ponyFx } from '../render/sheetSprites';
 import type {
-  AchievementJson, AchievementsJson, ArcadeLadderJson, CharacterJson, CharacterTemplateJson, EconomyJson, HolidayJson,
+  AchievementJson, AchievementsJson, ArcadeLadderJson, AtlasJson, CharacterJson, CharacterTemplateJson, EconomyJson, HolidayJson,
   HolidaysJson, MatchupChartJson, PaletteJson, SettingsPresetsJson, StageJson, StoryChapterJson,
 } from './schema';
 import type { CompiledCharacter, CompiledStage } from '../sim/types';
@@ -24,6 +25,7 @@ export interface CoreManifest {
   schema: 'mlb.manifest/1';
   engineVersion: string;
   templates: string[];
+  atlases?: string[];
   characters: string[];
   stages: string[];
   data: {
@@ -41,6 +43,8 @@ export class ContentRegistry {
   engineVersion = '0.0.0';
   readonly templates: Record<string, CharacterTemplateJson> = {};
   readonly characters = new Map<string, CompiledCharacter>();
+  /** Sprite atlases by id; `imageUrl` is resolved against where the atlas was loaded from. */
+  readonly atlases = new Map<string, AtlasJson & { imageUrl: string; origin: string | null }>();
   readonly stages = new Map<string, CompiledStage>();
   readonly matchups = new MatchupChart();
   readonly achievements = new Map<string, AchievementJson & { origin: string | null }>();
@@ -58,12 +62,32 @@ export class ContentRegistry {
 
   /** Add (or, when `allowOverride`, replace) a character. Throws DataError on invalid data. */
   addCharacter(raw: CharacterJson, origin: string | null, allowOverride = false): CompiledCharacter {
-    const compiled = compileCharacter(raw, this.templates, origin);
+    const compiled = compileCharacter(raw, this.templates, origin, (id) => this.characters.get(id)?.source);
     if (this.characters.has(compiled.id) && !allowOverride) {
       throw new DataError(`character:${compiled.id}`, `duplicate character id (already provided by ${this.characters.get(compiled.id)!.origin ?? 'core'})`);
     }
     this.characters.set(compiled.id, compiled);
     return compiled;
+  }
+
+  /** Register a sprite atlas loaded from `url` (its image path is relative to that file). */
+  addAtlas(raw: AtlasJson, url: string, origin: string | null, allowOverride = false): void {
+    const src = `atlas:${raw?.id ?? '?'}`;
+    if (!raw || raw.schema !== 'mlb.atlas/1') throw new DataError(src, 'schema must be "mlb.atlas/1"');
+    if (!/^[a-z0-9_-]{2,32}$/.test(raw.id)) throw new DataError(src, 'id must match [a-z0-9_-]{2,32}');
+    if (typeof raw.image !== 'string' || !raw.cells || typeof raw.cells !== 'object') throw new DataError(src, 'atlas needs an image and cells');
+    for (const [name, cell] of Object.entries(raw.cells)) {
+      const r = cell?.rect;
+      if (!Array.isArray(r) || r.length !== 4 || r.some((v) => typeof v !== 'number') || r[2] <= 0 || r[3] <= 0) {
+        throw new DataError(src, `cell "${name}" needs rect [x, y, w, h]`);
+      }
+      if (raw.size && (r[0] < 0 || r[1] < 0 || r[0] >= raw.size[0] || r[1] >= raw.size[1])) {
+        throw new DataError(src, `cell "${name}" starts outside the ${raw.size[0]}x${raw.size[1]} image`);
+      }
+    }
+    if (this.atlases.has(raw.id) && !allowOverride) throw new DataError(src, 'duplicate atlas id');
+    const dir = url.slice(0, url.lastIndexOf('/') + 1);
+    this.atlases.set(raw.id, { ...raw, imageUrl: dir + raw.image, origin });
   }
 
   addStage(raw: StageJson, origin: string | null, allowOverride = false): CompiledStage {
@@ -76,8 +100,10 @@ export class ContentRegistry {
   addPalette(characterId: string, palette: PaletteJson, origin: string | null): void {
     const c = this.characters.get(characterId);
     if (!c) throw new DataError(`palette:${palette?.id}`, `target character "${characterId}" is not loaded`);
-    if (!palette || typeof palette.id !== 'string' || !Array.isArray(palette.colors) || palette.colors.length < 2) {
-      throw new DataError(`palette:${characterId}`, 'palette needs an id and a colors array');
+    const sheet = c.sprite.type === 'sheet';
+    if (!palette || typeof palette.id !== 'string') throw new DataError(`palette:${characterId}`, 'palette needs an id');
+    if (sheet ? palette.map !== undefined && typeof palette.map !== 'object' : !Array.isArray(palette.colors) || palette.colors.length < 2) {
+      throw new DataError(`palette:${characterId}`, sheet ? 'sheet palettes use a "map" of colour swaps' : 'palette needs a colors array');
     }
     if (c.palettes.some((p) => p.id === palette.id)) throw new DataError(`palette:${palette.id}`, `palette already exists on ${characterId}`);
     c.palettes.push({ ...palette, name: palette.name ?? palette.id, ...(origin ? { origin } : {}) } as PaletteJson);
@@ -143,7 +169,27 @@ export class ContentRegistry {
         if (!this.stages.has(s.stage)) this.issue(l.origin ?? 'core', `ladder "${l.id}" references missing stage "${s.stage}"`, 'warning');
       }
     }
+    for (const st of this.stages.values()) {
+      for (const l of st.layouts) {
+        for (const h of l.hazards) {
+          if (!h.sprites) continue;
+          const atlas = this.atlases.get(h.sprites.atlas);
+          if (!atlas) {
+            this.issue(st.origin ?? 'core', `stage "${st.id}" hazard "${h.id}" uses unknown atlas "${h.sprites.atlas}"`);
+            continue;
+          }
+          for (const n of [...h.sprites.idle, ...(h.sprites.warn ?? []), ...(h.sprites.active ?? [])]) {
+            if (!atlas.cells[n] && !ponyFx(n)) this.issue(st.origin ?? 'core', `stage "${st.id}" hazard "${h.id}": atlas "${atlas.id}" has no cell "${n}"`);
+          }
+        }
+      }
+    }
     for (const c of this.characters.values()) {
+      if (c.sprite.type === 'sheet') {
+        const atlas = this.atlases.get(c.sprite.atlas);
+        if (!atlas) this.issue(c.origin ?? 'core', `character "${c.id}" uses unknown atlas "${c.sprite.atlas}"`);
+        else for (const m of missingSprites(c, atlas)) this.issue(c.origin ?? 'core', `character "${c.id}": ${m}`);
+      }
       for (const g of c.groups) {
         if (!this.matchups.groups.has(g)) this.issue(c.origin ?? 'core', `character "${c.id}" uses undeclared group "${g}"`, 'warning');
       }
@@ -162,6 +208,13 @@ export async function loadCoreContent(registry: ContentRegistry, fetchJson: Json
   for (const t of manifest.templates) {
     const tpl = (await fetchJson(base + t)) as CharacterTemplateJson;
     registry.templates[tpl.id] = tpl;
+  }
+  for (const a of manifest.atlases ?? []) {
+    try {
+      registry.addAtlas((await fetchJson(base + a)) as AtlasJson, base + a, null);
+    } catch (e) {
+      registry.issue(a, (e as Error).message);
+    }
   }
   const d = manifest.data;
   registry.presets = (await fetchJson(base + d.settingsPresets)) as SettingsPresetsJson;

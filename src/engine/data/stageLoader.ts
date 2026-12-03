@@ -58,6 +58,7 @@ export function compileStage(raw: StageJson, origin: string | null = null): Comp
         active: h.active | 0,
         box: box(h.box),
         hit: hazardHit(h.hit),
+        sprites: h.sprites ?? null,
         sfxWarn: h.sfxWarn ?? 'hazard_warn',
         sfxActive: h.sfxActive ?? 'hazard_fire',
         color: h.color ?? '#ffcc33',
@@ -75,6 +76,7 @@ export function compileStage(raw: StageJson, origin: string | null = null): Comp
         hit: hazardHit(it.hit ?? { damage: 70, hitstun: 24, blockstun: 14, launch: [2, 4], knockdown: 'soft' }),
         respawn: (it.respawn ?? 0) | 0,
         color: it.color ?? '#a0703c',
+        look: it.look ?? 'block',
       })),
       transitions: (l.transitions ?? []).map((t) => {
         const to = layoutIndex[t.toLayout];

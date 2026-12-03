@@ -11,8 +11,8 @@ import { loadRegistry, makeCtx } from './helpers';
 describe('match drivers', () => {
   it('CPU vs CPU match finishes and its replay re-simulates bit-exactly', async () => {
     const reg = await loadRegistry();
-    const ctx = makeCtx(reg, ['ember', 'boulder'], 'ember_foundry', 777, { roundSeconds: 20 });
-    const meta = { mode: 'versus', characters: ['ember', 'boulder'], palettes: [], stage: 'ember_foundry', config: ctx.config, simAddons: '' };
+    const ctx = makeCtx(reg, ['twilight', 'applejack'], 'ponyville', 777, { roundSeconds: 20 });
+    const meta = { mode: 'versus', characters: ['twilight', 'applejack'], palettes: [], stage: 'ponyville', config: ctx.config, simAddons: '' };
     const d = new LocalDriver(ctx, [{ kind: 'cpu', difficulty: 6 }, { kind: 'cpu', difficulty: 3 }], 'CPU VS CPU', meta, '0.1.0');
     let guard = 0;
     while (!d.finished() && guard++ < 60 * 200) d.tick([0, 0]);
@@ -21,7 +21,7 @@ describe('match drivers', () => {
     const replay = d.replay()!;
     expect(replay.finalChecksum).toBe(worldHex(d.world));
 
-    const r = new ReplayDriver(makeCtx(reg, ['ember', 'boulder'], 'ember_foundry', 777, { roundSeconds: 20 }), replay);
+    const r = new ReplayDriver(makeCtx(reg, ['twilight', 'applejack'], 'ponyville', 777, { roundSeconds: 20 }), replay);
     while (!r.finished()) r.tick();
     expect(r.verified).toBe(true);
     expect(worldHex(r.world)).toBe(replay.finalChecksum);
@@ -30,7 +30,7 @@ describe('match drivers', () => {
   it('CPU inputs are reproducible for the same seed', async () => {
     const reg = await loadRegistry();
     const run = () => {
-      const ctx = makeCtx(reg, ['zephyr', 'ember'], 'ember_foundry', 4242);
+      const ctx = makeCtx(reg, ['dash', 'twilight'], 'ponyville', 4242);
       const d = new LocalDriver(ctx, [{ kind: 'cpu', difficulty: 8 }, { kind: 'cpu', difficulty: 8 }], 'x', null, '0.1.0');
       for (let i = 0; i < 900; i++) d.tick([0, 0]);
       return worldHex(d.world);
@@ -40,7 +40,7 @@ describe('match drivers', () => {
 
   it('CPU actually fights (deals damage within 20 seconds)', async () => {
     const reg = await loadRegistry();
-    const ctx = makeCtx(reg, ['ember', 'zephyr'], 'training_grid', 99);
+    const ctx = makeCtx(reg, ['twilight', 'dash'], 'training_grid', 99);
     const d = new LocalDriver(ctx, [{ kind: 'cpu', difficulty: 7 }, { kind: 'cpu', difficulty: 7 }], 'x', null, '0.1.0');
     for (let i = 0; i < 60 * 20 && !d.finished(); i++) d.tick([0, 0]);
     const lost = d.world.fighters.map((f, i) => ctx.chars[i]!.stats.maxHp - f.hp);
@@ -50,7 +50,7 @@ describe('match drivers', () => {
 
   it('training driver: save/load state restores the exact world', async () => {
     const reg = await loadRegistry();
-    const ctx = makeCtx(reg, ['ember', 'zephyr']);
+    const ctx = makeCtx(reg, ['twilight', 'dash']);
     const d = new LocalDriver(ctx, [{ kind: 'local', device: 0 }, { kind: 'dummy' }], 'TRAINING', null, '0.1.0', undefined, true);
     for (let i = 0; i < 120; i++) d.tick([0, 0]);
     d.saveState();
@@ -63,7 +63,7 @@ describe('match drivers', () => {
 
   it('net test driver keeps both peers in sync under latency', async () => {
     const reg = await loadRegistry();
-    const ctx = makeCtx(reg, ['ember', 'tidecaller']);
+    const ctx = makeCtx(reg, ['twilight', 'trixie']);
     let now = 0;
     const realNow = performance.now.bind(performance);
     // Drive the simulated link with virtual time.
@@ -98,7 +98,7 @@ describe('GameModeController', () => {
   it('arcade: callout -> match per stage, retry on loss, clear reward at the end', async () => {
     const { reg, eco, modes } = await setup();
     const ladder = [...reg.arcadeLadders.values()][0]!;
-    let step = modes.startArcade(ladder.id, 'ember', 'default');
+    let step = modes.startArcade(ladder.id, 'twilight', 'default');
     const before = eco.balance;
     for (let i = 0; i < ladder.stages.length; i++) {
       if (step.kind === 'dialogue') step = modes.next()!;
@@ -123,7 +123,7 @@ describe('GameModeController', () => {
   it('arcade final stage carries the opponentAwakened modifier', async () => {
     const { reg, modes } = await setup();
     const ladder = [...reg.arcadeLadders.values()][0]!;
-    modes.startArcade(ladder.id, 'zephyr', 'default');
+    modes.startArcade(ladder.id, 'dash', 'default');
     const last = ladder.stages.length - 1;
     for (let i = 0; i < last; i++) {
       modes.reportMatch(win);
@@ -148,16 +148,17 @@ describe('GameModeController', () => {
     expect(step.kind).toBe('done');
     expect(eco.profile.story.completed).toContain('ch1');
     expect(modes.storyAvailable()).toEqual(expect.arrayContaining(['ch1', 'ch2a', 'ch2b']));
-    // ch2a rewards a character unlock.
-    modes.startStory('ch2a');
+    // ch2b rewards a character unlock.
+    expect(eco.isCharacterUnlocked('lightningdust')).toBe(false);
+    modes.startStory('ch2b');
     modes.next();
     modes.reportMatch(win);
-    expect(eco.isCharacterUnlocked('tidecaller')).toBe(true);
+    expect(eco.isCharacterUnlocked('lightningdust')).toBe(true);
   });
 
   it('versus pays out; CPU-only matches do not', async () => {
     const { eco, modes } = await setup();
-    const base = { characters: ['ember', 'zephyr'] as [string, string], palettes: ['default', 'default'] as [string, string], stage: 'ember_foundry', roundsToWin: 2, roundSeconds: 99, competitive: false, seed: 1 };
+    const base = { characters: ['twilight', 'dash'] as [string, string], palettes: ['default', 'default'] as [string, string], stage: 'ponyville', roundsToWin: 2, roundSeconds: 99, competitive: false, seed: 1 };
     modes.startVersus({ ...base, sources: [{ kind: 'local', device: 0 }, { kind: 'cpu', difficulty: 3 }] });
     const b0 = eco.balance;
     const r1 = modes.reportMatch(win);

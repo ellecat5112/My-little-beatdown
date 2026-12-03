@@ -1,0 +1,221 @@
+{
+ "schema": "mlb.stage/1",
+ "id": "cloudsdale",
+ "name": "Cloudsdale",
+ "description": "A fight on the clouds by the rainbow falls. Storm clouds crackle on a timer, and the bouncy cloud launches whoever pays for it.",
+ "lockedByDefault": true,
+ "unlockCost": 700,
+ "initialLayout": "weatherfactory",
+ "startDistance": 120,
+ "layouts": [
+  {
+   "id": "weatherfactory",
+   "name": "Weather Factory Deck",
+   "width": 768,
+   "groundY": 196,
+   "music": "match",
+   "layers": [
+    {
+     "id": "sky",
+     "parallax": 0,
+     "kind": "gradient",
+     "colors": [
+      "#4ab0ff",
+      "#8ad0ff",
+      "#d0ecff"
+     ]
+    },
+    {
+     "id": "sun",
+     "parallax": 15,
+     "kind": "sun",
+     "colors": [
+      "#fff6a0",
+      "#ffffff"
+     ],
+     "x": 180,
+     "y": 40,
+     "height": 12
+    },
+    {
+     "id": "cloudsfar",
+     "parallax": 100,
+     "kind": "cloudfloor",
+     "colors": [
+      "#f4f8ff",
+      "#dce8f8",
+      "#b8c8e0"
+     ],
+     "y": 150,
+     "seed": 3
+    },
+    {
+     "id": "falls",
+     "parallax": 300,
+     "kind": "rainbowfalls",
+     "colors": [
+      "#ffffff"
+     ],
+     "y": 40,
+     "seed": 7,
+     "animated": true
+    },
+    {
+     "id": "clouds",
+     "parallax": 200,
+     "kind": "clouds",
+     "colors": [
+      "#ffffffd0"
+     ],
+     "y": 20,
+     "seed": 9,
+     "scroll": 12,
+     "animated": true
+    },
+    {
+     "id": "ground",
+     "parallax": 1000,
+     "kind": "cloudfloor",
+     "colors": [
+      "#ffffff",
+      "#e8f0fc",
+      "#a8b8d8"
+     ],
+     "y": 196,
+     "seed": 1
+    }
+   ],
+   "hazards": [
+    {
+     "id": "storm",
+     "name": "Storm Cloud",
+     "type": "timed",
+     "x": -120,
+     "period": 360,
+     "offset": 90,
+     "telegraph": 60,
+     "active": 16,
+     "box": [
+      -12,
+      -110,
+      24,
+      110
+     ],
+     "color": "#ffe066",
+     "sfxWarn": "hazard_warn",
+     "sfxActive": "zap",
+     "sprites": {
+      "atlas": "equestria",
+      "idle": [
+       "fx.cloud"
+      ],
+      "warn": [
+       "fx.cloud",
+       "fx.bolt0"
+      ],
+      "active": [
+       "fx.bolt0",
+       "fx.bolt1"
+      ],
+      "y": 110,
+      "activeY": 40
+     },
+     "hit": {
+      "damage": 70,
+      "hitstun": 30,
+      "blockstun": 16,
+      "guard": "overhead",
+      "launch": [
+       0.4,
+       4.5
+      ],
+      "knockdown": "soft"
+     }
+    },
+    {
+     "id": "storm2",
+     "name": "Storm Cloud",
+     "type": "timed",
+     "x": 220,
+     "period": 360,
+     "offset": 270,
+     "telegraph": 60,
+     "active": 16,
+     "box": [
+      -12,
+      -110,
+      24,
+      110
+     ],
+     "color": "#ffe066",
+     "sfxWarn": "hazard_warn",
+     "sfxActive": "zap",
+     "sprites": {
+      "atlas": "equestria",
+      "idle": [
+       "fx.cloud"
+      ],
+      "warn": [
+       "fx.cloud",
+       "fx.bolt0"
+      ],
+      "active": [
+       "fx.bolt0",
+       "fx.bolt1"
+      ],
+      "y": 110,
+      "activeY": 40
+     },
+     "hit": {
+      "damage": 70,
+      "hitstun": 30,
+      "blockstun": 16,
+      "guard": "overhead",
+      "launch": [
+       0.4,
+       4.5
+      ],
+      "knockdown": "soft"
+     }
+    }
+   ],
+   "interactables": [
+    {
+     "id": "bounce",
+     "name": "Bouncy Cloud",
+     "look": "cloud",
+     "x": 60,
+     "box": [
+      -12,
+      -10,
+      24,
+      10
+     ],
+     "zone": [
+      -30,
+      -40,
+      60,
+      40
+     ],
+     "hp": 1,
+     "action": "launch",
+     "meterCost": 500,
+     "respawn": 1200,
+     "color": "#ffffff",
+     "hit": {
+      "damage": 110,
+      "hitstun": 30,
+      "blockstun": 18,
+      "guard": "unblockable",
+      "launch": [
+       1,
+       6.5
+      ],
+      "knockdown": "hard"
+     }
+    }
+   ],
+   "transitions": []
+  }
+ ]
+}

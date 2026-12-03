@@ -11,6 +11,7 @@
  * (browser autoplay rules).
  */
 import type { SimEvent } from '../sim/types';
+import { toPhonemes, Voice } from './voice';
 
 type Wave = OscillatorType | 'noise';
 
@@ -97,6 +98,32 @@ const SYNTH: Record<string, Tone[]> = {
     { wave: 'sawtooth', f0: 400, f1: 50, dur: 0.8, vol: 0.4 },
   ],
   timeover: [{ wave: 'square', f0: 660, dur: 0.15, vol: 0.3 }, { wave: 'square', f0: 440, dur: 0.3, vol: 0.3, delay: 0.16 }],
+  // ---- pony sounds
+  magic: [
+    { wave: 'triangle', f0: 880, f1: 1760, dur: 0.18, vol: 0.25 },
+    { wave: 'sine', f0: 1320, f1: 2640, dur: 0.22, vol: 0.18, delay: 0.04 },
+    { wave: 'noise', f0: 1, dur: 0.2, vol: 0.12, cutoff: 9000, attack: 0.05 },
+  ],
+  hit_magic: [
+    { wave: 'noise', f0: 1, dur: 0.1, vol: 0.45, cutoff: 6000 },
+    { wave: 'triangle', f0: 1600, f1: 700, dur: 0.14, vol: 0.3 },
+    { wave: 'sine', f0: 2400, dur: 0.1, vol: 0.15, delay: 0.03 },
+  ],
+  whoosh: [{ wave: 'noise', f0: 1, dur: 0.22, vol: 0.4, cutoff: 2500, attack: 0.08 }],
+  boing: [{ wave: 'sine', f0: 180, f1: 520, dur: 0.18, vol: 0.45 }, { wave: 'triangle', f0: 260, f1: 700, dur: 0.12, vol: 0.2, delay: 0.05 }],
+  pop: [{ wave: 'sine', f0: 900, f1: 220, dur: 0.06, vol: 0.5 }, { wave: 'noise', f0: 1, dur: 0.05, vol: 0.35, cutoff: 7000 }],
+  chomp: [
+    { wave: 'square', f0: 220, f1: 110, dur: 0.06, vol: 0.35 },
+    { wave: 'noise', f0: 1, dur: 0.05, vol: 0.35, cutoff: 1800 },
+    { wave: 'square', f0: 240, f1: 100, dur: 0.06, vol: 0.35, delay: 0.1 },
+  ],
+  bark: [{ wave: 'sawtooth', f0: 520, f1: 300, dur: 0.08, vol: 0.35 }, { wave: 'sawtooth', f0: 560, f1: 320, dur: 0.1, vol: 0.35, delay: 0.14 }],
+  stare: [
+    { wave: 'sine', f0: 110, f1: 90, dur: 0.6, vol: 0.4, attack: 0.1 },
+    { wave: 'triangle', f0: 1760, f1: 1700, dur: 0.6, vol: 0.08, attack: 0.2 },
+  ],
+  zap: [{ wave: 'sawtooth', f0: 1800, f1: 200, dur: 0.12, vol: 0.3 }, { wave: 'noise', f0: 1, dur: 0.15, vol: 0.45, cutoff: 8000 }],
+  fire: [{ wave: 'noise', f0: 1, dur: 0.35, vol: 0.5, cutoff: 1600, attack: 0.04 }, { wave: 'sawtooth', f0: 140, f1: 80, dur: 0.3, vol: 0.2 }],
   achievement: [
     { wave: 'triangle', f0: 784, dur: 0.08, vol: 0.35 },
     { wave: 'triangle', f0: 1046, dur: 0.08, vol: 0.35, delay: 0.09 },
@@ -236,6 +263,8 @@ export interface AudioVolumes {
   music: number;
   sfx: number;
   synthSfx: boolean;
+  voice?: number;
+  announcer?: boolean;
 }
 
 export class AudioManager {
@@ -243,6 +272,9 @@ export class AudioManager {
   private master!: GainNode;
   private musicBus!: GainNode;
   private sfxBus!: GainNode;
+  private voiceBus!: GainNode;
+  private voice: Voice | null = null;
+  private pendingLine: { text: string; extra: Record<string, string> } | null = null;
   private noise!: AudioBuffer;
   private samples = new Map<string, AudioBuffer>();
   private pendingSamples = new Map<string, string>();
@@ -250,7 +282,7 @@ export class AudioManager {
   private fading: MusicChannel[] = [];
   private wanted: TrackId = 'none';
   private timer: ReturnType<typeof setInterval> | null = null;
-  private vol: AudioVolumes = { master: 80, music: 60, sfx: 80, synthSfx: true };
+  private vol: AudioVolumes = { master: 80, music: 60, sfx: 80, synthSfx: true, voice: 85, announcer: true };
   private muted = false;
   /** Limit identical sounds per presentation frame (avoids 8-player stacking). */
   private recent = new Map<string, number>();
@@ -269,8 +301,10 @@ export class AudioManager {
     this.master = ac.createGain();
     this.musicBus = ac.createGain();
     this.sfxBus = ac.createGain();
+    this.voiceBus = ac.createGain();
     this.musicBus.connect(this.master);
     this.sfxBus.connect(this.master);
+    this.voiceBus.connect(this.master);
     this.master.connect(ac.destination);
     const len = ac.sampleRate;
     this.noise = ac.createBuffer(1, len, ac.sampleRate);
@@ -284,6 +318,12 @@ export class AudioManager {
     for (const [id, url] of this.pendingSamples) void this.loadSample(id, url);
     this.pendingSamples.clear();
     this.timer = setInterval(() => this.pump(), 50);
+    if (this.pendingLine) {
+      // A line requested before the first gesture (the title call).
+      const l = this.pendingLine;
+      this.pendingLine = null;
+      setTimeout(() => this.say(l.text, { extra: l.extra }), 150);
+    }
     if (this.wanted !== 'none') {
       const w = this.wanted;
       this.wanted = 'none';
@@ -309,6 +349,7 @@ export class AudioManager {
     this.master.gain.setTargetAtTime(this.muted ? 0 : curve(this.vol.master), t, 0.03);
     this.musicBus.gain.setTargetAtTime(curve(this.vol.music) * 0.6, t, 0.03);
     this.sfxBus.gain.setTargetAtTime(curve(this.vol.sfx), t, 0.03);
+    this.voiceBus.gain.setTargetAtTime(curve(this.vol.voice ?? 85) * 0.9, t, 0.03);
   }
 
   /** Register a sample file (core or addon). Falls back to synth until decoded. */
@@ -408,6 +449,29 @@ export class AudioManager {
         else if (e.id === 'timeover') this.play('timeover');
       }
     }
+  }
+
+  /**
+   * The announcer. `text` is plain English (looked up in the voice's
+   * dictionary); `extra` adds pronunciations (e.g. add-on character names).
+   * `queue` waits for the current line, otherwise it is interrupted.
+   * `early` lines (the title call) are kept until audio is unlocked.
+   */
+  say(text: string, opts: { queue?: boolean; extra?: Record<string, string>; ifIdle?: boolean; early?: boolean } = {}): void {
+    if (this.vol.announcer === false || this.unsupported) return;
+    if (!this.ac || this.ac.state !== 'running') {
+      if (opts.early) this.pendingLine = { text, extra: opts.extra ?? {} };
+      return;
+    }
+    if (!this.voice) this.voice = new Voice(this.ac, this.voiceBus, this.noise);
+    if (opts.ifIdle && this.voice.busyFor > 0) return;
+    this.voice.speak(toPhonemes(text, opts.extra), { queue: opts.queue });
+  }
+
+  /** Stop the announcer mid-line (leaving a match). */
+  hushVoice(): void {
+    this.voice?.hush();
+    this.pendingLine = null;
   }
 
   /** Crossfade to another music track (seconds). */

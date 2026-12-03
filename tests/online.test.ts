@@ -57,7 +57,7 @@ describe('lobby server', () => {
     const server = new LobbyServer({ now: () => now, random: () => 0.42 });
     const a = hello(server, 'Alice');
     const b = hello(server, 'Bob');
-    a.send({ t: 'createRoom', settings: { name: 'Arena', maxPlayers: 4 }, stagePool: ['ember_foundry', 'training_grid'] });
+    a.send({ t: 'createRoom', settings: { name: 'Arena', maxPlayers: 4 }, stagePool: ['ponyville', 'training_grid'] });
     const code = a.last('room')!.state.code;
     expect(code).toMatch(/^[A-Z2-9]{6}$/);
     b.send({ t: 'listRooms' });
@@ -68,16 +68,16 @@ describe('lobby server', () => {
     const st = b.last('room')!.state;
     expect(st.members.map((m) => m.name)).toEqual(['Alice', 'Bob']);
     expect(st.active).toEqual([a.id, b.id]);
-    a.send({ t: 'select', character: 'ember', palette: 'default' });
-    b.send({ t: 'select', character: 'zephyr', palette: 'default' });
+    a.send({ t: 'select', character: 'twilight', palette: 'default' });
+    b.send({ t: 'select', character: 'dash', palette: 'default' });
     a.send({ t: 'ready', ready: true });
     expect(a.last('matchStart')).toBeUndefined();
     b.send({ t: 'ready', ready: true });
     const ms = a.last('matchStart')!;
     expect(ms.slot).toBe(0);
     expect(b.last('matchStart')!.slot).toBe(1);
-    expect(ms.match).toMatchObject({ characters: ['ember', 'zephyr'], names: ['Alice', 'Bob'], phase: 'connecting' });
-    expect(['ember_foundry', 'training_grid']).toContain(ms.match.stage);
+    expect(ms.match).toMatchObject({ characters: ['twilight', 'dash'], names: ['Alice', 'Bob'], phase: 'connecting' });
+    expect(['ponyville', 'training_grid']).toContain(ms.match.stage);
     // Go only after both peers report a working link.
     a.send({ t: 'peerReady', matchId: ms.match.matchId, link: 'relay' });
     expect(a.last('matchGo')).toBeUndefined();
@@ -92,11 +92,11 @@ describe('lobby server', () => {
     const a = hello(server, 'A');
     const b = hello(server, 'B');
     const c = hello(server, 'C');
-    a.send({ t: 'createRoom', settings: { rotation: opts.rotation ?? 'winnerStays' }, stagePool: ['ember_foundry'] });
+    a.send({ t: 'createRoom', settings: { rotation: opts.rotation ?? 'winnerStays' }, stagePool: ['ponyville'] });
     const code = a.last('room')!.state.code;
     b.send({ t: 'joinRoom', code, password: null, spectate: false });
     c.send({ t: 'joinRoom', code, password: null, spectate: false });
-    for (const x of [a, b, c]) x.send({ t: 'select', character: 'ember', palette: 'default' });
+    for (const x of [a, b, c]) x.send({ t: 'select', character: 'twilight', palette: 'default' });
     a.send({ t: 'ready', ready: true });
     b.send({ t: 'ready', ready: true });
     const matchId = a.last('matchStart')!.match.matchId;
@@ -162,9 +162,9 @@ describe('lobby server', () => {
     const server = new LobbyServer({ now: () => now });
     const a = hello(server, 'A');
     const b = hello(server, 'B');
-    a.send({ t: 'createRoom', settings: {}, stagePool: ['ember_foundry'] });
+    a.send({ t: 'createRoom', settings: {}, stagePool: ['ponyville'] });
     b.send({ t: 'joinRoom', code: a.last('room')!.state.code, password: null, spectate: false });
-    for (const x of [a, b]) x.send({ t: 'select', character: 'ember', palette: 'default' });
+    for (const x of [a, b]) x.send({ t: 'select', character: 'twilight', palette: 'default' });
     for (const x of [a, b]) x.send({ t: 'ready', ready: true });
     now = 20000;
     server.tick();
@@ -193,7 +193,7 @@ describe('lobby server', () => {
   it('enforces compatibility, passwords, host rights, chat limits and hands over the host', () => {
     const server = new LobbyServer();
     const a = hello(server, 'A');
-    a.send({ t: 'createRoom', settings: { password: 'pw', visibility: 'private' }, stagePool: ['ember_foundry'] });
+    a.send({ t: 'createRoom', settings: { password: 'pw', visibility: 'private' }, stagePool: ['ponyville'] });
     const code = a.last('room')!.state.code;
     expect(a.last('room')!.state.settings.hasPassword).toBe(true);
     expect(JSON.stringify(a.last('room'))).not.toContain('"pw"');
@@ -255,7 +255,7 @@ describe('transports and time sync', () => {
     const reg = await loadRegistry();
     let now = 0;
     const link = new SimulatedLink({ delayMs: 40, jitterMs: 5, lossPercent: 0 }, () => now);
-    const ctx = makeCtx(reg, ['ember', 'zephyr']);
+    const ctx = makeCtx(reg, ['twilight', 'dash']);
     const a = new RollbackSession(ctx, createWorld(ctx), 0, link.endpoint(0), 2, undefined, () => now);
     const b = new RollbackSession(ctx, createWorld(ctx), 1, link.endpoint(1), 2, undefined, () => now);
     // A starts 0.5 s before B (e.g. its "go" arrived earlier).
@@ -311,8 +311,8 @@ describe('online end to end (real WebSocket server, relay transport)', () => {
     sb.joinRoom(code, null);
     sc.joinRoom(code, null, true);
     await until(() => sa.room?.members.length === 3, 'members');
-    sa.select('ember', 'default');
-    sb.select('boulder', 'default');
+    sa.select('twilight', 'default');
+    sb.select('applejack', 'default');
     await until(() => sa.room!.members.filter((m) => m.character).length === 2, 'selections');
     sa.setReady(true);
     sb.setReady(true);

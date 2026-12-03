@@ -1,0 +1,474 @@
+{
+ "schema": "mlb.stage/1",
+ "id": "ponyville",
+ "name": "Ponyville",
+ "description": "The town square on market day. Parasprites flutter about and get grumpy if you crowd them. Knock a foe through the right edge into Sugarcube Corner, or the left into the Treehouse Library.",
+ "lockedByDefault": false,
+ "unlockCost": 0,
+ "initialLayout": "square",
+ "startDistance": 120,
+ "layouts": [
+  {
+   "id": "square",
+   "name": "Town Square",
+   "width": 768,
+   "groundY": 196,
+   "music": "match",
+   "layers": [
+    {
+     "id": "sky",
+     "parallax": 0,
+     "kind": "gradient",
+     "colors": [
+      "#7ac8ff",
+      "#a8dcff",
+      "#d8f0ff",
+      "#fff4e0"
+     ]
+    },
+    {
+     "id": "sun",
+     "parallax": 20,
+     "kind": "sun",
+     "colors": [
+      "#fff27a",
+      "#ffe8a0"
+     ],
+     "x": 300,
+     "y": 40,
+     "height": 14
+    },
+    {
+     "id": "clouds",
+     "parallax": 120,
+     "kind": "clouds",
+     "colors": [
+      "#ffffffd0"
+     ],
+     "y": 20,
+     "seed": 4,
+     "scroll": 5,
+     "animated": true
+    },
+    {
+     "id": "hills",
+     "parallax": 200,
+     "kind": "hills",
+     "colors": [
+      "#7acb6a",
+      "#9ae08a",
+      "#ff9ad0",
+      "#fff27a"
+     ],
+     "y": 110,
+     "height": 40,
+     "seed": 3
+    },
+    {
+     "id": "houses",
+     "parallax": 400,
+     "kind": "houses",
+     "colors": [
+      "#f8e8c8",
+      "#e8b84a",
+      "#8ad0ff",
+      "#a0603a",
+      "#c89a30"
+     ],
+     "y": 150,
+     "height": 40,
+     "seed": 7
+    },
+    {
+     "id": "trees",
+     "parallax": 550,
+     "kind": "trees",
+     "colors": [
+      "#7a4a24",
+      "#5ab04a",
+      "#8ad86a",
+      "#ff6a8a"
+     ],
+     "y": 160,
+     "height": 36,
+     "seed": 12
+    },
+    {
+     "id": "fence",
+     "parallax": 800,
+     "kind": "fence",
+     "colors": [
+      "#f0e0c0",
+      "#b8a080"
+     ],
+     "y": 176,
+     "height": 18
+    },
+    {
+     "id": "ground",
+     "parallax": 1000,
+     "kind": "grass",
+     "colors": [
+      "#c8a070",
+      "#6ac85a",
+      "#4aa04a",
+      "#ff7ab8",
+      "#ffe066",
+      "#c08aff"
+     ],
+     "y": 196,
+     "seed": 1
+    }
+   ],
+   "hazards": [
+    {
+     "id": "parasprite_l",
+     "name": "Parasprite",
+     "type": "proximity",
+     "x": -210,
+     "radius": 26,
+     "period": 420,
+     "telegraph": 40,
+     "active": 20,
+     "box": [
+      -14,
+      -52,
+      28,
+      52
+     ],
+     "color": "#ff9ad0",
+     "sfxWarn": "hazard_warn",
+     "sfxActive": "chomp",
+     "sprites": {
+      "atlas": "equestria",
+      "idle": [
+       "critters.pink0",
+       "critters.pink1",
+       "critters.pink2"
+      ],
+      "warn": [
+       "critters.pinkEvil0",
+       "critters.pinkEvil1"
+      ],
+      "active": [
+       "critters.pinkEvil0",
+       "critters.pinkEvil1",
+       "critters.pinkEvil2"
+      ],
+      "y": 52,
+      "activeY": 22,
+      "bob": 3
+     },
+     "hit": {
+      "damage": 55,
+      "hitstun": 26,
+      "blockstun": 14,
+      "guard": "mid",
+      "launch": [
+       1,
+       3.5
+      ],
+      "knockdown": "soft"
+     }
+    },
+    {
+     "id": "parasprite_r",
+     "name": "Parasprite",
+     "type": "proximity",
+     "x": 250,
+     "radius": 26,
+     "period": 420,
+     "telegraph": 40,
+     "active": 20,
+     "box": [
+      -14,
+      -52,
+      28,
+      52
+     ],
+     "color": "#ff9ad0",
+     "sfxWarn": "hazard_warn",
+     "sfxActive": "chomp",
+     "sprites": {
+      "atlas": "equestria",
+      "idle": [
+       "critters.pink1",
+       "critters.pink2",
+       "critters.pink0"
+      ],
+      "warn": [
+       "critters.pinkEvil1",
+       "critters.pinkEvil0"
+      ],
+      "active": [
+       "critters.pinkEvil1",
+       "critters.pinkEvil2",
+       "critters.pinkEvil0"
+      ],
+      "y": 58,
+      "activeY": 22,
+      "bob": 3
+     },
+     "hit": {
+      "damage": 55,
+      "hitstun": 26,
+      "blockstun": 14,
+      "guard": "mid",
+      "launch": [
+       1,
+       3.5
+      ],
+      "knockdown": "soft"
+     }
+    }
+   ],
+   "interactables": [
+    {
+     "id": "cake",
+     "name": "Party Cake",
+     "look": "cake",
+     "x": -320,
+     "box": [
+      -9,
+      -14,
+      18,
+      14
+     ],
+     "zone": [
+      -26,
+      -30,
+      52,
+      30
+     ],
+     "hp": 60,
+     "action": "throw",
+     "respawn": 900,
+     "color": "#ff7ab8",
+     "hit": {
+      "damage": 65,
+      "hitstun": 24,
+      "blockstun": 14,
+      "guard": "mid",
+      "launch": [
+       2,
+       3.5
+      ],
+      "knockdown": "soft"
+     }
+    },
+    {
+     "id": "crate",
+     "name": "Apple Crate",
+     "look": "applecrate",
+     "x": 120,
+     "box": [
+      -10,
+      -16,
+      20,
+      16
+     ],
+     "zone": [
+      -26,
+      -30,
+      52,
+      30
+     ],
+     "hp": 80,
+     "action": "throw",
+     "respawn": 900,
+     "color": "#c0884a",
+     "hit": {
+      "damage": 70,
+      "hitstun": 24,
+      "blockstun": 14,
+      "guard": "mid",
+      "launch": [
+       2,
+       3.5
+      ],
+      "knockdown": "soft"
+     }
+    }
+   ],
+   "transitions": [
+    {
+     "id": "to_sugarcube",
+     "side": "right",
+     "toLayout": "sugarcube",
+     "minSpeed": 3,
+     "damage": 120,
+     "sequenceFrames": 90
+    },
+    {
+     "id": "to_library",
+     "side": "left",
+     "toLayout": "library",
+     "minSpeed": 3,
+     "damage": 120,
+     "sequenceFrames": 90
+    }
+   ]
+  },
+  {
+   "id": "sugarcube",
+   "name": "Sugarcube Corner",
+   "width": 640,
+   "groundY": 196,
+   "music": "match",
+   "layers": [
+    {
+     "id": "wall",
+     "parallax": 0,
+     "kind": "gradient",
+     "colors": [
+      "#ffd0e8",
+      "#ffc0de",
+      "#ffb0d4"
+     ]
+    },
+    {
+     "id": "confetti",
+     "parallax": 200,
+     "kind": "particles",
+     "colors": [
+      "#ff5fa8",
+      "#ffe066",
+      "#5ab4ff",
+      "#7ae05a"
+     ],
+     "seed": 9,
+     "animated": true
+    },
+    {
+     "id": "balloons",
+     "parallax": 300,
+     "kind": "balloons",
+     "colors": [
+      "#ff5fa8",
+      "#ffe066",
+      "#5ab4ff",
+      "#c08aff"
+     ],
+     "y": 30,
+     "height": 50,
+     "seed": 4
+    },
+    {
+     "id": "counter",
+     "parallax": 600,
+     "kind": "fence",
+     "colors": [
+      "#fff0f8",
+      "#ff9ad0"
+     ],
+     "y": 170,
+     "height": 26
+    },
+    {
+     "id": "floor",
+     "parallax": 1000,
+     "kind": "planks",
+     "colors": [
+      "#e8a0c0",
+      "#c07898",
+      "#ffd0e8"
+     ],
+     "y": 196
+    }
+   ],
+   "hazards": [],
+   "interactables": [
+    {
+     "id": "cake",
+     "name": "Party Cake",
+     "look": "cake",
+     "x": 0,
+     "box": [
+      -9,
+      -14,
+      18,
+      14
+     ],
+     "zone": [
+      -26,
+      -30,
+      52,
+      30
+     ],
+     "hp": 60,
+     "action": "throw",
+     "respawn": 600,
+     "color": "#5ab4ff",
+     "hit": {
+      "damage": 65,
+      "hitstun": 24,
+      "blockstun": 14,
+      "guard": "mid",
+      "launch": [
+       2,
+       3.5
+      ],
+      "knockdown": "soft"
+     }
+    }
+   ],
+   "transitions": []
+  },
+  {
+   "id": "library",
+   "name": "Treehouse Library",
+   "width": 640,
+   "groundY": 196,
+   "music": "match",
+   "layers": [
+    {
+     "id": "wall",
+     "parallax": 0,
+     "kind": "gradient",
+     "colors": [
+      "#6a4424",
+      "#80562e",
+      "#9a6a3a"
+     ]
+    },
+    {
+     "id": "shelves",
+     "parallax": 300,
+     "kind": "pillars",
+     "colors": [
+      "#4a2e18",
+      "#a07040",
+      "#ffe066"
+     ],
+     "y": 40,
+     "height": 150,
+     "seed": 6
+    },
+    {
+     "id": "motes",
+     "parallax": 250,
+     "kind": "particles",
+     "colors": [
+      "#fff0b0"
+     ],
+     "seed": 3,
+     "animated": true
+    },
+    {
+     "id": "floor",
+     "parallax": 1000,
+     "kind": "planks",
+     "colors": [
+      "#8a5a30",
+      "#5a3a1a",
+      "#c08a50"
+     ],
+     "y": 196
+    }
+   ],
+   "hazards": [],
+   "interactables": [],
+   "transitions": []
+  }
+ ]
+}

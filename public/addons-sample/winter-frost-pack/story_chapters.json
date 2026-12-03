@@ -2,10 +2,33 @@
   "schema": "mlb.story/1",
   "chapters": [
     {
-      "id": "frost_ch1", "title": "Cold Front", "requires": ["ch1"],
-      "beatsBefore": [ { "speaker": "Frostbite", "text": "The furnaces didn't go cold on their own, little spark." } ],
-      "fight": { "player": "ember", "opponent": "frostbite", "stage": "ember_foundry", "difficulty": 5 },
-      "reward": { "type": "character", "id": "frostbite" }
+      "id": "frost_ch1",
+      "title": "Cold Front",
+      "requires": [
+        "ch1"
+      ],
+      "beatsBefore": [
+        {
+          "speaker": "Frostbite",
+          "text": "Grumpy ponies? Try a blizzard in the middle of spring. That was me, egghead."
+        }
+      ],
+      "fight": {
+        "player": "twilight",
+        "opponent": "frostbite",
+        "stage": "frozen_north",
+        "difficulty": 5
+      },
+      "beatsAfter": [
+        {
+          "speaker": "Frostbite",
+          "text": "Fine. I'll let Winter Wrap Up happen on schedule. This year."
+        }
+      ],
+      "reward": {
+        "type": "character",
+        "id": "frostbite"
+      }
     }
   ]
 }

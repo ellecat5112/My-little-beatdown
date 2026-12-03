@@ -18,9 +18,10 @@ right, with y pointing down. A standing hurtbox is therefore
 {
   "schema": "mlb.manifest/1",
   "engineVersion": "0.1.0",
-  "templates": ["characters/_templates/base_humanoid.json"],
-  "characters": ["characters/ember.json", "characters/zephyr.json", "..."],
-  "stages": ["stages/ember_foundry.json", "stages/training_grid.json"],
+  "templates": ["characters/_templates/base_pony.json"],
+  "atlases": ["sprites/equestria.atlas.json"],
+  "characters": ["characters/twilight.json", "characters/dash.json", "..."],
+  "stages": ["stages/ponyville.json", "stages/training_grid.json", "..."],
   "data": {
     "settingsPresets": "data/settings_presets.json",
     "matchups": "data/matchup_chart.json",
@@ -38,20 +39,78 @@ right, with y pointing down. A standing hurtbox is therefore
 | Field | Meaning |
 | --- | --- |
 | `id`, `name`, `title`, `description` | identity and Character Select text |
-| `extends` | template id (`base_humanoid`) to inherit animations, states, commands and default boxes from; the character's own entries win |
-| `groups` | matchup groups. The first one is the primary group and decides the Character Select tab |
+| `extends` | a template id (`base_pony`) or an already loaded character id. Animations, states, commands, projectiles, sprite recipes and default boxes are inherited and the character's own entries win. From a character, name, palettes and lock are not inherited, and a command replaces the parent's command with the same name *or* input (so a variant can rename moves) |
+| `announce` | optional ARPAbet pronunciation of the name for the announcer, e.g. `"F R AO1 S T B AY2 T"`. Without it the name is looked up in the announcer's dictionary or guessed from its spelling |
+| `groups` | matchup groups. The first one decides the Character Select tab (`mane6`, `friends`, `oc`, `rivals`, `newgen`), the second is the pony race used for type matchups (`earth`, `pegasus`, `unicorn`, `dragon`) |
 | `lockedByDefault`, `unlockCost` | economy lock |
 | `radar` | 1–5 bars for power/speed/range/defense/technique (display only) |
 | `stats` | `maxHp`, `weight` (100 = average), walk/back-walk/dash/backdash speeds and frames, jump velocity, gravity, `airJumps`, `airDashes`, `wallJump`, `wallCling`, optional `flight`, `pushWidth`, `attack` / `defense` multipliers |
 | `resources` | meters/stacks/fuel/gauges: `max`, `start`, regen/decay, `gainOnHit`/`OnBlock`/`OnHurt`, segments |
-| `sprite` | `procedural` build (bulk, head, hair, accessory, height) or `sheet` (indexed image + cell rects) |
-| `palettes` | CLUT palettes; index 0 transparent. Procedural sprites use 8 entries: transparent, outline, skin, primary, primary shade, secondary, eyes/accent, highlight. Palettes can be locked and given an `unlockCost` |
+| `sprite` | `sheet` (cells of an atlas plus derived poses, see below) or the older `procedural` build (bulk, head, hair, accessory, height) |
+| `palettes` | Sheet sprites: `{ id, name, accent?, map: { "#from": "#to" } }` exact colour swaps (an empty map is the original colours). Procedural sprites: 8-entry CLUT `colors`. Palettes can be locked and given an `unlockCost` |
 | `animations` | `{ name: { loop?, frames: [...] } }` (see below) |
 | `states` | move definitions (see below) |
 | `commands` | input → state routes |
 | `projectiles` | `anim, speed, life, durability, gravity?, spawnOffset, hitbox, hit, trail?` |
 | `awakening` | the comeback/install mechanic (see below) |
 | `cpu` | optional hints: `pokes`, `antiAir`, `combos`, `zoning` state names |
+
+### Sheet sprites and atlases
+
+An atlas (`mlb.atlas/1`) names rectangles of a PNG and where each one stands:
+
+```json
+{ "schema": "mlb.atlas/1", "id": "equestria", "image": "equestria_sheet.png", "size": [751, 488],
+  "cells": {
+    "twilight.stand": { "rect": [0, 128, 64, 64], "pivot": [28, 52] },
+    "twilight.bolt0": { "rect": [215, 145, 14, 13], "pivot": "center" } } }
+```
+
+- `pivot` is the point between the hooves (`[x, y]` in the cell, `"bottom"`
+  or `"center"`). Pixels with alpha below 16 are dropped; translucent pixels
+  keep their alpha.
+- Keep the pivot the same for every frame of a pony so walk cycles don't jitter.
+
+A character's `sprite` points at an atlas:
+
+```json
+"sprite": { "type": "sheet", "atlas": "equestria", "prefix": "twilight.", "emblem": "twilight.mark",
+  "cells": { "idle0": "stand", "walk0": "walk1" },
+  "anchors": { "legLine": -12, "front": 6, "rear": -6, "head": [12, -36], "horn": [20, -49], "magic": "#e070ff" },
+  "derive": {
+    "crouch": { "from": "idle0", "ops": [ { "op": "legs", "rows": 6 } ] },
+    "cast1": { "from": "idle0", "ops": [ { "op": "glow", "r": 4 } ] },
+    "buck1": { "from": "idle0", "ops": [ { "op": "rotate", "deg": -20, "about": "front" } ] },
+    "p_bolt0": { "from": "bolt0", "ops": [ { "op": "flipX" } ] } } }
+```
+
+A frame's `sprite` name is resolved in this order: `derive` recipe, `cells`
+alias, `<prefix><name>`, any cell of the atlas by full name, then a built-in
+effect `fx.apple`, `fx.bolt`, `fx.star`, `fx.heart`, `fx.balloon`,
+`fx.rainbow`, `fx.cloud`, `fx.confetti`, `fx.orb`, `fx.note`, `fx.muffin`,
+`fx.leaf` or `fx.cake` (add a digit for the second phase: `fx.star1`).
+
+Recipe ops are applied in order around the pivot (y negative is up):
+
+| Op | Fields | Effect |
+| --- | --- | --- |
+| `legs` | `rows` | removes leg rows just above `legLine` so the body sinks while the hooves stay down |
+| `rotate` | `deg` (positive tips the nose down), `about?` | rotates around the pivot or an anchor |
+| `shear` | `k` (positive leans the top forward), `about?` | leans the pose |
+| `scale` | `x?`, `y?`, `about?` | stretches |
+| `flipX` / `flipY` | `about?` | mirrors |
+| `shift` | `x?`, `y?` | moves the pixels against the pivot |
+| `glow` | `at?` (default `horn`), `r?`, `color?` (default the `magic` anchor colour) | a soft magic glow |
+| `overlay` | `cell`, `at?`, `under?`, `flipX?` | stamps another sprite (an effect cell, a derived pose) on top or underneath |
+| `tint` | `color`, `amount` (0–1) | blends every pixel towards a colour |
+
+`about` and `at` take an anchor (`pivot`, `front`, `rear`, `head`, `horn`,
+`center`) or an `[x, y]` point relative to the pivot. `legLine`, `front` and
+`rear` are x/y offsets, `head` and `horn` are points, and `magic` is the
+colour of the pony's magic. The template `base_pony` already defines
+recipes for every standard pose, so a pony only needs `prefix`, `anchors`
+and its own special-move sprites. Check the result with
+`npm run sprites -- preview <id> [<id>...]`.
 
 ### Animation frame
 
@@ -72,7 +131,7 @@ right, with y pointing down. A standing hurtbox is therefore
 ### State (move)
 
 ```json
-"ember_rising": { "kind": "special", "posture": "stand", "anim": "a_rising",
+"aj_bronco": { "kind": "special", "posture": "stand", "anim": "a_rising",
   "invuln": [0, 7], "physics": "keep", "next": "fall", "landing": "land",
   "hits": [ { "damage": 90, "hitstun": 30, "blockstun": 20, "launch": [1.5, 5], "knockdown": "soft" } ],
   "cancels": ["super"], "cost": { "resource": "meter", "amount": 0 } }
@@ -96,7 +155,7 @@ right, with y pointing down. A standing hurtbox is therefore
 ### Command
 
 ```json
-{ "name": "Kindle Shot", "input": "236L", "state": "ember_shot", "priority": 10 }
+{ "name": "Magic Bolt", "input": "236L", "state": "tw_bolt", "priority": 10 }
 ```
 
 Input notation uses numpad directions relative to facing (6 = forward), with
@@ -115,10 +174,10 @@ When several commands match, the higher priority wins.
 ### Awakening
 
 ```json
-"awakening": { "name": "Inferno Install", "mode": "install",
+"awakening": { "name": "Alicorn Ascension", "mode": "install",
   "trigger": { "type": "meter", "resource": "meter", "cost": 100 },
-  "durationFrames": 600, "palette": "inferno", "damageMultiplier": 1.15,
-  "statOverrides": { "walkSpeed": 1.8 }, "stateOverrides": { "ember_shot": "ember_shot_aw" },
+  "durationFrames": 600, "palette": "alicorn", "damageMultiplier": 1.15,
+  "statOverrides": { "walkSpeed": 1.8 }, "stateOverrides": { "tw_bolt": "tw_bolt_aw" },
   "superFreeze": 40, "invulnFrames": 30, "auraColor": "#ffb020" }
 ```
 
@@ -131,7 +190,7 @@ When several commands match, the higher priority wins.
 ## Stages (`mlb.stage/1`)
 
 ```json
-{ "schema": "mlb.stage/1", "id": "ember_foundry", "name": "...", "initialLayout": "floor",
+{ "schema": "mlb.stage/1", "id": "ponyville", "name": "...", "initialLayout": "floor",
   "startDistance": 100, "layouts": [ {
     "id": "floor", "width": 768, "groundY": 196, "music": "match",
     "layers": [ { "id": "sky", "parallax": 0, "kind": "gradient", "colors": ["#..."] },
@@ -143,13 +202,30 @@ When several commands match, the higher priority wins.
 ```
 
 - **Layer kinds**: `gradient`, `mountains`, `skyline`, `pillars`, `floor`,
-  `particles`, `stars`, `clouds` or `image`. Other layer fields:
+  `particles`, `stars`, `clouds` or `image`, plus the Equestria set pieces
+  `hills`, `houses` (Ponyville cottages), `trees` (apple trees), `castle`
+  (Canterlot spires), `cloudfloor`, `rainbowfalls`, `fence`, `sea`,
+  `lighthouse`, `grass`, `planks`, `sun` and `balloons`. The colour slots of
+  each set piece are listed at the top of `src/engine/render/ponyLayers.ts`.
+  Other layer fields:
   - `parallax`: 0 means fixed to the screen, 1000 means it moves with the
     floor.
   - `scroll` and `animated`: turned off by the static-parallax setting.
   - `foreground`: draws the layer in front of the fighters.
 - **Hazards**: `timed` (period/offset) or `proximity` (radius/cooldown). They
-  telegraph first, then stay active for a while.
+  telegraph first, then stay active for a while. Without `sprites` they draw
+  as a vent; with `sprites` they draw atlas cells (or `fx.*` effects):
+
+  ```json
+  "sprites": { "atlas": "equestria", "idle": ["critters.pink0", "critters.pink1"],
+               "warn": ["critters.pinkEvil0"], "active": ["critters.pinkEvil1"],
+               "y": 52, "activeY": 22, "bob": 3 }
+  ```
+
+  `y` is the height above the ground, `activeY` the height while active (a
+  parasprite swooping down, an apple falling) and `bob` an idle hover.
+- **Interactable `look`**: `block` (default), `applecrate`, `haybale`, `rope`,
+  `trampoline`, `cloud`, `cake` or `barrel`. Presentation only.
 - **Interactables** have three actions:
   - `throw`: throw the prop.
   - `vault`: leap over it.
@@ -193,7 +269,7 @@ copied into the match config when a match starts.
 
 ## Economy, holidays, achievements
 
-- `economy.json`: `currencyName`, `currencySymbol`, `startingBalance`, and
+- `economy.json`: `currencyName` (`"Bits"`), `currencySymbol`, `startingBalance`, and
   reward amounts for:
   - match complete and match win
   - perfect round
@@ -223,17 +299,17 @@ without changing the saved balance.
 
 ```json
 { "ladders": [ { "id": "classic", "name": "Classic Ladder", "stages": [
-    { "opponent": "zephyr", "stage": "training_grid", "difficulty": 3, "rivalCallout": "Catch me if you can!" },
-    { "opponent": "boulder", "stage": "ember_foundry", "difficulty": 7, "modifiers": { "opponentAwakened": true } } ],
+    { "opponent": "dash", "stage": "cloudsdale", "difficulty": 3, "rivalCallout": "Ten seconds flat!" },
+    { "opponent": "twilight", "stage": "canterlot", "difficulty": 7, "modifiers": { "opponentAwakened": true } } ],
   "clearReward": { "type": "currency", "amount": 400 } } ] }
 ```
 
 ```json
 { "chapters": [ { "id": "ch2a", "title": "...", "requires": ["ch1"], "next": [],
-    "beatsBefore": [ { "speaker": "Ember", "text": "...", "portrait": "ember" } ],
-    "fight": { "player": "ember", "opponent": "tidecaller", "stage": "ember_foundry", "difficulty": 5,
+    "beatsBefore": [ { "speaker": "Applejack", "text": "...", "portrait": "applejack" } ],
+    "fight": { "player": "twilight", "opponent": "applejack", "stage": "sweet_apple_acres", "difficulty": 5,
                "modifiers": { "startingMeter": 100, "opponentAwakened": false } },
-    "beatsAfter": [ ... ], "reward": { "type": "character", "id": "tidecaller" } } ] }
+    "beatsAfter": [ ... ], "reward": { "type": "character", "id": "trixie" } } ] }
 ```
 
 A chapter becomes available once every chapter in its `requires` list is

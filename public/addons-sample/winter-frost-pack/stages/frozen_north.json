@@ -1,0 +1,172 @@
+{
+  "schema": "mlb.stage/1",
+  "id": "frozen_north",
+  "name": "The Frozen North",
+  "description": "Add-on stage: a windswept glacier under the aurora. Icicles snap off the cliff on a timer.",
+  "lockedByDefault": false,
+  "unlockCost": 0,
+  "initialLayout": "glacier",
+  "startDistance": 120,
+  "layouts": [
+    {
+      "id": "glacier",
+      "name": "Glacier Pass",
+      "width": 768,
+      "groundY": 196,
+      "music": "match",
+      "layers": [
+        {
+          "id": "sky",
+          "parallax": 0,
+          "kind": "gradient",
+          "colors": [
+            "#0a1430",
+            "#1a3a5a",
+            "#3a7a8a",
+            "#6ac0b0"
+          ]
+        },
+        {
+          "id": "stars",
+          "parallax": 30,
+          "kind": "stars",
+          "colors": [
+            "#ffffff"
+          ],
+          "seed": 9,
+          "animated": true
+        },
+        {
+          "id": "peaks",
+          "parallax": 150,
+          "kind": "hills",
+          "colors": [
+            "#c8dcf0",
+            "#ffffff"
+          ],
+          "y": 100,
+          "height": 60,
+          "seed": 5
+        },
+        {
+          "id": "drifts",
+          "parallax": 400,
+          "kind": "cloudfloor",
+          "colors": [
+            "#e8f4ff",
+            "#c8dcf0",
+            "#9ab8d8"
+          ],
+          "y": 160,
+          "seed": 2
+        },
+        {
+          "id": "ground",
+          "parallax": 1000,
+          "kind": "cloudfloor",
+          "colors": [
+            "#ffffff",
+            "#e0ecf8",
+            "#a0b8d8"
+          ],
+          "y": 196,
+          "seed": 4
+        }
+      ],
+      "hazards": [
+        {
+          "id": "icicle_l",
+          "name": "Icicle",
+          "type": "timed",
+          "x": -150,
+          "period": 400,
+          "offset": 80,
+          "telegraph": 60,
+          "active": 16,
+          "box": [
+            -8,
+            -110,
+            16,
+            110
+          ],
+          "color": "#a8e0ff",
+          "sfxWarn": "hazard_warn",
+          "sfxActive": "hit_ice",
+          "sprites": {
+            "atlas": "winterpack",
+            "idle": [
+              "winter.icicle0"
+            ],
+            "warn": [
+              "winter.icicle0",
+              "winter.icicle1"
+            ],
+            "active": [
+              "winter.icicle1"
+            ],
+            "y": 120,
+            "activeY": 20
+          },
+          "hit": {
+            "damage": 60,
+            "hitstun": 26,
+            "blockstun": 14,
+            "guard": "overhead",
+            "launch": [
+              0.5,
+              3
+            ],
+            "knockdown": "soft"
+          }
+        },
+        {
+          "id": "icicle_r",
+          "name": "Icicle",
+          "type": "timed",
+          "x": 180,
+          "period": 400,
+          "offset": 280,
+          "telegraph": 60,
+          "active": 16,
+          "box": [
+            -8,
+            -110,
+            16,
+            110
+          ],
+          "color": "#a8e0ff",
+          "sfxWarn": "hazard_warn",
+          "sfxActive": "hit_ice",
+          "sprites": {
+            "atlas": "winterpack",
+            "idle": [
+              "winter.icicle1"
+            ],
+            "warn": [
+              "winter.icicle1",
+              "winter.icicle0"
+            ],
+            "active": [
+              "winter.icicle0"
+            ],
+            "y": 120,
+            "activeY": 20
+          },
+          "hit": {
+            "damage": 60,
+            "hitstun": 26,
+            "blockstun": 14,
+            "guard": "overhead",
+            "launch": [
+              0.5,
+              3
+            ],
+            "knockdown": "soft"
+          }
+        }
+      ],
+      "interactables": [],
+      "transitions": []
+    }
+  ]
+}

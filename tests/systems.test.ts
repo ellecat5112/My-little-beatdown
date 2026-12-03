@@ -75,7 +75,7 @@ describe('holiday clock', () => {
     const raw = JSON.parse(readFileSync(join(ROOT, 'public/assets/data/holidays.json'), 'utf8'));
     clock.setHolidays(raw.holidays);
     clock.setOverride('2026-12-02');
-    expect(clock.activeEvents().map((w) => w.holiday.id)).toEqual(['winterfest']);
+    expect(clock.activeEvents().map((w) => w.holiday.id)).toEqual(['hearths_warming']);
     clock.setOverride('2027-01-01');
     const ny = clock.activeEvents().find((w) => w.holiday.id === 'new_year')!;
     expect(ny.eventYear).toBe(2026); // started Dec 31 2026
@@ -95,21 +95,24 @@ describe('economy', () => {
     const store = new ProfileStore(null, 250);
     const eco = new EconomyManager(store, reg, new HookRegistry());
     eco.clock.setOverride('2026-06-15'); // no holiday
-    expect(eco.isCharacterUnlocked('ember')).toBe(true);
-    expect(eco.isCharacterUnlocked('tidecaller')).toBe(false);
-    expect(eco.unlockCharacter('tidecaller')).toEqual({ ok: false, reason: 'funds' });
-    const { total } = eco.awardMatch({ mode: 'versus', won: true, vsCpu: true, playerCharacter: 'ember', perfectRounds: 1, maxCombo: 14, finishedWithAwakening: false, awakenings: 0, transitions: 0 });
+    expect(eco.isCharacterUnlocked('twilight')).toBe(true);
+    expect(eco.isCharacterUnlocked('trixie')).toBe(false);
+    expect(eco.unlockCharacter('trixie')).toEqual({ ok: false, reason: 'funds' });
+    const { total } = eco.awardMatch({ mode: 'versus', won: true, vsCpu: true, playerCharacter: 'twilight', perfectRounds: 1, maxCombo: 14, finishedWithAwakening: false, awakenings: 0, transitions: 0 });
     expect(total).toBe(40 + 80 + 50 + 20 + 150);
-    expect(eco.unlockCharacter('tidecaller')).toEqual({ ok: true });
-    expect(eco.isCharacterUnlocked('tidecaller')).toBe(true);
+    eco.earn(1200 - eco.balance, 'test');
+    expect(eco.unlockCharacter('trixie')).toEqual({ ok: true });
+    expect(eco.balance).toBe(0);
+    expect(eco.isCharacterUnlocked('trixie')).toBe(true);
     expect(store.profile.achievements['first_blood']).toBeDefined();
 
-    eco.clock.setOverride('2026-12-10'); // Winterfest
+    eco.clock.setOverride('2026-12-10'); // Hearth's Warming
     const w = eco.activeEvents()[0]!;
-    const boulderGift = w.holiday.gifts.find((g) => g.giftId === 'winter_boulder')!;
-    expect(eco.claimGift(w, boulderGift)).not.toBeNull();
-    expect(eco.claimGift(w, boulderGift)).toBeNull();
-    expect(eco.isCharacterUnlocked('boulder')).toBe(true);
+    const gift = w.holiday.gifts.find((g) => g.giftId === 'hw_starlight')!;
+    expect(eco.isCharacterUnlocked('starlight')).toBe(false);
+    expect(eco.claimGift(w, gift)).not.toBeNull();
+    expect(eco.claimGift(w, gift)).toBeNull();
+    expect(eco.isCharacterUnlocked('starlight')).toBe(true);
     const before = eco.balance;
     expect(eco.earn(100, 'test')).toBe(150); // 1.5x holiday
     expect(eco.balance).toBe(before + 150);
@@ -162,10 +165,14 @@ describe('addons', () => {
     expect(frost.errors).toEqual([]);
     expect(frost.status).toBe('loaded');
     expect(reg.characters.has('frostbite')).toBe(true);
-    expect(reg.characters.get('ember')!.palettes.some((p) => p.id === 'frostfire')).toBe(true);
-    expect(reg.matchups.groups.has('ice')).toBe(true);
-    expect(reg.matchups.resolve(['fire'], ['ice'], false).damage).toBe(1080);
-    expect(reg.matchups.resolve(['fire'], ['ice'], true).damage).toBe(1000);
+    expect(reg.characters.get('frostbite')!.name).toBe('Frostbite');
+    expect(reg.characters.get('fluttershy')!.palettes.some((p) => p.id === 'frost')).toBe(true);
+    expect(reg.atlases.get('winterpack')?.origin).toBe('winter-frost-pack');
+    expect(reg.stages.has('frozen_north')).toBe(true);
+    expect(frost.contributed.atlases).toEqual(['winterpack']);
+    expect(reg.matchups.groups.has('frost')).toBe(true);
+    expect(reg.matchups.resolve(['dragon'], ['frost'], false).damage).toBe(1080);
+    expect(reg.matchups.resolve(['dragon'], ['frost'], true).damage).toBe(1000);
     expect(reg.holidays.has('frost_solstice')).toBe(true);
     expect(hooks.count('sim.modifyDamage')).toBe(1);
     expect(hooks.simFingerprint()).toBe('winter-frost-pack');
@@ -177,7 +184,7 @@ describe('addons', () => {
 
 describe('8-player battle rooms', () => {
   it('fills the ring, queues and rotates by rule', () => {
-    const room = new BattleRoom({ code: 'ABC123', name: 'r', password: 'pw', visibility: 'public', maxPlayers: 8, ringSize: 2, rotation: 'winnerStays', stage: 'ember_foundry', roundsToWin: 2, roundSeconds: 99, competitive: false, winCap: 2, spectatorDelayFrames: 6 }, 'p1');
+    const room = new BattleRoom({ code: 'ABC123', name: 'r', password: 'pw', visibility: 'public', maxPlayers: 8, ringSize: 2, rotation: 'winnerStays', stage: 'ponyville', roundsToWin: 2, roundSeconds: 99, competitive: false, winCap: 2, spectatorDelayFrames: 6 }, 'p1');
     expect(room.join('p1', 'One', 'pw').ok).toBe(true);
     expect(room.join('p2', 'Two', 'bad').ok).toBe(false);
     for (const id of ['p2', 'p3', 'p4']) room.join(id, id, 'pw');
@@ -186,7 +193,7 @@ describe('8-player battle rooms', () => {
     expect(room.queue).toEqual(['p3', 'p4']);
     expect(room.get('spec')!.role).toBe('spectator');
     for (const id of room.active) {
-      room.select(id, 'ember', 'default');
+      room.select(id, 'twilight', 'default');
       room.setReady(id, true);
     }
     expect(room.start()).toEqual(['p1', 'p2']);

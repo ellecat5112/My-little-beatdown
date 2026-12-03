@@ -1,0 +1,230 @@
+{
+  "schema": "mlb.character/1",
+  "id": "applejack",
+  "name": "Applejack",
+  "title": "Element of Honesty",
+  "description": "A sturdy farm pony with the strongest buck in Ponyville: apple tosses, Winona charging in, a lasso grab and an armoured Bucking Bronco.",
+  "extends": "base_pony",
+  "groups": [
+    "mane6",
+    "earth"
+  ],
+  "lockedByDefault": false,
+  "unlockCost": 0,
+  "radar": { "power": 5, "speed": 2, "range": 3, "defense": 5, "technique": 2 },
+  "stats": { "maxHp": 1120, "weight": 115, "walkSpeed": 1.35, "dashSpeed": 3.6, "jumpVelocity": 5.3, "gravity": 0.31, "defense": 0.95, "attack": 1.05 },
+  "sprite": {
+    "type": "sheet",
+    "atlas": "equestria",
+    "prefix": "applejack.",
+    "emblem": "applejack.mark",
+    "anchors": { "head": [12, -36], "horn": [16, -48], "magic": "#e8af39" },
+    "derive": {
+      "lasso": {
+        "from": "throw0",
+        "ops": [
+          { "op": "rotate", "deg": -6, "about": "rear" }
+        ]
+      },
+      "p_winona0": {
+        "from": "winona",
+        "ops": [
+          { "op": "flipX" }
+        ]
+      },
+      "p_winona1": {
+        "from": "winona",
+        "ops": [
+          { "op": "flipX" },
+          { "op": "shift", "y": -1 }
+        ]
+      }
+    }
+  },
+  "resources": [
+    { "id": "meter", "name": "Magic", "kind": "meter", "max": 3000, "start": 0, "segments": 3, "color": "#e8af39" }
+  ],
+  "palettes": [
+    { "id": "default", "name": "Sweet Apple Orange", "accent": "#ff4030" },
+    {
+      "id": "cider",
+      "name": "Cider Season",
+      "accent": "#ffd040",
+      "lockedByDefault": true,
+      "unlockCost": 400,
+      "map": { "#e8af39": "#c0602a", "#d7781a": "#8a3a14", "#f9eca6": "#fff0c0", "#f0d537": "#f0c040", "#f4df66": "#f8d870", "#865b2d": "#3a2a1a", "#604220": "#22180c" }
+    },
+    {
+      "id": "rodeo",
+      "name": "Rodeo Star",
+      "accent": "#40a0ff",
+      "lockedByDefault": true,
+      "unlockCost": 400,
+      "map": { "#865b2d": "#2a4a9a", "#604220": "#18306a", "#c00000": "#ffffff", "#800000": "#c0c0c0" }
+    },
+    {
+      "id": "honest",
+      "name": "Honest Strength (Awakened)",
+      "accent": "#ffffff",
+      "map": { "#e8af39": "#ffc850", "#d7781a": "#f09030", "#865b2d": "#a07040" }
+    }
+  ],
+  "animations": {
+    "a_apple": {
+      "frames": [
+        { "sprite": "throw0", "ticks": 9 },
+        { "sprite": "throw1", "ticks": 3, "spawn": "apple", "sfx": "whoosh" },
+        { "sprite": "throw1", "ticks": 18 }
+      ]
+    },
+    "a_winona": {
+      "frames": [
+        { "sprite": "throw0", "ticks": 10 },
+        { "sprite": "throw1", "ticks": 3, "spawn": "winona", "sfx": "bark" },
+        { "sprite": "throw1", "ticks": 20 }
+      ]
+    },
+    "a_lasso": {
+      "frames": [
+        { "sprite": "throw0", "ticks": 6 },
+        { "sprite": "lasso", "ticks": 4, "throw": [[10, -40, 42, 40]], "sfx": "whoosh" },
+        { "sprite": "throw1", "ticks": 22 }
+      ]
+    },
+    "a_bronco": {
+      "frames": [
+        { "sprite": "buck0", "ticks": 10, "armor": true },
+        { "sprite": "buck1", "ticks": 5, "hit": [[6, -38, 30, 28]], "sfx": "whoosh", "vfx": "quake" },
+        { "sprite": "buck2", "ticks": 20 }
+      ]
+    },
+    "a_harvest": {
+      "frames": [
+        { "sprite": "super0", "ticks": 10 },
+        { "sprite": "buck1", "ticks": 5, "hit": [[6, -40, 32, 30]], "hitGroup": 0, "vfx": "quake" },
+        { "sprite": "buck2", "ticks": 8, "spawn": "apple_rain" },
+        { "sprite": "buck1", "ticks": 5, "hit": [[6, -40, 32, 30]], "hitGroup": 1, "spawn": "apple_rain" },
+        { "sprite": "buck2", "ticks": 24 }
+      ]
+    },
+    "p_apple": {
+      "loop": true,
+      "frames": [
+        { "sprite": "fx.apple", "ticks": 60 }
+      ]
+    },
+    "p_winona": {
+      "loop": true,
+      "frames": [
+        { "sprite": "p_winona0", "ticks": 4 },
+        { "sprite": "p_winona1", "ticks": 4 }
+      ]
+    }
+  },
+  "projectiles": {
+    "apple": {
+      "anim": "p_apple",
+      "speed": [3.2, 3.2],
+      "gravity": 0.18,
+      "life": 120,
+      "durability": 1,
+      "spawnOffset": [14, -36],
+      "hitbox": [-6, -6, 12, 12],
+      "hit": { "damage": 50, "hitstun": 16, "blockstun": 12, "hitstop": 6, "guard": "mid", "spark": "medium", "sfx": "hit_earth" }
+    },
+    "apple_rain": {
+      "anim": "p_apple",
+      "speed": [2.6, 5],
+      "gravity": 0.22,
+      "life": 120,
+      "durability": 2,
+      "spawnOffset": [10, -44],
+      "hitbox": [-8, -8, 16, 16],
+      "hit": { "damage": 45, "hitstun": 20, "blockstun": 10, "hitstop": 4, "guard": "overhead", "juggleCost": 0, "minDamage": 20, "spark": "special", "sfx": "hit_earth" }
+    },
+    "winona": {
+      "anim": "p_winona",
+      "speed": [3.2, 0],
+      "life": 90,
+      "durability": 1,
+      "spawnOffset": [16, 0],
+      "hitbox": [-16, -24, 32, 24],
+      "hit": { "damage": 55, "hitstun": 18, "blockstun": 12, "hitstop": 6, "guard": "mid", "pushback": 2.2, "spark": "medium", "sfx": "bark" }
+    }
+  },
+  "states": {
+    "aj_apple": { "kind": "special", "posture": "stand", "anim": "a_apple", "cancels": [ "super" ] },
+    "aj_winona": { "kind": "special", "posture": "stand", "anim": "a_winona", "cancels": [ "super" ] },
+    "aj_lasso": {
+      "kind": "throw",
+      "posture": "stand",
+      "anim": "a_lasso",
+      "throw": { "techWindow": 8, "damage": 130, "launch": [-2.6, 4], "holdFrames": 26, "direction": "back" }
+    },
+    "aj_bronco": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_bronco",
+      "armorHits": 1,
+      "cancels": [
+        "super"
+      ],
+      "hit": {
+        "damage": 120,
+        "hitstun": 24,
+        "blockstun": 18,
+        "hitstop": 12,
+        "guard": "mid",
+        "pushback": 3,
+        "launch": [4.5, 3],
+        "wallBounce": true,
+        "knockdown": "hard",
+        "spark": "heavy",
+        "shake": 5
+      }
+    },
+    "aj_harvest": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_harvest",
+      "cost": { "resource": "meter", "amount": 1000 },
+      "superFreeze": 30,
+      "invuln": [0, 12],
+      "hits": [
+        { "damage": 110, "hitstun": 34, "blockstun": 16, "hitstop": 10, "guard": "mid", "pushback": 0.6, "minDamage": 50, "spark": "super", "shake": 4 },
+        {
+          "damage": 150,
+          "hitstun": 40,
+          "blockstun": 20,
+          "hitstop": 16,
+          "guard": "mid",
+          "launch": [5, 4.5],
+          "knockdown": "hard",
+          "wallBounce": true,
+          "minDamage": 70,
+          "spark": "super",
+          "shake": 8
+        }
+      ]
+    }
+  },
+  "commands": [
+    { "name": "Apple Toss", "input": "236L", "state": "aj_apple" },
+    { "name": "Winona Rush", "input": "214L", "state": "aj_winona" },
+    { "name": "Lasso", "input": "214M", "state": "aj_lasso" },
+    { "name": "Bucking Bronco", "input": "623H", "state": "aj_bronco" },
+    { "name": "Apple Harvest", "input": "236S", "state": "aj_harvest" }
+  ],
+  "awakening": {
+    "name": "Honest Strength",
+    "description": "Spend 1 bar: 10s of super armor on Bucking Bronco, +15% damage and heavier weight.",
+    "mode": "install",
+    "trigger": { "type": "meter", "resource": "meter", "cost": 1000 },
+    "durationFrames": 600,
+    "palette": "honest",
+    "statOverrides": { "weight": 135, "walkSpeed": 1.5 },
+    "damageMultiplier": 1.15,
+    "auraColor": "#ffc850"
+  },
+  "cpu": { "pokes": [ "5M", "aj_apple" ], "antiAir": [ "3H" ], "zoning": [ "aj_winona" ], "combos": [[ "5L", "5M", "aj_bronco" ], [ "2L", "2M", "5H" ]] }
+}

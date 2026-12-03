@@ -6,6 +6,7 @@
  */
 import type { AddonListing } from '../../../shared/host-api';
 import type {
+  AtlasJson,
   AchievementsJson, AddonManifestJson, ArcadeLadderJson, CharacterJson, HolidaysJson, MatchupChartJson, PaletteJson,
   StageJson, StoryChapterJson,
 } from '../data/schema';
@@ -29,6 +30,7 @@ export interface AddonRecord {
     characters: string[];
     stages: string[];
     palettes: string[];
+    atlases: string[];
     achievements: number;
     holidays: number;
     ladders: number;
@@ -73,10 +75,11 @@ export function validateManifest(m: unknown, engineVersion: string): string[] {
     arr('characters', c.characters);
     arr('stages', c.stages);
     arr('scripts', c.scripts);
+    arr('atlases', c.atlases);
     if (c.palettes !== undefined && (!Array.isArray(c.palettes) || c.palettes.some((p) => !p || typeof p.character !== 'string' || typeof p.file !== 'string'))) {
       errs.push('contributes.palettes must be [{ character, file }]');
     }
-    const paths = [...(c.characters ?? []), ...(c.stages ?? []), ...(c.scripts ?? []), ...(c.palettes ?? []).map((p) => p.file),
+    const paths = [...(c.characters ?? []), ...(c.stages ?? []), ...(c.scripts ?? []), ...(c.atlases ?? []), ...(c.palettes ?? []).map((p) => p.file),
       c.matchups, c.achievements, c.holidays, c.arcadeLadders, c.storyChapters].filter((p): p is string => typeof p === 'string');
     for (const p of paths) if (p.includes('..') || p.startsWith('/') || /^[a-z]+:/i.test(p)) errs.push(`path "${p}" must be relative to the addon folder`);
   }
@@ -86,7 +89,7 @@ export function validateManifest(m: unknown, engineVersion: string): string[] {
 function emptyRecord(folder: string): AddonRecord {
   return {
     folder, id: folder, name: folder, version: '?', author: '', description: '', status: 'error', errors: [], warnings: [],
-    contributed: { characters: [], stages: [], palettes: [], achievements: 0, holidays: 0, ladders: 0, chapters: 0, matchups: 0, hooks: 0 },
+    contributed: { characters: [], stages: [], palettes: [], atlases: [], achievements: 0, holidays: 0, ladders: 0, chapters: 0, matchups: 0, hooks: 0 },
   };
 }
 
@@ -201,6 +204,14 @@ export class AddonLoader {
         rec.errors.push(`${what}: ${(e as Error).message}`);
       }
     };
+    // Atlases first: characters and stages reference their cells.
+    for (const p of c.atlases ?? []) {
+      await attempt(p, async () => {
+        const raw = (await this.fetchJson(base + p)) as AtlasJson;
+        this.registry.addAtlas(raw, base + p, m.id, overrides.has(`atlas:${raw?.id}`));
+        rec.contributed.atlases.push(raw.id);
+      });
+    }
     for (const p of c.characters ?? []) {
       await attempt(p, async () => {
         const raw = (await this.fetchJson(base + p)) as CharacterJson;

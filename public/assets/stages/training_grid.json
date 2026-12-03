@@ -1,17 +1,80 @@
 {
-  "schema": "mlb.stage/1",
-  "id": "training_grid",
-  "name": "Training Grid",
-  "description": "A clean, hazard-free stage with a distance grid for labbing.",
-  "initialLayout": "grid",
-  "startDistance": 100,
-  "layouts": [
+ "schema": "mlb.stage/1",
+ "id": "training_grid",
+ "name": "Practice Paddock",
+ "description": "A quiet hazard-free paddock with marked distances, made for practising combos.",
+ "lockedByDefault": false,
+ "unlockCost": 0,
+ "initialLayout": "grid",
+ "startDistance": 100,
+ "layouts": [
+  {
+   "id": "grid",
+   "name": "Practice Paddock",
+   "width": 768,
+   "groundY": 196,
+   "music": "match",
+   "layers": [
     {
-      "id": "grid", "name": "Training Grid", "width": 768, "groundY": 196, "music": "match",
-      "layers": [
-        { "id": "bg", "parallax": 0, "kind": "gradient", "colors": ["#10141c", "#18202c", "#202a38"] },
-        { "id": "grid", "parallax": 1000, "kind": "floor", "colors": ["#1c2430", "#263040", "#4cc9ff"], "y": 196, "height": 20, "seed": 0 }
-      ]
+     "id": "sky",
+     "parallax": 0,
+     "kind": "gradient",
+     "colors": [
+      "#9ad8ff",
+      "#c8ecff",
+      "#eaf8ff"
+     ]
+    },
+    {
+     "id": "clouds",
+     "parallax": 120,
+     "kind": "clouds",
+     "colors": [
+      "#ffffffb0"
+     ],
+     "y": 30,
+     "seed": 3,
+     "scroll": 3,
+     "animated": true
+    },
+    {
+     "id": "hills",
+     "parallax": 250,
+     "kind": "hills",
+     "colors": [
+      "#8ad87a",
+      "#a8e89a"
+     ],
+     "y": 130,
+     "height": 30,
+     "seed": 4
+    },
+    {
+     "id": "fence",
+     "parallax": 700,
+     "kind": "fence",
+     "colors": [
+      "#ffffff",
+      "#c0c8d0"
+     ],
+     "y": 172,
+     "height": 22
+    },
+    {
+     "id": "ground",
+     "parallax": 1000,
+     "kind": "grass",
+     "colors": [
+      "#c8b088",
+      "#7ad86a",
+      "#5ab84a"
+     ],
+     "y": 196
     }
-  ]
+   ],
+   "hazards": [],
+   "interactables": [],
+   "transitions": []
+  }
+ ]
 }

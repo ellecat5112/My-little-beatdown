@@ -142,9 +142,12 @@ export class SettingsScene implements Scene {
       this.slider('Master', () => a().master, (v) => set('master', v), 0, 100, 5),
       this.slider('Music', () => a().music, (v) => set('music', v), 0, 100, 5),
       { ...this.slider('Sound Effects', () => a().sfx, (v) => set('sfx', v), 0, 100, 5), onAux: () => this.app.sfx('hit_heavy') },
+      { ...this.slider('Announcer Voice', () => a().voice, (v) => set('voice', v), 0, 100, 5), onAux: () => this.app.audio.say('Round one! ... Fight!') },
       { label: 'OPTIONS', header: true },
       this.toggle('Synth SFX Fallback', () => a().synthSfx, (v) => set('synthSfx', v), 'Generate retro sound effects with WebAudio when no sample file exists.'),
       this.toggle('Mute When Unfocused', () => a().muteUnfocused, (v) => set('muteUnfocused', v)),
+      this.toggle('Announcer', () => a().announcer, (v) => set('announcer', v), 'A synthesized baby-dragon announcer calls rounds, K.O.s and winners.'),
+      { label: 'Test Announcer', onConfirm: () => this.app.audio.say('My Little Beatdown! ... Round one! ... Fight!'), help: 'Hear the announcer voice.' },
       { label: 'Test Sounds', onConfirm: () => this.testSounds(), help: 'Plays a short sequence of effects.' },
       {
         label: 'Music Preview',

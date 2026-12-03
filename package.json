@@ -21,6 +21,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "validate:data": "vite-node scripts/validate-data.ts",
+    "sprites": "vite-node scripts/sprite-tool.ts --",
     "dist": "npm run build && electron-builder --publish never",
     "dist:win": "npm run build && electron-builder --win nsis --publish never",
     "dist:mac": "npm run build && electron-builder --mac dmg --publish never",

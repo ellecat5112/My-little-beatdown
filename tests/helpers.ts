@@ -18,7 +18,7 @@ export async function loadRegistry(): Promise<ContentRegistry> {
   return reg;
 }
 
-export function makeCtx(reg: ContentRegistry, chars: string[], stage = 'ember_foundry', seed = 1234, extra: Partial<{ roundSeconds: number; competitive: boolean }> = {}): MatchContext {
+export function makeCtx(reg: ContentRegistry, chars: string[], stage = 'ponyville', seed = 1234, extra: Partial<{ roundSeconds: number; competitive: boolean }> = {}): MatchContext {
   return createMatchContext(reg, new HookRegistry(), {
     characters: chars,
     stage,

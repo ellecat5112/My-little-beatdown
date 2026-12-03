@@ -47,11 +47,7 @@ export class DialogueScene implements Scene {
     if (speakerId) {
       const ash = beat.speaker.toLowerCase().startsWith('ash');
       const pal = ash ? speakerId.palettes.find((p) => p.id === 'ash')?.id ?? speakerId.palettes[0]!.id : speakerId.palettes[0]!.id;
-      const img = this.app.sprites.get(speakerId, Math.floor(this.app.time * 2) % 2 ? 'idle1' : 'idle0', { kind: 'palette', id: pal });
-      if (img) {
-        g.imageSmoothingEnabled = false;
-        g.drawImage(img, 40, 50, 96, 96);
-      }
+      this.app.sprites.drawAt(g, speakerId, Math.floor(this.app.time * 2) % 2 ? 'idle1' : 'idle0', { kind: 'palette', id: pal }, 88, 140, 3, { sheetScale: 2 });
     }
     panel(g, 16, 140, VW - 32, 56, UI.accent);
     drawText(g, beat.speaker, 24, 145, { color: UI.accent });

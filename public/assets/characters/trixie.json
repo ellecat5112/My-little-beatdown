@@ -1,0 +1,52 @@
+{
+  "schema": "mlb.character/1",
+  "id": "trixie",
+  "name": "Trixie",
+  "title": "The Great and Powerful",
+  "description": "A showmare with fireworks to spare. Built on Crescent Star's kit, but her stage magic hits harder and her blink travels further.",
+  "extends": "crescent",
+  "groups": [
+    "rivals",
+    "unicorn"
+  ],
+  "lockedByDefault": true,
+  "unlockCost": 1200,
+  "stats": { "attack": 1.05, "defense": 1.05 },
+  "palettes": [
+    {
+      "id": "default",
+      "name": "Great and Powerful",
+      "accent": "#c0d8ff",
+      "map": { "#ffffff": "#7aaef0", "#c0c0c0": "#4a7ad0", "#f3f3f3": "#8ab8f4", "#042886": "#a8b0c8", "#4174fa": "#f0f4ff", "#031c5a": "#7a80a0", "#7398fb": "#ffffff" }
+    },
+    {
+      "id": "fullmoon",
+      "name": "Alicorn Amulet (Awakened)",
+      "accent": "#ff3040",
+      "map": { "#ffffff": "#5a7ad8", "#c0c0c0": "#2a4aa0", "#f3f3f3": "#6a8ae0", "#042886": "#c02030", "#4174fa": "#ff6070", "#031c5a": "#800010", "#7398fb": "#ffa0a8" }
+    }
+  ],
+  "commands": [
+    { "name": "Fireworks Slash", "input": "236L", "state": "cs_crescent" },
+    { "name": "Showstopper", "input": "236S", "state": "cs_eclipse" }
+  ],
+  "animations": {
+    "p_star": {
+      "loop": true,
+      "frames": [
+        { "sprite": "fx.confetti0", "ticks": 3 },
+        { "sprite": "fx.confetti1", "ticks": 3 }
+      ]
+    }
+  },
+  "awakening": {
+    "name": "Alicorn Amulet",
+    "description": "At 30% health: the amulet takes over for the rest of the round, +20% damage.",
+    "mode": "install",
+    "trigger": { "type": "lowHp", "thresholdPercent": 30 },
+    "durationFrames": 0,
+    "palette": "fullmoon",
+    "damageMultiplier": 1.2,
+    "auraColor": "#ff3040"
+  }
+}

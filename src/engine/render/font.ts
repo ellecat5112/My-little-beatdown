@@ -4,7 +4,7 @@
  * small atlases and blitted with drawImage.
  */
 
-const GLYPHS: Record<string, string> = {
+export const GLYPHS: Record<string, string> = {
   A: '.###.|#...#|#...#|#####|#...#|#...#|#...#',
   B: '####.|#...#|#...#|####.|#...#|#...#|####.',
   C: '.###.|#...#|#....|#....|#....|#...#|.###.',

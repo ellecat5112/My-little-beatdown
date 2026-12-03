@@ -60,6 +60,12 @@ async function boot(): Promise<void> {
 
   // 5. App.
   const app = new App({ host, info, paths, engineVersion: registry.engineVersion, registry, hooks, addons, settings, profile, economy, canvas });
+  // Sprite sheets (core + add-on atlases) must be decoded before the first frame.
+  status(['My Little Beatdown', 'Loading sprites...']);
+  await app.sprites.preload(registry, (id, err) => {
+    console.error(`[sprites] atlas ${id} failed to load`, err);
+    app.toast({ kind: 'error', title: `Sprite sheet "${id}" failed`, detail: err.message.slice(0, 40) });
+  });
   app.makeSettings = () => new SettingsScene(app);
   app.makeMainMenu = () => new MainMenuScene(app);
   app.push(new MainMenuScene(app));

@@ -1,0 +1,59 @@
+{
+  "schema": "mlb.character/1",
+  "id": "derpy",
+  "name": "Derpy",
+  "title": "Mail Mare",
+  "description": "Ponyville's clumsiest (and kindest) mail carrier. Honeybolt's moves, except the bolts are muffins.",
+  "extends": "honeybolt",
+  "groups": [
+    "friends",
+    "pegasus"
+  ],
+  "lockedByDefault": true,
+  "unlockCost": 1000,
+  "radar": { "power": 3, "speed": 3, "range": 3, "defense": 4, "technique": 2 },
+  "stats": { "maxHp": 1040 },
+  "palettes": [
+    {
+      "id": "default",
+      "name": "Special Delivery",
+      "accent": "#fff0a0",
+      "map": {
+        "#e9d798": "#c4c8d4",
+        "#c9a62c": "#8a8e9c",
+        "#e9c27c": "#b0b4c4",
+        "#e4b761": "#a0a4b4",
+        "#945b07": "#b89820",
+        "#cb7d0a": "#f0d860",
+        "#aa6909": "#d0b040",
+        "#f0bc20": "#fff0a0",
+        "#dea53a": "#a8acbc",
+        "#0080ff": "#e0c040"
+      }
+    },
+    {
+      "id": "supercharged",
+      "name": "Muffin Rush (Awakened)",
+      "accent": "#ffffff",
+      "map": { "#e9d798": "#e0e4f0", "#c9a62c": "#a8acbc", "#945b07": "#d8b830", "#cb7d0a": "#fff080", "#0080ff": "#e0c040" }
+    }
+  ],
+  "animations": {
+    "p_bolt": {
+      "loop": true,
+      "frames": [
+        { "sprite": "fx.muffin", "ticks": 60 }
+      ]
+    },
+    "p_skybolt": {
+      "loop": true,
+      "frames": [
+        { "sprite": "fx.muffin", "ticks": 60 }
+      ]
+    }
+  },
+  "commands": [
+    { "name": "Muffin Toss", "input": "236L", "state": "hb_bolt" },
+    { "name": "Muffin Shower", "input": "236S", "state": "hb_storm" }
+  ]
+}

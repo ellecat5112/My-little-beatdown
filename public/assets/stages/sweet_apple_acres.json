@@ -1,0 +1,383 @@
+{
+ "schema": "mlb.stage/1",
+ "id": "sweet_apple_acres",
+ "name": "Sweet Apple Acres",
+ "description": "Apple-bucking season at the farm. Ripe apples drop when the trees are shaken, crates can be thrown and hay bales vaulted. Buck a foe hard enough to the right and you'll land in the barn.",
+ "lockedByDefault": false,
+ "unlockCost": 0,
+ "initialLayout": "orchard",
+ "startDistance": 120,
+ "layouts": [
+  {
+   "id": "orchard",
+   "name": "The Orchard",
+   "width": 768,
+   "groundY": 196,
+   "music": "match",
+   "layers": [
+    {
+     "id": "sky",
+     "parallax": 0,
+     "kind": "gradient",
+     "colors": [
+      "#8ad0ff",
+      "#b8e4ff",
+      "#ffe8c0",
+      "#ffd090"
+     ]
+    },
+    {
+     "id": "sun",
+     "parallax": 20,
+     "kind": "sun",
+     "colors": [
+      "#ffe060",
+      "#fff0a0"
+     ],
+     "x": 140,
+     "y": 50,
+     "height": 16
+    },
+    {
+     "id": "clouds",
+     "parallax": 120,
+     "kind": "clouds",
+     "colors": [
+      "#ffffffc0"
+     ],
+     "y": 26,
+     "seed": 2,
+     "scroll": 4,
+     "animated": true
+    },
+    {
+     "id": "hills",
+     "parallax": 180,
+     "kind": "hills",
+     "colors": [
+      "#8ad06a",
+      "#a8e08a"
+     ],
+     "y": 118,
+     "height": 30,
+     "seed": 8
+    },
+    {
+     "id": "treesfar",
+     "parallax": 300,
+     "kind": "trees",
+     "colors": [
+      "#6a4020",
+      "#4aa04a",
+      "#6ac05a",
+      "#e03a3a"
+     ],
+     "y": 140,
+     "height": 30,
+     "seed": 21
+    },
+    {
+     "id": "trees",
+     "parallax": 550,
+     "kind": "trees",
+     "colors": [
+      "#7a4a24",
+      "#3c9a3c",
+      "#62c25a",
+      "#ff3a3a"
+     ],
+     "y": 156,
+     "height": 40,
+     "seed": 5
+    },
+    {
+     "id": "fence",
+     "parallax": 800,
+     "kind": "fence",
+     "colors": [
+      "#c07a40",
+      "#8a5028"
+     ],
+     "y": 176,
+     "height": 18
+    },
+    {
+     "id": "ground",
+     "parallax": 1000,
+     "kind": "grass",
+     "colors": [
+      "#b08050",
+      "#5ac04a",
+      "#3a9a3a",
+      "#ff4a4a"
+     ],
+     "y": 196,
+     "seed": 6
+    }
+   ],
+   "hazards": [
+    {
+     "id": "apples_l",
+     "name": "Falling Apples",
+     "type": "timed",
+     "x": -180,
+     "period": 420,
+     "offset": 60,
+     "telegraph": 60,
+     "active": 18,
+     "box": [
+      -10,
+      -100,
+      20,
+      100
+     ],
+     "color": "#ff4a4a",
+     "sfxActive": "boing",
+     "sprites": {
+      "atlas": "equestria",
+      "idle": [
+       "fx.apple"
+      ],
+      "warn": [
+       "fx.apple"
+      ],
+      "active": [
+       "fx.apple"
+      ],
+      "y": 96,
+      "activeY": 14
+     },
+     "hit": {
+      "damage": 45,
+      "hitstun": 22,
+      "blockstun": 12,
+      "guard": "overhead",
+      "launch": [
+       0.5,
+       3
+      ]
+     }
+    },
+    {
+     "id": "apples_r",
+     "name": "Falling Apples",
+     "type": "timed",
+     "x": 200,
+     "period": 420,
+     "offset": 270,
+     "telegraph": 60,
+     "active": 18,
+     "box": [
+      -10,
+      -100,
+      20,
+      100
+     ],
+     "color": "#ff4a4a",
+     "sfxActive": "boing",
+     "sprites": {
+      "atlas": "equestria",
+      "idle": [
+       "fx.apple"
+      ],
+      "warn": [
+       "fx.apple"
+      ],
+      "active": [
+       "fx.apple"
+      ],
+      "y": 96,
+      "activeY": 14
+     },
+     "hit": {
+      "damage": 45,
+      "hitstun": 22,
+      "blockstun": 12,
+      "guard": "overhead",
+      "launch": [
+       0.5,
+       3
+      ]
+     }
+    }
+   ],
+   "interactables": [
+    {
+     "id": "crate",
+     "name": "Apple Crate",
+     "look": "applecrate",
+     "x": -320,
+     "box": [
+      -10,
+      -16,
+      20,
+      16
+     ],
+     "zone": [
+      -26,
+      -30,
+      52,
+      30
+     ],
+     "hp": 80,
+     "action": "throw",
+     "respawn": 900,
+     "color": "#c0884a",
+     "hit": {
+      "damage": 70,
+      "hitstun": 24,
+      "blockstun": 14,
+      "guard": "mid",
+      "launch": [
+       2,
+       3.5
+      ],
+      "knockdown": "soft"
+     }
+    },
+    {
+     "id": "hay",
+     "name": "Hay Bale",
+     "look": "haybale",
+     "x": 60,
+     "box": [
+      -12,
+      -14,
+      24,
+      14
+     ],
+     "zone": [
+      -24,
+      -30,
+      48,
+      30
+     ],
+     "hp": 9999,
+     "action": "vault",
+     "color": "#f0c850"
+    }
+   ],
+   "transitions": [
+    {
+     "id": "to_barn",
+     "side": "right",
+     "toLayout": "barn",
+     "minSpeed": 3,
+     "damage": 120,
+     "sequenceFrames": 90
+    }
+   ]
+  },
+  {
+   "id": "barn",
+   "name": "The Big Red Barn",
+   "width": 640,
+   "groundY": 196,
+   "music": "match",
+   "layers": [
+    {
+     "id": "wall",
+     "parallax": 0,
+     "kind": "gradient",
+     "colors": [
+      "#7a1e1a",
+      "#9a2a22",
+      "#b03a2a"
+     ]
+    },
+    {
+     "id": "beams",
+     "parallax": 300,
+     "kind": "pillars",
+     "colors": [
+      "#5a1410",
+      "#c05040",
+      "#ffe0a0"
+     ],
+     "y": 20,
+     "height": 176,
+     "seed": 2
+    },
+    {
+     "id": "dust",
+     "parallax": 250,
+     "kind": "particles",
+     "colors": [
+      "#ffe0a0"
+     ],
+     "seed": 5,
+     "animated": true
+    },
+    {
+     "id": "floor",
+     "parallax": 1000,
+     "kind": "planks",
+     "colors": [
+      "#b08048",
+      "#7a5028",
+      "#e8c080"
+     ],
+     "y": 196
+    }
+   ],
+   "hazards": [],
+   "interactables": [
+    {
+     "id": "hay",
+     "name": "Hay Bale",
+     "look": "haybale",
+     "x": -100,
+     "box": [
+      -12,
+      -14,
+      24,
+      14
+     ],
+     "zone": [
+      -24,
+      -30,
+      48,
+      30
+     ],
+     "hp": 9999,
+     "action": "vault",
+     "color": "#f0c850"
+    },
+    {
+     "id": "barrel",
+     "name": "Cider Barrel",
+     "look": "barrel",
+     "x": 140,
+     "box": [
+      -8,
+      -18,
+      16,
+      18
+     ],
+     "zone": [
+      -24,
+      -30,
+      48,
+      30
+     ],
+     "hp": 80,
+     "action": "throw",
+     "respawn": 900,
+     "color": "#a0603a",
+     "hit": {
+      "damage": 75,
+      "hitstun": 24,
+      "blockstun": 14,
+      "guard": "mid",
+      "launch": [
+       2,
+       3.5
+      ],
+      "knockdown": "soft"
+     }
+    }
+   ],
+   "transitions": []
+  }
+ ]
+}

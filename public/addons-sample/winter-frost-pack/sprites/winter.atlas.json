@@ -1,0 +1,38 @@
+{
+  "schema": "mlb.atlas/1",
+  "id": "winterpack",
+  "image": "winter_sheet.png",
+  "size": [
+    64,
+    32
+  ],
+  "cells": {
+    "winter.icicle0": {
+      "rect": [
+        0,
+        0,
+        13,
+        24
+      ],
+      "pivot": "bottom"
+    },
+    "winter.icicle1": {
+      "rect": [
+        16,
+        0,
+        13,
+        26
+      ],
+      "pivot": "bottom"
+    },
+    "winter.snowflake": {
+      "rect": [
+        40,
+        8,
+        15,
+        15
+      ],
+      "pivot": "center"
+    }
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "schema": "mlb.character/1",
+  "id": "crescent",
+  "name": "Crescent Star",
+  "title": "Moonlit Sorceress",
+  "description": "An original unicorn who wields the night sky: crescent slashes, falling stars and a moonlit blink. Awakening calls a full moon.",
+  "extends": "base_pony",
+  "groups": [
+    "oc",
+    "unicorn"
+  ],
+  "lockedByDefault": false,
+  "unlockCost": 0,
+  "radar": { "power": 4, "speed": 3, "range": 4, "defense": 3, "technique": 3 },
+  "stats": { "maxHp": 980, "walkSpeed": 1.45, "jumpVelocity": 5.6 },
+  "sprite": {
+    "type": "sheet",
+    "atlas": "equestria",
+    "prefix": "moonoc.",
+    "emblem": "moonoc.mark",
+    "anchors": { "head": [10, -32], "horn": [13, -51], "magic": "#7398fb" },
+    "derive": {
+      "p_crescent0": {
+        "from": "crescent",
+        "ops": [
+          { "op": "flipX" }
+        ]
+      },
+      "p_crescent1": {
+        "from": "crescent",
+        "ops": [
+          { "op": "flipX" },
+          { "op": "rotate", "deg": 20, "about": "center" }
+        ]
+      },
+      "blink": {
+        "from": "cast1",
+        "ops": [
+          { "op": "tint", "color": "#c8d8ff", "amount": 0.6 }
+        ]
+      }
+    }
+  },
+  "resources": [
+    { "id": "meter", "name": "Magic", "kind": "meter", "max": 3000, "start": 0, "segments": 3, "color": "#7398fb" }
+  ],
+  "palettes": [
+    { "id": "default", "name": "Moonlit White", "accent": "#7398fb" },
+    {
+      "id": "eclipse",
+      "name": "Eclipse",
+      "accent": "#ffb020",
+      "lockedByDefault": true,
+      "unlockCost": 400,
+      "map": { "#ffffff": "#2a2a3a", "#c0c0c0": "#18181f", "#f3f3f3": "#24242f", "#042886": "#a05a00", "#4174fa": "#ffb020", "#031c5a": "#6a3a00", "#7398fb": "#ffd060" }
+    },
+    {
+      "id": "aurora",
+      "name": "Aurora",
+      "accent": "#60ffc0",
+      "lockedByDefault": true,
+      "unlockCost": 400,
+      "map": { "#042886": "#0a6a5a", "#4174fa": "#40e0b0", "#031c5a": "#044a3a", "#7398fb": "#a0ffe0" }
+    },
+    {
+      "id": "fullmoon",
+      "name": "Full Moon (Awakened)",
+      "accent": "#ffffff",
+      "map": { "#042886": "#3a5ae0", "#4174fa": "#a0c0ff", "#031c5a": "#2040b0", "#7398fb": "#e0ecff", "#c0c0c0": "#d8e0ff" }
+    }
+  ],
+  "animations": {
+    "a_crescent": {
+      "frames": [
+        { "sprite": "cast0", "ticks": 8 },
+        { "sprite": "cast1", "ticks": 3, "spawn": "crescent", "sfx": "magic" },
+        { "sprite": "cast1", "ticks": 18 }
+      ]
+    },
+    "a_starfall": {
+      "frames": [
+        { "sprite": "cast0", "ticks": 10 },
+        { "sprite": "cast1", "ticks": 3, "spawn": "star", "sfx": "magic" },
+        { "sprite": "cast1", "ticks": 18 }
+      ]
+    },
+    "a_blink": {
+      "frames": [
+        { "sprite": "cast0", "ticks": 4 },
+        { "sprite": "blink", "ticks": 8, "velocity": [7, 0], "invuln": true, "push": null, "vfx": "sparkle" },
+        { "sprite": "cast1", "ticks": 12, "velocity": [0, 0] }
+      ]
+    },
+    "a_eclipse": {
+      "frames": [
+        { "sprite": "super0", "ticks": 10 },
+        { "sprite": "cast1", "ticks": 4, "spawn": "moon", "sfx": "magic" },
+        { "sprite": "cast1", "ticks": 30 }
+      ]
+    },
+    "p_crescent": {
+      "loop": true,
+      "frames": [
+        { "sprite": "p_crescent0", "ticks": 3 },
+        { "sprite": "p_crescent1", "ticks": 3 }
+      ]
+    },
+    "p_star": {
+      "loop": true,
+      "frames": [
+        { "sprite": "fx.star0", "ticks": 3 },
+        { "sprite": "fx.star1", "ticks": 3 }
+      ]
+    },
+    "p_moon": {
+      "loop": true,
+      "frames": [
+        { "sprite": "p_crescent0", "ticks": 2 },
+        { "sprite": "p_crescent1", "ticks": 2 }
+      ]
+    }
+  },
+  "projectiles": {
+    "crescent": {
+      "anim": "p_crescent",
+      "speed": [4.4, 0],
+      "life": 70,
+      "durability": 1,
+      "spawnOffset": [22, -40],
+      "hitbox": [-10, -12, 20, 24],
+      "hit": { "damage": 48, "hitstun": 15, "blockstun": 11, "hitstop": 5, "guard": "mid", "pushback": 1.6, "spark": "special", "sfx": "hit_magic" }
+    },
+    "star": {
+      "anim": "p_star",
+      "speed": [2.2, -3.6],
+      "gravity": 0.04,
+      "life": 90,
+      "durability": 1,
+      "spawnOffset": [50, -120],
+      "hitbox": [-8, -8, 16, 16],
+      "hit": { "damage": 50, "hitstun": 18, "blockstun": 12, "hitstop": 5, "guard": "overhead", "spark": "special", "sfx": "hit_magic" }
+    },
+    "moon": {
+      "anim": "p_moon",
+      "speed": [2.2, 0],
+      "life": 110,
+      "durability": 6,
+      "spawnOffset": [26, -34],
+      "hitbox": [-16, -18, 32, 36],
+      "trail": true,
+      "hit": {
+        "damage": 50,
+        "hitstun": 18,
+        "blockstun": 8,
+        "hitstop": 3,
+        "guard": "mid",
+        "launch": [0.3, 3],
+        "airLaunch": [0.3, 2.5],
+        "juggleCost": 0,
+        "minDamage": 22,
+        "spark": "special",
+        "sfx": "hit_magic"
+      }
+    }
+  },
+  "states": {
+    "cs_crescent": { "kind": "special", "posture": "stand", "anim": "a_crescent", "cancels": [ "super" ] },
+    "cs_starfall": { "kind": "special", "posture": "stand", "anim": "a_starfall", "cancels": [ "super" ] },
+    "cs_blink": { "kind": "special", "posture": "stand", "anim": "a_blink", "invuln": [4, 12], "afterimage": true, "friction": 0 },
+    "cs_eclipse": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_eclipse",
+      "cost": { "resource": "meter", "amount": 1000 },
+      "superFreeze": 30,
+      "invuln": [0, 10]
+    }
+  },
+  "commands": [
+    { "name": "Crescent Slash", "input": "236L", "state": "cs_crescent" },
+    { "name": "Starfall", "input": "214L", "state": "cs_starfall" },
+    { "name": "Moonlit Blink", "input": "214M", "state": "cs_blink" },
+    { "name": "Lunar Eclipse", "input": "236S", "state": "cs_eclipse" }
+  ],
+  "awakening": {
+    "name": "Full Moon",
+    "description": "Spend 1.5 bars: 9s of +12% damage, double jump and faster walking.",
+    "mode": "boost",
+    "trigger": { "type": "meter", "resource": "meter", "cost": 1500 },
+    "durationFrames": 540,
+    "palette": "fullmoon",
+    "statOverrides": { "walkSpeed": 1.8, "airJumps": 1 },
+    "damageMultiplier": 1.12,
+    "auraColor": "#a0c0ff"
+  },
+  "cpu": { "pokes": [ "5M", "cs_crescent" ], "antiAir": [ "3H" ], "zoning": [ "cs_crescent", "cs_starfall" ], "combos": [[ "5L", "5M", "cs_crescent" ], [ "2L", "2M", "5H" ]] }
+}

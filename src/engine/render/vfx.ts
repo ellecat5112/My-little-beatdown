@@ -206,6 +206,29 @@ export class VfxManager {
       case 'respawn':
         this.ring(x, y - 8, '#ffffff', 12);
         break;
+      // ---- pony effects
+      case 'sparkle':
+        for (let i = 0; i < this.count(12); i++) {
+          const a = this.rand(0, Math.PI * 2);
+          const s = this.rand(0.4, 1.6);
+          this.dot(x + this.rand(-6, 6), y - this.rand(4, 28), Math.cos(a) * s, Math.sin(a) * s, ['#ffffff', '#ffe8ff', '#e0a0ff', '#fff6a0'][i % 4]!, 18, i % 4 === 0 ? 2 : 1, 0);
+        }
+        this.ring(x, y - 16, '#f0c0ff', 10);
+        break;
+      case 'rainbow': {
+        const bands = ['#ff4a4a', '#ff9a2a', '#ffe14a', '#5ad05a', '#3aa0ff', '#8a5aff'];
+        for (let i = 0; i < this.count(24); i++) {
+          const a = (i / 24) * Math.PI * 2;
+          this.dot(x, y - 16, Math.cos(a) * 2.5, Math.sin(a) * 2.5, bands[i % bands.length]!, 22, 2, 0);
+        }
+        this.ring(x, y - 16, '#ffffff', 18);
+        break;
+      }
+      case 'confetti':
+        for (let i = 0; i < this.count(20); i++) {
+          this.dot(x + this.rand(-8, 8), y - this.rand(10, 30), this.rand(-1.8, 1.8), this.rand(-2.5, -0.5), ['#ff5fa8', '#ffe066', '#5ab4ff', '#7ae05a', '#c08aff'][i % 5]!, 34, 2, 0.06);
+        }
+        break;
       default:
         break;
     }

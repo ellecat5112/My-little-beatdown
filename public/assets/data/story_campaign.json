@@ -1,35 +1,155 @@
 {
   "schema": "mlb.story/1",
-  "campaign": { "id": "kindling", "title": "Kindling", "start": "ch1" },
+  "campaign": {
+    "id": "sparks_of_harmony",
+    "title": "Sparks of Harmony",
+    "start": "ch1"
+  },
   "chapters": [
     {
-      "id": "ch1", "title": "Sparks in the Foundry", "next": ["ch2a", "ch2b"],
-      "beatsBefore": [
-        { "speaker": "Ember", "text": "The furnaces went cold overnight. Someone is draining the city's heat." },
-        { "speaker": "Zephyr", "text": "Or someone got careless. Prove you're not the culprit!" }
+      "id": "ch1",
+      "title": "Grumpy Ponyville",
+      "next": [
+        "ch2a",
+        "ch2b"
       ],
-      "fight": { "player": "ember", "opponent": "zephyr", "stage": "ember_foundry", "difficulty": 2 },
-      "beatsAfter": [ { "speaker": "Zephyr", "text": "Fine, fine. The trail leads to the harbor... or the quarry." } ],
-      "reward": { "type": "currency", "amount": 120 }
+      "beatsBefore": [
+        {
+          "speaker": "Spike",
+          "text": "Twilight! Everypony in town woke up grumpy, and Rainbow Dash is spoiling for a fight!"
+        },
+        {
+          "speaker": "Rainbow Dash",
+          "text": "I'm not grumpy! I'm totally, completely fine! Now hooves up, egghead!"
+        }
+      ],
+      "fight": {
+        "player": "twilight",
+        "opponent": "dash",
+        "stage": "ponyville",
+        "difficulty": 2
+      },
+      "beatsAfter": [
+        {
+          "speaker": "Rainbow Dash",
+          "text": "Whoa... it's like a raincloud just lifted off my head. Sorry, Twi."
+        },
+        {
+          "speaker": "Twilight Sparkle",
+          "text": "A spell of discontent! Its trail of sparkles splits: one toward the farm, one toward Cloudsdale."
+        }
+      ],
+      "reward": {
+        "type": "currency",
+        "amount": 120
+      }
     },
     {
-      "id": "ch2a", "title": "Low Tide", "requires": ["ch1"], "next": ["ch3"],
-      "beatsBefore": [ { "speaker": "Tidecaller", "text": "Your fire boils my sea. Leave." } ],
-      "fight": { "player": "ember", "opponent": "tidecaller", "stage": "ember_foundry", "difficulty": 4, "modifiers": { "startingMeter": 1000 } },
-      "reward": { "type": "character", "id": "tidecaller" }
+      "id": "ch2a",
+      "title": "Apple-Bucking Mad",
+      "requires": [
+        "ch1"
+      ],
+      "next": [
+        "ch3"
+      ],
+      "beatsBefore": [
+        {
+          "speaker": "Applejack",
+          "text": "Nopony's touchin' these apples! ...Wait, why am I so dang cross?"
+        }
+      ],
+      "fight": {
+        "player": "twilight",
+        "opponent": "applejack",
+        "stage": "sweet_apple_acres",
+        "difficulty": 4,
+        "modifiers": {
+          "startingMeter": 1000
+        }
+      },
+      "beatsAfter": [
+        {
+          "speaker": "Applejack",
+          "text": "Much obliged, sugarcube. That sparkle trail heads straight for Canterlot."
+        }
+      ],
+      "reward": {
+        "type": "palette",
+        "character": "applejack",
+        "id": "cider"
+      }
     },
     {
-      "id": "ch2b", "title": "Bedrock", "requires": ["ch1"], "next": ["ch3"],
-      "beatsBefore": [ { "speaker": "Boulder", "text": "The quarry is mine. Turn back." } ],
-      "fight": { "player": "ember", "opponent": "boulder", "stage": "ember_foundry", "difficulty": 4, "modifiers": { "hazardIntensity": 2 } },
-      "reward": { "type": "character", "id": "boulder" }
+      "id": "ch2b",
+      "title": "Storm Over Cloudsdale",
+      "requires": [
+        "ch1"
+      ],
+      "next": [
+        "ch3"
+      ],
+      "beatsBefore": [
+        {
+          "speaker": "Lightning Dust",
+          "text": "The weather team's mine today. Rules are for slowpokes!"
+        }
+      ],
+      "fight": {
+        "player": "twilight",
+        "opponent": "lightningdust",
+        "stage": "cloudsdale",
+        "difficulty": 4,
+        "modifiers": {
+          "hazardIntensity": 2
+        }
+      },
+      "beatsAfter": [
+        {
+          "speaker": "Lightning Dust",
+          "text": "Okay, okay. Some showpony with a music box flew by, headed for Canterlot."
+        }
+      ],
+      "reward": {
+        "type": "character",
+        "id": "lightningdust"
+      }
     },
     {
-      "id": "ch3", "title": "Ashes", "requires": ["ch1"],
-      "beatsBefore": [ { "speaker": "Ash Ember", "text": "Did you think you were the only flame in this city?" } ],
-      "fight": { "player": "ember", "opponent": "ember", "opponentPalette": "ash", "stage": "ember_foundry", "difficulty": 6, "modifiers": { "opponentAwakened": true } },
-      "beatsAfter": [ { "speaker": "Ember", "text": "...To be continued." } ],
-      "reward": { "type": "currency", "amount": 500 }
+      "id": "ch3",
+      "title": "The Great and Grumpy",
+      "requires": [
+        "ch1"
+      ],
+      "beatsBefore": [
+        {
+          "speaker": "Trixie",
+          "text": "The Great and Powerful Trixie found this music box fair and square! If it makes ponies grumpy, that's showbiz!"
+        }
+      ],
+      "fight": {
+        "player": "twilight",
+        "opponent": "trixie",
+        "stage": "canterlot",
+        "difficulty": 6,
+        "modifiers": {
+          "opponentAwakened": true
+        }
+      },
+      "beatsAfter": [
+        {
+          "speaker": "Twilight Sparkle",
+          "text": "Box closed, spell broken. Ponyville is going to need a really big party."
+        },
+        {
+          "speaker": "Pinkie Pie",
+          "text": "Did somepony say PARTY?!"
+        }
+      ],
+      "reward": {
+        "type": "character",
+        "id": "trixie"
+      }
     }
   ]
 }

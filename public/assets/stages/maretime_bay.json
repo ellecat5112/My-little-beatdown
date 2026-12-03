@@ -1,0 +1,186 @@
+{
+ "schema": "mlb.stage/1",
+ "id": "maretime_bay",
+ "name": "Maretime Bay",
+ "description": "The sunny seaside boardwalk by the lighthouse. Waves splash over the planks now and then, and the barrels make handy missiles.",
+ "lockedByDefault": true,
+ "unlockCost": 800,
+ "initialLayout": "boardwalk",
+ "startDistance": 120,
+ "layouts": [
+  {
+   "id": "boardwalk",
+   "name": "Lighthouse Boardwalk",
+   "width": 768,
+   "groundY": 196,
+   "music": "match",
+   "layers": [
+    {
+     "id": "sky",
+     "parallax": 0,
+     "kind": "gradient",
+     "colors": [
+      "#4ac0f0",
+      "#8adcff",
+      "#ffe8c8",
+      "#ffc8a0"
+     ]
+    },
+    {
+     "id": "sun",
+     "parallax": 15,
+     "kind": "sun",
+     "colors": [
+      "#fff0a0",
+      "#ffd890"
+     ],
+     "x": 140,
+     "y": 70,
+     "height": 18
+    },
+    {
+     "id": "clouds",
+     "parallax": 100,
+     "kind": "clouds",
+     "colors": [
+      "#ffffffc0"
+     ],
+     "y": 24,
+     "seed": 6,
+     "scroll": 6,
+     "animated": true
+    },
+    {
+     "id": "sea",
+     "parallax": 150,
+     "kind": "sea",
+     "colors": [
+      "#1a7ac0",
+      "#3a9ad8",
+      "#c8f0ff"
+     ],
+     "y": 140,
+     "seed": 2
+    },
+    {
+     "id": "lighthouse",
+     "parallax": 250,
+     "kind": "lighthouse",
+     "colors": [
+      "#ffffff",
+      "#e04a5a",
+      "#fff07a",
+      "#7a6a5a"
+     ],
+     "x": 330,
+     "y": 110,
+     "height": 40
+    },
+    {
+     "id": "houses",
+     "parallax": 450,
+     "kind": "houses",
+     "colors": [
+      "#ffe0f0",
+      "#5ab4e0",
+      "#fff0a0",
+      "#3a7aa0",
+      "#4a9ac8"
+     ],
+     "y": 150,
+     "height": 30,
+     "seed": 19
+    },
+    {
+     "id": "rail",
+     "parallax": 800,
+     "kind": "fence",
+     "colors": [
+      "#f8f8f8",
+      "#a0b0c0"
+     ],
+     "y": 176,
+     "height": 18
+    },
+    {
+     "id": "ground",
+     "parallax": 1000,
+     "kind": "planks",
+     "colors": [
+      "#d8b080",
+      "#9a7048",
+      "#f8e0b8"
+     ],
+     "y": 196
+    }
+   ],
+   "hazards": [
+    {
+     "id": "wave",
+     "name": "Rogue Wave",
+     "type": "timed",
+     "x": -260,
+     "period": 540,
+     "offset": 200,
+     "telegraph": 70,
+     "active": 22,
+     "box": [
+      -24,
+      -40,
+      48,
+      40
+     ],
+     "color": "#8ad8ff",
+     "sfxActive": "hazard_fire",
+     "hit": {
+      "damage": 65,
+      "hitstun": 28,
+      "blockstun": 16,
+      "guard": "mid",
+      "launch": [
+       0.5,
+       4
+      ],
+      "knockdown": "soft"
+     }
+    }
+   ],
+   "interactables": [
+    {
+     "id": "barrel",
+     "name": "Barrel",
+     "look": "barrel",
+     "x": 140,
+     "box": [
+      -8,
+      -18,
+      16,
+      18
+     ],
+     "zone": [
+      -24,
+      -30,
+      48,
+      30
+     ],
+     "hp": 80,
+     "action": "throw",
+     "respawn": 900,
+     "color": "#a0603a",
+     "hit": {
+      "damage": 75,
+      "hitstun": 24,
+      "blockstun": 14,
+      "guard": "mid",
+      "launch": [
+       2,
+       3.5
+      ],
+      "knockdown": "soft"
+     }
+    }
+   ],
+   "transitions": []
+  }
+ ]
+}

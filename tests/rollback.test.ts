@@ -15,8 +15,8 @@ describe('rollback netcode', () => {
       const reg = await loadRegistry();
       let now = 0;
       const link = new SimulatedLink(profile, () => now);
-      const ctxA = makeCtx(reg, ['ember', 'zephyr']);
-      const ctxB = makeCtx(reg, ['ember', 'zephyr']);
+      const ctxA = makeCtx(reg, ['twilight', 'dash']);
+      const ctxB = makeCtx(reg, ['twilight', 'dash']);
       const a = new RollbackSession(ctxA, createWorld(ctxA), 0, link.endpoint(0), 2, undefined, () => now);
       const b = new RollbackSession(ctxB, createWorld(ctxB), 1, link.endpoint(1), 2, undefined, () => now);
       const log: number[][] = [];
@@ -50,7 +50,7 @@ describe('rollback netcode', () => {
       expect(a.stats.checksumsCompared + b.stats.checksumsCompared).toBeGreaterThan(10);
       if (profile.delayMs > 30) expect(a.stats.totalRollbacks + b.stats.totalRollbacks).toBeGreaterThan(0);
       // The confirmed timeline equals a straight offline run of the confirmed inputs.
-      const ref = makeCtx(reg, ['ember', 'zephyr']);
+      const ref = makeCtx(reg, ['twilight', 'dash']);
       const w = createWorld(ref);
       const end = Math.min(a.confirmedFrame, b.confirmedFrame, a.world.frame, b.world.frame);
       for (let f = 1; f <= end; f++) step(ref, w, log[f - 1]!);
@@ -68,9 +68,9 @@ describe('replays', () => {
 
   it('replays a match bit-for-bit', async () => {
     const reg = await loadRegistry();
-    const ctx = makeCtx(reg, ['tidecaller', 'boulder'], 'ember_foundry', 777);
+    const ctx = makeCtx(reg, ['trixie', 'applejack'], 'ponyville', 777);
     const w = createWorld(ctx);
-    const rec = new ReplayRecorder({ mode: 'versus', characters: ['tidecaller', 'boulder'], palettes: ['default', 'default'], stage: 'ember_foundry', config: ctx.config, simAddons: '' }, '0.1.0');
+    const rec = new ReplayRecorder({ mode: 'versus', characters: ['trixie', 'applejack'], palettes: ['default', 'default'], stage: 'ponyville', config: ctx.config, simAddons: '' }, '0.1.0');
     for (const inp of mashInputs(5, 3000, 2)) {
       rec.record(inp);
       step(ctx, w, inp);

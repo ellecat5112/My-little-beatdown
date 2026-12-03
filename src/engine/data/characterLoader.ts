@@ -7,7 +7,7 @@
 import { toFP, toPermille } from '../core/fixed';
 import { parseCommandInput } from '../sim/commands';
 import type {
-  AnimJson, BoxJson, CharacterJson, CharacterTemplateJson, HitJson, MoveStateJson, ProjectileJson, StatsJson,
+  AnimJson, BoxJson, CharacterJson, CharacterTemplateJson, HitJson, MoveStateJson, ProjectileJson, SheetSpriteJson, StatsJson,
 } from './schema';
 import {
   CANCEL_BIT, CORE_STATE_ANIMS, GUARD, MOVE_BASE, MOVE_KIND, POSTURE, CS,
@@ -21,27 +21,70 @@ export class DataError extends Error {
   }
 }
 
-const DEFAULT_PIVOT: [number, number] = [16, 31];
 
 export function box(b: BoxJson): CBox {
   return { x: toFP(b[0]), y: toFP(b[1]), w: toFP(b[2]), h: toFP(b[3]) };
 }
 
-/** Deep-ish merge of a character over its template. */
-export function applyTemplate(char: CharacterJson, tpl: CharacterTemplateJson | undefined): CharacterJson {
+/** Parent definition a character (or template) inherits from. */
+export type ParentDef = CharacterTemplateJson | CharacterJson;
+
+function mergeSprite(child: CharacterJson['sprite'] | undefined, parent: ParentDef['sprite'] | undefined): CharacterJson['sprite'] {
+  if (!parent) return child as CharacterJson['sprite'];
+  if (!child) return parent as CharacterJson['sprite'];
+  if (child.type === 'procedural' || parent.type === 'procedural') return child;
+  const p = parent as Partial<SheetSpriteJson>;
+  return {
+    ...p,
+    ...child,
+    cells: { ...(p.cells ?? {}), ...(child.cells ?? {}) },
+    derive: { ...(p.derive ?? {}), ...(child.derive ?? {}) },
+    anchors: { ...(p.anchors ?? {}), ...(child.anchors ?? {}) },
+  } as SheetSpriteJson;
+}
+
+/**
+ * Deep-ish merge of a character over its parent: a template (shared moves,
+ * boxes, pose recipes) or another character (variants that only change a
+ * few details, e.g. a recolour with its own name, palettes and tweaks).
+ */
+export function applyTemplate(char: CharacterJson, tpl: ParentDef | undefined): CharacterJson {
   if (!tpl) return char;
-  const cmdNames = new Set(char.commands.map((c) => c.name));
+  const fromCharacter = tpl.schema === 'mlb.character/1';
+  // A child command replaces the parent's command with the same name; when
+  // inheriting from a character it also replaces one with the same input, so
+  // variants can rename moves ("Owlowiscious" -> "Kite Strike").
+  const cmdNames = new Set((char.commands ?? []).map((c) => c.name));
+  const cmdInputs = new Set(fromCharacter ? (char.commands ?? []).map((c) => c.input) : []);
   return {
     ...char,
-    stats: { ...(tpl.stats ?? {}), ...char.stats } as StatsJson,
+    title: char.title ?? (fromCharacter ? tpl.title : undefined),
+    description: char.description ?? (fromCharacter ? tpl.description : undefined),
+    groups: char.groups ?? tpl.groups ?? [],
+    radar: char.radar ?? tpl.radar,
+    stats: { ...(tpl.stats ?? {}), ...(char.stats ?? {}) } as StatsJson,
     resources: char.resources ?? tpl.resources,
-    animations: { ...(tpl.animations ?? {}), ...char.animations },
-    states: { ...(tpl.states ?? {}), ...char.states },
-    commands: [...char.commands, ...(tpl.commands ?? []).filter((c) => !cmdNames.has(c.name))],
+    sprite: mergeSprite(char.sprite, tpl.sprite),
+    palettes: char.palettes ?? tpl.palettes ?? [],
+    animations: { ...(tpl.animations ?? {}), ...(char.animations ?? {}) },
+    states: { ...(tpl.states ?? {}), ...(char.states ?? {}) },
+    commands: [...(char.commands ?? []), ...(tpl.commands ?? []).filter((c) => !cmdNames.has(c.name) && !cmdInputs.has(c.input))],
     projectiles: { ...(tpl.projectiles ?? {}), ...(char.projectiles ?? {}) },
+    awakening: char.awakening ?? tpl.awakening,
     defaultBoxes: char.defaultBoxes ?? tpl.defaultBoxes,
     cpu: { ...(tpl.cpu ?? {}), ...(char.cpu ?? {}) },
   };
+}
+
+/** Resolve a template chain (templates may extend other templates). */
+export function resolveTemplate(id: string, templates: Record<string, CharacterTemplateJson>, seen: string[] = []): CharacterTemplateJson | undefined {
+  const t = templates[id];
+  if (!t) return undefined;
+  if (!t.extends) return t;
+  if (seen.includes(id)) throw new DataError(`template:${id}`, `template inheritance loop (${[...seen, id].join(' -> ')})`);
+  const parent = resolveTemplate(t.extends, templates, [...seen, id]);
+  if (!parent) throw new DataError(`template:${id}`, `unknown parent template "${t.extends}"`);
+  return { ...(applyTemplate(t as unknown as CharacterJson, parent) as unknown as CharacterTemplateJson), schema: 'mlb.character-template/1', id: t.id };
 }
 
 function compileHit(h: HitJson | undefined, src: string): CHit {
@@ -137,12 +180,12 @@ function compileAnim(name: string, a: AnimJson, def: CharacterJson, projIndex: R
       if (p === undefined) throw new DataError(src, `animation "${name}" spawns unknown projectile "${f.spawn}"`);
       spawn = p;
     }
-    const pivot = f.pivot ?? DEFAULT_PIVOT;
     return {
       sprite: f.sprite,
       ticks,
-      pivotX: pivot[0],
-      pivotY: pivot[1],
+      pivotSet: !!f.pivot,
+      pivotX: f.pivot?.[0] ?? 0,
+      pivotY: f.pivot?.[1] ?? 0,
       offX: f.offset?.[0] ?? 0,
       offY: f.offset?.[1] ?? 0,
       hurt,
@@ -177,14 +220,26 @@ export function compileCharacter(
   raw: CharacterJson,
   templates: Record<string, CharacterTemplateJson>,
   origin: string | null = null,
+  characters: (id: string) => CharacterJson | undefined = () => undefined,
 ): CompiledCharacter {
   const src = `character:${raw?.id ?? '?'}`;
   if (!raw || raw.schema !== 'mlb.character/1') throw new DataError(src, 'schema must be "mlb.character/1"');
   if (!/^[a-z0-9_-]{2,32}$/.test(raw.id)) throw new DataError(src, 'id must match [a-z0-9_-]{2,32}');
-  if (raw.extends && !templates[raw.extends]) throw new DataError(src, `unknown template "${raw.extends}"`);
-  const def = applyTemplate(raw, raw.extends ? templates[raw.extends] : undefined);
+  let parent: ParentDef | undefined;
+  if (raw.extends) {
+    parent = resolveTemplate(raw.extends, templates) ?? characters(raw.extends);
+    if (!parent) throw new DataError(src, `unknown template or character "${raw.extends}" (characters must be loaded before their variants)`);
+  }
+  const def = applyTemplate(raw, parent);
+  if (!def.sprite || (def.sprite.type !== 'procedural' && def.sprite.type !== 'sheet')) throw new DataError(src, 'sprite must be procedural or sheet');
+  if (def.sprite.type === 'sheet' && !def.sprite.atlas) throw new DataError(src, 'sheet sprites need an atlas id');
+  if (!def.stats || typeof def.stats.maxHp !== 'number') throw new DataError(src, 'stats.maxHp must be a number');
   if (!Array.isArray(def.groups) || def.groups.length === 0) throw new DataError(src, 'groups must list at least one group');
   if (!Array.isArray(def.palettes) || def.palettes.length === 0) throw new DataError(src, 'at least one palette is required');
+  for (const p of def.palettes) {
+    if (!p || typeof p.id !== 'string') throw new DataError(src, 'every palette needs an id');
+    if (def.sprite.type === 'procedural' && (!Array.isArray(p.colors) || p.colors.length < 2)) throw new DataError(src, `palette "${p.id}" needs a colors array`);
+  }
 
   // Resources
   const resources: CResource[] = (def.resources ?? []).map((r) => ({
@@ -405,6 +460,7 @@ export function compileCharacter(
   return {
     id: def.id,
     name: def.name,
+    announce: def.announce ?? '',
     title: def.title ?? '',
     description: def.description ?? '',
     groups: def.groups,

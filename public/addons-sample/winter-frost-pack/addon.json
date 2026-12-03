@@ -2,19 +2,34 @@
   "schema": "mlb.addon/1",
   "id": "winter-frost-pack",
   "name": "Winter Frost Pack",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "My Little Beatdown Samples",
-  "description": "Sample add-on: adds Frostbite (Ice), an Ember palette, Ice matchups, an achievement, an arcade ladder, a story chapter, a holiday event and HUD/economy/combat hooks.",
+  "description": "Sample add-on: Frostbite (an OC pegasus that extends Honeybolt), a frosty Fluttershy palette, the Frozen North stage with its own sprite sheet, a matchup group, an achievement, an arcade ladder, a story chapter, a holiday event and HUD/economy/combat hooks.",
   "engine": ">=0.1.0 <1.0.0",
   "dependencies": {},
   "contributes": {
-    "characters": ["characters/frostbite.json"],
-    "palettes": [ { "character": "ember", "file": "palettes/ember_frost.json" } ],
+    "atlases": [
+      "sprites/winter.atlas.json"
+    ],
+    "characters": [
+      "characters/frostbite.json"
+    ],
+    "stages": [
+      "stages/frozen_north.json"
+    ],
+    "palettes": [
+      {
+        "character": "fluttershy",
+        "file": "palettes/fluttershy_frost.json"
+      }
+    ],
     "matchups": "matchup_chart.json",
     "achievements": "achievements.json",
     "holidays": "holidays.json",
     "arcadeLadders": "arcade_ladders.json",
     "storyChapters": "story_chapters.json",
-    "scripts": ["scripts/hooks.js"]
+    "scripts": [
+      "scripts/hooks.js"
+    ]
   }
 }

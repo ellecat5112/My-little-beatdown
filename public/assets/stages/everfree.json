@@ -1,0 +1,221 @@
+{
+ "schema": "mlb.stage/1",
+ "id": "everfree",
+ "name": "Everfree Forest",
+ "description": "A moonlit clearing deep in the woods. Something burrows under the path and pops up snapping at ponies who linger. Swing on the vine to get out of trouble.",
+ "lockedByDefault": true,
+ "unlockCost": 700,
+ "initialLayout": "clearing",
+ "startDistance": 120,
+ "layouts": [
+  {
+   "id": "clearing",
+   "name": "Moonlit Clearing",
+   "width": 768,
+   "groundY": 196,
+   "music": "match",
+   "layers": [
+    {
+     "id": "sky",
+     "parallax": 0,
+     "kind": "gradient",
+     "colors": [
+      "#0c0c2a",
+      "#1a1a44",
+      "#2a2a5a"
+     ]
+    },
+    {
+     "id": "stars",
+     "parallax": 30,
+     "kind": "stars",
+     "colors": [
+      "#ffffff"
+     ],
+     "seed": 4,
+     "animated": true
+    },
+    {
+     "id": "moon",
+     "parallax": 20,
+     "kind": "sun",
+     "colors": [
+      "#f0f0ff",
+      "#8a8ad8",
+      "#c8c8e8"
+     ],
+     "x": 290,
+     "y": 44,
+     "height": 14
+    },
+    {
+     "id": "treesfar",
+     "parallax": 200,
+     "kind": "trees",
+     "colors": [
+      "#1a1418",
+      "#1a3a2a",
+      "#24483a",
+      "#1a3a2a"
+     ],
+     "y": 120,
+     "height": 50,
+     "seed": 31
+    },
+    {
+     "id": "fireflies",
+     "parallax": 300,
+     "kind": "particles",
+     "colors": [
+      "#d8ff7a",
+      "#a0e060"
+     ],
+     "seed": 11,
+     "animated": true
+    },
+    {
+     "id": "trees",
+     "parallax": 550,
+     "kind": "trees",
+     "colors": [
+      "#2a1a14",
+      "#20442c",
+      "#2c5a3a",
+      "#9a4aff"
+     ],
+     "y": 150,
+     "height": 46,
+     "seed": 17
+    },
+    {
+     "id": "ground",
+     "parallax": 1000,
+     "kind": "grass",
+     "colors": [
+      "#3a2a20",
+      "#2a5a2a",
+      "#1a3a1a",
+      "#9a7aff",
+      "#6ad0ff"
+     ],
+     "y": 196,
+     "seed": 8
+    }
+   ],
+   "hazards": [
+    {
+     "id": "burrower_l",
+     "name": "Burrower",
+     "type": "proximity",
+     "x": -170,
+     "radius": 20,
+     "period": 480,
+     "telegraph": 45,
+     "active": 20,
+     "box": [
+      -16,
+      -36,
+      32,
+      36
+     ],
+     "color": "#c08a4a",
+     "sfxWarn": "hazard_warn",
+     "sfxActive": "chomp",
+     "sprites": {
+      "atlas": "equestria",
+      "idle": [
+       "critters.burrow"
+      ],
+      "warn": [
+       "critters.brown0",
+       "critters.brown1"
+      ],
+      "active": [
+       "critters.brownEvil0",
+       "critters.brownEvil1"
+      ]
+     },
+     "hit": {
+      "damage": 75,
+      "hitstun": 30,
+      "blockstun": 16,
+      "guard": "mid",
+      "launch": [
+       0.6,
+       4.5
+      ],
+      "knockdown": "soft"
+     }
+    },
+    {
+     "id": "burrower_r",
+     "name": "Burrower",
+     "type": "proximity",
+     "x": 190,
+     "radius": 20,
+     "period": 480,
+     "telegraph": 45,
+     "active": 20,
+     "box": [
+      -16,
+      -36,
+      32,
+      36
+     ],
+     "color": "#c08a4a",
+     "sfxWarn": "hazard_warn",
+     "sfxActive": "chomp",
+     "sprites": {
+      "atlas": "equestria",
+      "idle": [
+       "critters.burrow"
+      ],
+      "warn": [
+       "critters.brown1",
+       "critters.brown0"
+      ],
+      "active": [
+       "critters.brownEvil1",
+       "critters.brownEvil0"
+      ]
+     },
+     "hit": {
+      "damage": 75,
+      "hitstun": 30,
+      "blockstun": 16,
+      "guard": "mid",
+      "launch": [
+       0.6,
+       4.5
+      ],
+      "knockdown": "soft"
+     }
+    }
+   ],
+   "interactables": [
+    {
+     "id": "vine",
+     "name": "Hanging Vine",
+     "look": "rope",
+     "x": 10,
+     "box": [
+      -2,
+      -86,
+      4,
+      64
+     ],
+     "zone": [
+      -20,
+      -30,
+      40,
+      30
+     ],
+     "hp": 9999,
+     "action": "vault",
+     "color": "#4a8a3a"
+    }
+   ],
+   "transitions": []
+  }
+ ]
+}

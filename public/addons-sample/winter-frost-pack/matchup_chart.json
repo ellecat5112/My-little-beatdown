@@ -1,10 +1,26 @@
 {
   "schema": "mlb.matchups/1",
-  "groups": [ { "id": "ice", "name": "Ice", "color": "#a8e0ff", "description": "Freeze and control (add-on)." } ],
+  "groups": [
+    {
+      "id": "frost",
+      "name": "Frost",
+      "color": "#a8e0ff",
+      "description": "Winter weather ponies (add-on)."
+    }
+  ],
   "bonuses": {},
   "relationships": [
-    { "attacker": "ice", "defender": "water", "bonus": "standard", "note": "Ice freezes Water" },
-    { "attacker": "ice", "defender": "wind", "bonus": "slight", "note": "Ice chills the Wind" },
-    { "attacker": "fire", "defender": "ice", "bonus": "standard", "note": "Fire melts Ice" }
+    {
+      "attacker": "frost",
+      "defender": "pegasus",
+      "bonus": "slight",
+      "note": "Ice on the wings slows a flier down"
+    },
+    {
+      "attacker": "dragon",
+      "defender": "frost",
+      "bonus": "standard",
+      "note": "Dragonfire melts frost"
+    }
   ]
 }

@@ -6,7 +6,7 @@
 import type { TrackId } from '../../engine/audio/audioManager';
 import type { PlayerSource } from '../../engine/modes/matchDriver';
 import { LATENCY_PRESETS } from '../../engine/net/transport';
-import { drawText, wrapText } from '../../engine/render/font';
+import { drawText, textWidth, wrapText } from '../../engine/render/font';
 import { VH, VW } from '../../engine/render/screen';
 import type { App, Scene } from '../app';
 import { FlowRunner } from '../flow';
@@ -15,6 +15,7 @@ import { CharacterSelectScene, type PickResult } from './characterSelect';
 import { AchievementsScene, AddonsScene, EventsScene, ReplaysScene } from './infoScenes';
 import { MenuScene } from './menuScene';
 import { OnlineMenuScene } from './online';
+import { LINES } from '../announcer';
 import { StageSelectScene } from './stageSelect';
 
 type VersusKind = 'pvp' | 'pvc' | 'cvc' | 'training' | 'netTest';
@@ -206,6 +207,15 @@ export class MainMenuScene implements Scene {
   private readonly list: MenuList;
   private showcase: string[] = [];
 
+  /** The title call plays once per session (on the first gesture if audio is still locked). */
+  private static titleCalled = false;
+
+  enter(): void {
+    if (MainMenuScene.titleCalled) return;
+    MainMenuScene.titleCalled = true;
+    this.app.audio.say(LINES.title, { early: true });
+  }
+
   constructor(private readonly app: App) {
     const eco = app.svc.economy;
     const giftsReady = () => eco.activeEvents().some((w) => w.holiday.gifts.some((g) => !eco.isGiftClaimed(w, g)));
@@ -261,10 +271,7 @@ export class MainMenuScene implements Scene {
     backdrop(g, t, ev ? ev.banner.color + '55' : '#2a1f5c');
     // Logo
     const bob = Math.round(Math.sin(t * 2) * 2);
-    drawText(g, 'MY LITTLE', 24, 14 + bob, { color: '#ffffff', scale: 2 });
-    drawText(g, 'BEATDOWN', 24, 30 + bob, { color: UI.accent, scale: 3 });
-    g.fillStyle = UI.select;
-    g.fillRect(24, 54 + bob, 140, 2);
+    drawLogo(g, 24, 12 + bob, t);
     drawText(g, `v${svc.engineVersion}`, 168, 46 + bob, { color: UI.dim });
 
     panel(g, 18, 66, 152, 12 * 10 + 8);
@@ -277,19 +284,10 @@ export class MainMenuScene implements Scene {
       const c = svc.registry.characters.get(ids[i]!)!;
       const c2 = svc.registry.characters.get(ids[(i + 1) % ids.length]!)!;
       const f = Math.floor(t * 3) % 2 ? 'idle1' : 'idle0';
-      const a = this.app.sprites.get(c, f, { kind: 'palette', id: c.palettes[0]!.id });
-      const b = this.app.sprites.get(c2, f, { kind: 'palette', id: c2.palettes[0]!.id });
-      g.imageSmoothingEnabled = false;
       g.fillStyle = 'rgba(0,0,0,0.35)';
       g.fillRect(200, 172, 160, 3);
-      if (a) g.drawImage(a, 196, 76, 96, 96);
-      if (b) {
-        g.save();
-        g.translate(370, 0);
-        g.scale(-1, 1);
-        g.drawImage(b, 0, 76, 96, 96);
-        g.restore();
-      }
+      this.app.sprites.drawAt(g, c, f, { kind: 'palette', id: c.palettes[0]!.id }, 236, 170, 3, { sheetScale: 2 });
+      this.app.sprites.drawAt(g, c2, f, { kind: 'palette', id: c2.palettes[0]!.id }, 330, 170, 3, { sheetScale: 2, flip: true });
       drawText(g, `${c.name} vs ${c2.name}`, 280, 178, { color: UI.dim, align: 'center' });
     }
 
@@ -309,4 +307,47 @@ export class MainMenuScene implements Scene {
     if (help) drawText(g, help, VW / 2, VH - 22, { color: UI.info, align: 'center' });
     hint(g, `${svc.info.kind === 'electron' ? 'Desktop' : 'Browser'} build  F1 debug  F3 perf  F11 fullscreen`);
   }
+}
+
+const RAINBOW = ['#ff5a5a', '#ff9a3a', '#ffe14a', '#6ad05a', '#4aa8ff', '#a070ff'];
+
+/** "MY LITTLE BEATDOWN" with rainbow letters, a heart and twinkling sparkles. */
+function drawLogo(g: CanvasRenderingContext2D, x: number, y: number, t: number): void {
+  drawText(g, 'MY LITTLE', x + 1, y + 3, { color: '#3a1a5a', scale: 2 });
+  drawText(g, 'MY LITTLE', x, y + 2, { color: '#ffd0f0', scale: 2 });
+  const word = 'BEATDOWN';
+  let cx = x;
+  for (let i = 0; i < word.length; i++) {
+    const ch = word[i]!;
+    const wob = Math.round(Math.sin(t * 4 + i * 0.7));
+    drawText(g, ch, cx + 1, y + 19 + wob, { color: '#2a1040', scale: 3 });
+    drawText(g, ch, cx, y + 18 + wob, { color: RAINBOW[i % RAINBOW.length]!, scale: 3 });
+    cx += textWidth(ch, 3) + 3;
+  }
+  // Heart over the title (a little cutie mark).
+  const hx = x + 128;
+  const hy = y + 4;
+  g.fillStyle = '#ff5fa8';
+  g.fillRect(hx, hy, 3, 2);
+  g.fillRect(hx + 4, hy, 3, 2);
+  g.fillRect(hx - 1, hy + 1, 9, 3);
+  g.fillRect(hx, hy + 4, 7, 1);
+  g.fillRect(hx + 1, hy + 5, 5, 1);
+  g.fillRect(hx + 2, hy + 6, 3, 1);
+  g.fillRect(hx + 3, hy + 7, 1, 1);
+  g.fillStyle = '#ffd0e8';
+  g.fillRect(hx + 1, hy + 1, 1, 1);
+  // Twinkles
+  for (let i = 0; i < 3; i++) {
+    const ph = (t * 1.5 + i * 0.33) % 1;
+    if (ph > 0.6) continue;
+    const sx = x + 18 + i * 52;
+    const sy = y + 14 + ((i * 7) % 10);
+    g.fillStyle = '#fff6b0';
+    g.fillRect(sx - 1, sy, 3, 1);
+    g.fillRect(sx, sy - 1, 1, 3);
+  }
+  g.fillStyle = UI.select;
+  g.fillRect(x, y + 42, 140, 1);
+  drawText(g, 'A FAN-MADE PONY FIGHTER', x, y + 45, { color: UI.dim });
 }

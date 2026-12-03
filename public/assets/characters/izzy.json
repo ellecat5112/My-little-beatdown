@@ -1,0 +1,53 @@
+{
+  "schema": "mlb.character/1",
+  "id": "izzy",
+  "name": "Izzy Moonbow",
+  "title": "Unicorn Crafter",
+  "description": "A bubbly new-generation unicorn who turns trash into treasure: Rarity's kit with sparkly stars instead of gems.",
+  "extends": "rarity",
+  "groups": [
+    "newgen",
+    "unicorn"
+  ],
+  "lockedByDefault": true,
+  "unlockCost": 2000,
+  "stats": { "walkSpeed": 1.55 },
+  "palettes": [
+    {
+      "id": "default",
+      "name": "Bridlewood Lavender",
+      "accent": "#c0a0ff",
+      "map": {
+        "#ffffff": "#d4c8f0",
+        "#c0c0c0": "#a898d0",
+        "#e7e7e7": "#c8bce8",
+        "#1f043c": "#1a2a6a",
+        "#42268a": "#5a7ae0",
+        "#6d3ca3": "#9ab8ff",
+        "#362073": "#3a4ab0",
+        "#593186": "#7a9af0",
+        "#409fff": "#a060e0"
+      }
+    },
+    {
+      "id": "glam",
+      "name": "Unicycle Sparkle (Awakened)",
+      "accent": "#ffffff",
+      "map": { "#ffffff": "#ece4ff", "#c0c0c0": "#c8b8f0", "#1f043c": "#2a3a8a", "#42268a": "#80a0ff", "#6d3ca3": "#c0d8ff", "#409fff": "#c080ff" }
+    }
+  ],
+  "animations": {
+    "p_gem": {
+      "loop": true,
+      "frames": [
+        { "sprite": "fx.star0", "ticks": 3 },
+        { "sprite": "fx.star1", "ticks": 3 }
+      ]
+    }
+  },
+  "commands": [
+    { "name": "Sparkle Shot", "input": "236L", "state": "ra_gem" },
+    { "name": "Craft Barrage", "input": "236M", "state": "ra_barrage" },
+    { "name": "Treasure Storm", "input": "236S", "state": "ra_gemstorm" }
+  ]
+}

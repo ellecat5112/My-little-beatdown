@@ -7,6 +7,7 @@
  */
 import { Prng } from '../core/prng';
 import type { CompiledStage, LayerJson } from '../sim/types';
+import { drawPonyLayer } from './ponyLayers';
 import { VH, VW } from './screen';
 
 interface CachedLayer {
@@ -130,6 +131,7 @@ export class StageRenderer {
           }
           break;
         default:
+          drawPonyLayer(g, def, width, r);
           break;
       }
       return { def, canvas: c, width };
@@ -157,7 +159,7 @@ export class StageRenderer {
         continue;
       }
       g.drawImage(L.canvas, x, y);
-      if (animated && L.def.animated && (L.def.kind === 'pillars' || L.def.kind === 'stars')) {
+      if (animated && L.def.animated && (L.def.kind === 'pillars' || L.def.kind === 'stars' || L.def.kind === 'rainbowfalls')) {
         // Cheap flicker overlay
         const a = 0.06 + 0.06 * Math.sin(time * 6);
         g.globalAlpha = a;

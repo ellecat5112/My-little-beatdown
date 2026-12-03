@@ -1,25 +1,106 @@
 {
   "schema": "mlb.matchups/1",
   "groups": [
-    { "id": "fire", "name": "Fire", "color": "#ff5a36", "description": "Relentless pressure." },
-    { "id": "water", "name": "Water", "color": "#3a8cff", "description": "Control and patience." },
-    { "id": "earth", "name": "Earth", "color": "#c8964a", "description": "Armor and raw power." },
-    { "id": "wind", "name": "Wind", "color": "#7ee0d0", "description": "Mobility and tricks." },
-    { "id": "brawler", "name": "Brawler", "color": "#ff9a4a" },
-    { "id": "mystic", "name": "Mystic", "color": "#a080ff" },
-    { "id": "grappler", "name": "Grappler", "color": "#d0a070" },
-    { "id": "acrobat", "name": "Acrobat", "color": "#9af0ff" }
+    {
+      "id": "mane6",
+      "name": "Mane 6",
+      "color": "#ff8ad8",
+      "description": "The Elements of Harmony."
+    },
+    {
+      "id": "friends",
+      "name": "Friends",
+      "color": "#7ae05a",
+      "description": "Ponyville's finest (and Spike)."
+    },
+    {
+      "id": "oc",
+      "name": "Originals",
+      "color": "#ffd21f",
+      "description": "Original characters."
+    },
+    {
+      "id": "rivals",
+      "name": "Rivals",
+      "color": "#5ad8c8",
+      "description": "Old rivals, new friends. Unlock with bits."
+    },
+    {
+      "id": "newgen",
+      "name": "New Gen",
+      "color": "#c08aff",
+      "description": "Ponies from the next generation. Unlock with bits."
+    },
+    {
+      "id": "unicorn",
+      "name": "Unicorn",
+      "color": "#c070ff",
+      "description": "Magic and zoning. Strong vs Earth Ponies."
+    },
+    {
+      "id": "pegasus",
+      "name": "Pegasus",
+      "color": "#62cef2",
+      "description": "Speed and flight. Strong vs Unicorns."
+    },
+    {
+      "id": "earth",
+      "name": "Earth Pony",
+      "color": "#e8af39",
+      "description": "Raw strength. Strong vs Pegasi."
+    },
+    {
+      "id": "dragon",
+      "name": "Dragon",
+      "color": "#40c040",
+      "description": "Fire and gems. Slight edge on everyone, no weakness."
+    }
   ],
   "bonuses": {
-    "standard": { "damage": 1.08, "meterGain": 1.1, "chipTaken": 0.9 },
-    "slight": { "damage": 1.04, "meterGain": 1.05, "chipTaken": 0.95 }
+    "standard": {
+      "damage": 1.08,
+      "meterGain": 1.1,
+      "chipTaken": 0.9
+    },
+    "slight": {
+      "damage": 1.04,
+      "meterGain": 1.05,
+      "chipTaken": 0.95
+    }
   },
   "relationships": [
-    { "attacker": "water", "defender": "fire", "bonus": "standard", "note": "Water douses Fire" },
-    { "attacker": "fire", "defender": "wind", "bonus": "standard", "note": "Fire rides the Wind" },
-    { "attacker": "wind", "defender": "earth", "bonus": "standard", "note": "Wind erodes Earth" },
-    { "attacker": "earth", "defender": "water", "bonus": "standard", "note": "Earth dams Water" },
-    { "attacker": "grappler", "defender": "mystic", "bonus": "slight" },
-    { "attacker": "acrobat", "defender": "grappler", "bonus": "slight" }
+    {
+      "attacker": "pegasus",
+      "defender": "unicorn",
+      "bonus": "standard",
+      "note": "Pegasi outfly a casting unicorn"
+    },
+    {
+      "attacker": "unicorn",
+      "defender": "earth",
+      "bonus": "standard",
+      "note": "Magic keeps earth ponies at bay"
+    },
+    {
+      "attacker": "earth",
+      "defender": "pegasus",
+      "bonus": "standard",
+      "note": "Earth ponies buck fliers out of the sky"
+    },
+    {
+      "attacker": "dragon",
+      "defender": "unicorn",
+      "bonus": "slight"
+    },
+    {
+      "attacker": "dragon",
+      "defender": "pegasus",
+      "bonus": "slight"
+    },
+    {
+      "attacker": "dragon",
+      "defender": "earth",
+      "bonus": "slight"
+    }
   ]
 }

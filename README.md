@@ -1,11 +1,26 @@
 # My Little Beatdown
 
-A modular, data-driven 2D fighting game engine with a 32x32 pixel-art look.
-It runs a deterministic 60 Hz simulation that is ready for rollback, ships as
-an installable desktop app built with Electron, and has an add-on system for
+A fan-made **My Little Pony** fighting game, made by and for pony fans.
+Twilight, Rainbow Dash, Pinkie Pie, Applejack, Rarity, Fluttershy and Spike
+(plus two original ponies) are free from the start; rivals, guest ponies and
+the new generation are unlocked with **bits** earned by playing. Fight across
+Ponyville, Sweet Apple Acres, Canterlot, Cloudsdale, the Everfree Forest and
+Maretime Bay while a synthesized baby-dragon announcer calls the rounds.
+
+Under the hood it is a modular, data-driven 2D fighting game engine: a
+deterministic 60 Hz simulation that is ready for rollback, an installable
+desktop app built with Electron, online play and an add-on system for
 community content.
 
-This branch contains **Milestone 1** (the engine core) and **Milestone 2** (online play):
+> **Fan work.** My Little Beatdown is an unofficial, non-commercial fan game.
+> My Little Pony and its characters belong to Hasbro. Character sprites come
+> from the fan-made sheet in `public/assets/sprites/`. All dialogue,
+> announcer lines and the story are original writing, and the announcer is a
+> procedural speech synthesizer, not recordings of any actor. Honeybolt and
+> Crescent Star are original characters with placeholder names; rename them
+> freely.
+
+This branch contains **Milestone 1** (the engine core), **Milestone 2** (online play) and **Milestone 3** (pony content):
 
 | Area | What is in it |
 | --- | --- |
@@ -20,6 +35,7 @@ This branch contains **Milestone 1** (the engine core) and **Milestone 2** (onli
 | Add-ons | `AddonLoader` with semver checks, dependency order and a hook registry (`sim.*`, `hud.draw`, `economy.*`, `match.*`) |
 | Character Select | Category tabs, matchup multipliers (Competitive/Neutral), locked cards with quick-unlock, animated previews, stat radar, Awakening preview, palettes, Strong/Weak-vs, lock-in animation |
 | Presentation | Rollback-safe VFX/SFX (event dedupe), WebAudio synth SFX and chiptune music, F1 debug overlay, F3 Perf HUD |
+| **Pony content (M3)** | Sprite-sheet pipeline (atlas JSON, derived poses, colour-swap palettes, `npm run sprites` tool), 15 ponies (9 free, 6 unlocked with bits) built from one template, 7 Equestria stages with critter/apple/lightning/icicle hazards and pony props, a formant-synth announcer in a baby-dragon voice, Equestrian holidays, friendship achievements, arcade ladders and an original story campaign |
 
 ## Quick start
 
@@ -167,6 +183,14 @@ docs/                    ARCHITECTURE, ADDONS, DATA_LAYOUT, NETWORKING
 
 More detail:
 
+Sprite tool (contact sheets and cell finding for the sprite sheet):
+
+```bash
+npm run sprites -- grid public/assets/sprites/equestria_sheet.png        # print the 64px grid and what's in each cell
+npm run sprites -- anchors public/assets/sprites/equestria_sheet.png 0 2 # suggest a pivot for a cell
+npm run sprites -- preview twilight dash --out preview.png --scale 2      # every pose of the listed ponies
+```
+
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the sim/render split, rollback, determinism rules and the frame lifecycle.
 - [docs/DATA_LAYOUT.md](docs/DATA_LAYOUT.md): JSON schemas for characters, stages, matchups, economy, holidays and modes.
 - [docs/ADDONS.md](docs/ADDONS.md): how to write an add-on, the hook reference and determinism rules.
@@ -179,7 +203,9 @@ More detail:
 - Results are reported by the two clients and cross-checked by the server (matching winner and final checksum). The server does not re-simulate matches.
 - Browsers throttle timers in hidden tabs. The game keeps itself awake during online matches, but a fully minimised browser window can still stall. The desktop app is not affected.
 - A browser build served over https needs a `wss://` server (a TLS reverse proxy in front of `npm run server`).
-- The art is procedural. Characters use generated 32x32 sprites that are recoloured through CLUT palettes, and the sprite-sheet import path is defined in the schema but no hand-drawn sheets ship yet.
+- The sprite sheet has one standing pose and a walk frame per pony. Attacks, jumps, hits and other poses are derived from those frames by data recipes (leg trimming, rotation, shear, glow), so they read as poses rather than hand-drawn animation. Drawing real frames into the sheet and pointing the `cells` entries at them improves every move without code changes.
+- The announcer is a small formant synthesizer. It sounds like a scratchy cartoon baby dragon, not like any specific voice actor, and some words are clearer than others.
+- Rivals and new-generation ponies (Starlight, Trixie, Lightning Dust, Derpy, Pipp, Izzy) are recolours of the sheet ponies until they get their own sprites.
 - Gamepad slot assignment is chosen per session and is not saved.
 - The story modifier `hazardIntensity` is parsed but not yet applied.
 - Changing VSync applies after a restart in the desktop app. The FPS cap applies immediately.
@@ -187,5 +213,6 @@ More detail:
 ## Roadmap
 
 - ~~**M2 (online):** WebRTC data-channel transport, a signaling service, an online Rooms UI built on the lobby model, spectator input streams, and rollback network stats in the lobby.~~ Done.
-- **M3 (content):** a sprite-sheet pipeline and editor tooling, more fighters and stages, announcer voice and sample packs.
+- ~~**M3 (content):** a sprite-sheet pipeline and editor tooling, more fighters and stages, announcer voice and sample packs.~~ Done: pony roster, Equestria stages, announcer, bits economy and a pony sample add-on.
+- **M3.5 (art):** hand-drawn frames for the main attacks, unique sprites for the variant ponies, stage props in the sheet.
 - **M4 (polish):** tag/FFA rules and a rollback mesh for 3–4 fighter rings, mid-match reconnect, spectator replay saving, a replay browser with seek, and accessibility options.

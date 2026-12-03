@@ -1,0 +1,66 @@
+{
+  "schema": "mlb.character/1",
+  "id": "starlight",
+  "name": "Starlight Glimmer",
+  "title": "Reformed Rival",
+  "description": "Twilight's former rival turned student: the same magic toolkit, a bit stronger, with a star kite instead of an owl.",
+  "extends": "twilight",
+  "groups": [
+    "rivals",
+    "unicorn"
+  ],
+  "lockedByDefault": true,
+  "unlockCost": 1500,
+  "radar": { "power": 4, "speed": 3, "range": 5, "defense": 2, "technique": 3 },
+  "stats": { "attack": 1.05 },
+  "palettes": [
+    {
+      "id": "default",
+      "name": "Our Town",
+      "accent": "#60e0d0",
+      "map": {
+        "#c0a6c6": "#ecc4ec",
+        "#b89bbd": "#deb4e2",
+        "#5f4266": "#9a6a9e",
+        "#312b4f": "#3a1a5a",
+        "#433a6b": "#6a3a98",
+        "#ac3cbd": "#5ad8c8",
+        "#8a43a9": "#9a6ac8",
+        "#770077": "#5a2a80"
+      }
+    },
+    {
+      "id": "alicorn",
+      "name": "Equal Sign (Awakened)",
+      "accent": "#ffffff",
+      "map": { "#c0a6c6": "#f8e0f8", "#b89bbd": "#f0d0f0", "#5f4266": "#b088b0", "#312b4f": "#5a2a8a", "#433a6b": "#8a5ac0", "#ac3cbd": "#a0fff0", "#8a43a9": "#c0a0f0" }
+    }
+  ],
+  "animations": {
+    "p_owl": {
+      "loop": true,
+      "frames": [
+        { "sprite": "fx.star0", "ticks": 4 },
+        { "sprite": "fx.star1", "ticks": 4 }
+      ]
+    }
+  },
+  "commands": [
+    { "name": "Star Kite", "input": "236M", "state": "tw_owl" },
+    { "name": "Equalizing Burst", "input": "236S", "state": "tw_burst" }
+  ],
+  "awakening": {
+    "name": "Equal Sign",
+    "description": "Spend 1.5 bars: 9s of flight and +12% damage.",
+    "mode": "boost",
+    "trigger": { "type": "meter", "resource": "meter", "cost": 1500 },
+    "durationFrames": 540,
+    "palette": "alicorn",
+    "statOverrides": {
+      "airJumps": 1,
+      "flight": { "mode": "flight", "speed": 2.2, "maxFrames": 240 }
+    },
+    "damageMultiplier": 1.12,
+    "auraColor": "#60e0d0"
+  }
+}

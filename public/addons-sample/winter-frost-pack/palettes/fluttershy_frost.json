@@ -1,0 +1,11 @@
+{
+  "id": "frost",
+  "name": "Frosty Feather (Add-on)",
+  "accent": "#a8e0ff",
+  "map": {
+    "#fcfa94": "#e8f4ff",
+    "#f0e615": "#b0d0ec",
+    "#faabf3": "#a8e0ff",
+    "#f228e3": "#4a90d0"
+  }
+}

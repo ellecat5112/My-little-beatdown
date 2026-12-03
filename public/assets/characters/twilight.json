@@ -1,0 +1,99 @@
+{
+  "schema": "mlb.character/1",
+  "id": "twilight",
+  "name": "Twilight Sparkle",
+  "title": "Element of Magic",
+  "description": "A studious unicorn zoner: magic bolts, a swooping owl assist and a blink teleport. Awakening crowns her an alicorn with true flight.",
+  "extends": "base_pony",
+  "groups": ["mane6", "unicorn"],
+  "lockedByDefault": false,
+  "unlockCost": 0,
+  "radar": { "power": 3, "speed": 3, "range": 5, "defense": 2, "technique": 4 },
+  "stats": { "maxHp": 950, "walkSpeed": 1.4, "jumpVelocity": 5.5 },
+  "sprite": {
+    "type": "sheet",
+    "atlas": "equestria",
+    "prefix": "twilight.",
+    "emblem": "twilight.mark",
+    "anchors": { "head": [12, -36], "horn": [20, -49], "magic": "#e070ff" },
+    "derive": {
+      "p_bolt0": { "from": "bolt0", "ops": [ { "op": "flipX" } ] },
+      "p_bolt1": { "from": "bolt1", "ops": [ { "op": "flipX" } ] },
+      "p_bolt2": { "from": "bolt2", "ops": [ { "op": "flipX" } ] },
+      "p_burst0": { "from": "magic", "ops": [ { "op": "scale", "x": 2, "y": 2, "about": "center" } ] },
+      "p_burst1": { "from": "magic", "ops": [ { "op": "scale", "x": 2.4, "y": 2, "about": "center" }, { "op": "flipX" } ] },
+      "blink": { "from": "cast1", "ops": [ { "op": "tint", "color": "#ffffff", "amount": 0.6 } ] }
+    }
+  },
+  "resources": [
+    { "id": "meter", "name": "Magic", "kind": "meter", "max": 3000, "start": 0, "segments": 3, "color": "#e070ff" }
+  ],
+  "palettes": [
+    { "id": "default", "name": "Library Lavender", "accent": "#e070ff" },
+    { "id": "midnight", "name": "Midnight Scholar", "accent": "#40e0ff", "lockedByDefault": true, "unlockCost": 400,
+      "map": { "#c0a6c6": "#6a5a9a", "#b89bbd": "#5f5090", "#5f4266": "#2a2050", "#312b4f": "#141028", "#433a6b": "#241a48", "#ac3cbd": "#00d8ff", "#8a43a9": "#a040ff", "#770077": "#00a0c0" } },
+    { "id": "sunset", "name": "Celestia's Student", "accent": "#ffd040", "lockedByDefault": true, "unlockCost": 400,
+      "map": { "#c0a6c6": "#f4f0ff", "#b89bbd": "#e8e0f8", "#5f4266": "#9a8ab8", "#312b4f": "#3a8ae0", "#433a6b": "#5ab0f0", "#ac3cbd": "#ff9ad8", "#8a43a9": "#7ae0c0" } },
+    { "id": "alicorn", "name": "Alicorn Ascension (Awakened)", "accent": "#ffd0ff",
+      "map": { "#c0a6c6": "#ecd0f4", "#b89bbd": "#e0c0ec", "#5f4266": "#8a5aa0", "#312b4f": "#3a2a8a", "#433a6b": "#5a40b0", "#ac3cbd": "#ff7ae0", "#8a43a9": "#c070ff" } }
+  ],
+  "animations": {
+    "a_bolt": { "frames": [
+      { "sprite": "cast0", "ticks": 8 },
+      { "sprite": "cast1", "ticks": 3, "spawn": "bolt", "sfx": "magic" },
+      { "sprite": "cast1", "ticks": 18 } ] },
+    "a_owl": { "frames": [
+      { "sprite": "cast0", "ticks": 10 },
+      { "sprite": "cast1", "ticks": 3, "spawn": "owl", "sfx": "magic" },
+      { "sprite": "cast1", "ticks": 20 } ] },
+    "a_blink": { "frames": [
+      { "sprite": "cast0", "ticks": 4 },
+      { "sprite": "blink", "ticks": 8, "velocity": [7, 0], "invuln": true, "push": null, "vfx": "sparkle" },
+      { "sprite": "cast1", "ticks": 12, "velocity": [0, 0] } ] },
+    "a_blink_back": { "frames": [
+      { "sprite": "cast0", "ticks": 4 },
+      { "sprite": "blink", "ticks": 8, "velocity": [-7, 0], "invuln": true, "push": null, "vfx": "sparkle" },
+      { "sprite": "cast1", "ticks": 10, "velocity": [0, 0] } ] },
+    "a_burst": { "frames": [
+      { "sprite": "super0", "ticks": 10 },
+      { "sprite": "cast1", "ticks": 4, "spawn": "burst", "sfx": "magic" },
+      { "sprite": "cast1", "ticks": 30 } ] },
+    "p_bolt": { "loop": true, "frames": [ { "sprite": "p_bolt0", "ticks": 3 }, { "sprite": "p_bolt1", "ticks": 3 }, { "sprite": "p_bolt2", "ticks": 3 } ] },
+    "p_owl": { "loop": true, "frames": [ { "sprite": "owl", "ticks": 60 } ] },
+    "p_burst": { "loop": true, "frames": [ { "sprite": "p_burst0", "ticks": 4 }, { "sprite": "p_burst1", "ticks": 4 } ] }
+  },
+  "projectiles": {
+    "bolt": { "anim": "p_bolt", "speed": [4.6, 0], "life": 70, "durability": 1, "spawnOffset": [24, -44], "hitbox": [-12, -5, 24, 10],
+      "hit": { "damage": 45, "chip": 6, "hitstun": 15, "blockstun": 11, "hitstop": 4, "guard": "mid", "pushback": 1.6, "spark": "special", "sfx": "hit_magic" } },
+    "owl": { "anim": "p_owl", "speed": [2.4, 0.9], "life": 110, "durability": 2, "spawnOffset": [10, -60], "hitbox": [-10, -10, 20, 20],
+      "hit": { "damage": 50, "chip": 6, "hitstun": 18, "blockstun": 12, "hitstop": 5, "guard": "mid", "airLaunch": [1, 2.5], "spark": "light" } },
+    "burst": { "anim": "p_burst", "speed": [2.0, 0], "life": 120, "durability": 6, "spawnOffset": [26, -36], "hitbox": [-14, -14, 28, 28], "trail": true,
+      "hit": { "damage": 50, "chip": 8, "hitstun": 18, "blockstun": 8, "hitstop": 3, "guard": "mid", "launch": [0.3, 3], "airLaunch": [0.3, 2.5], "juggleCost": 0, "minDamage": 22, "spark": "special", "sfx": "hit_magic" } }
+  },
+  "states": {
+    "tw_bolt": { "kind": "special", "posture": "stand", "anim": "a_bolt", "cancels": ["super"] },
+    "tw_owl": { "kind": "special", "posture": "stand", "anim": "a_owl", "cancels": ["super"] },
+    "tw_blink": { "kind": "special", "posture": "stand", "anim": "a_blink", "invuln": [4, 12], "afterimage": true, "friction": 0 },
+    "tw_blink_back": { "kind": "special", "posture": "stand", "anim": "a_blink_back", "invuln": [4, 12], "afterimage": true, "friction": 0 },
+    "tw_burst": { "kind": "super", "posture": "stand", "anim": "a_burst", "cost": { "resource": "meter", "amount": 1000 }, "superFreeze": 30, "invuln": [0, 10] }
+  },
+  "commands": [
+    { "name": "Magic Bolt", "input": "236L", "state": "tw_bolt" },
+    { "name": "Owlowiscious", "input": "236M", "state": "tw_owl" },
+    { "name": "Teleport", "input": "214L", "state": "tw_blink" },
+    { "name": "Teleport (Back)", "input": "214M", "state": "tw_blink_back" },
+    { "name": "Friendship Burst", "input": "236S", "state": "tw_burst" }
+  ],
+  "awakening": {
+    "name": "Alicorn Ascension",
+    "description": "Spend 1.5 bars: 9s of 8-way flight, faster magic and +10% damage.",
+    "mode": "boost",
+    "trigger": { "type": "meter", "resource": "meter", "cost": 1500 },
+    "durationFrames": 540,
+    "palette": "alicorn",
+    "statOverrides": { "airJumps": 1, "flight": { "mode": "flight", "speed": 2.2, "maxFrames": 240 } },
+    "damageMultiplier": 1.1,
+    "auraColor": "#ffd0ff"
+  },
+  "cpu": { "pokes": ["5M", "tw_bolt"], "antiAir": ["3H"], "zoning": ["tw_bolt", "tw_owl"], "combos": [["5L", "5M", "tw_bolt"], ["2L", "2M", "5H"]] }
+}

@@ -7,7 +7,8 @@ import { fpToPx } from '../core/fixed';
 import { CS, PHASE, MOVE_BASE, type CompiledCharacter, type FighterState, type MatchContext, type WorldState } from '../sim/types';
 import { drawText, textWidth } from './font';
 import { VH, VW } from './screen';
-import { FX_PIVOTS, SpriteBank } from './sprites';
+import { SpriteBank } from './sprites';
+import type { HazardSpritesJson } from '../data/schema';
 import { StageRenderer } from './stageRenderer';
 import type { VfxManager } from './vfx';
 
@@ -129,6 +130,10 @@ export class MatchRenderer {
       const st = w.stage.hazards[i]!;
       const x = this.sx(fpToPx(h.x));
       const gy = this.sy(0);
+      if (h.sprites) {
+        this.drawHazardSprite(g, h.sprites, st.phase, x, gy, h.color);
+        return;
+      }
       // Vent base
       g.fillStyle = '#2a2a30';
       g.fillRect(x - 8, gy - 3, 16, 3);
@@ -166,20 +171,24 @@ export class MatchRenderer {
       const by = y + fpToPx(p.box.y);
       const bw = fpToPx(p.box.w);
       const bh = fpToPx(p.box.h);
-      g.fillStyle = '#000000';
-      g.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
-      g.fillStyle = p.color;
-      g.fillRect(bx, by, bw, bh);
-      if (p.action === 'throw') {
-        g.fillStyle = 'rgba(0,0,0,0.3)';
-        g.fillRect(bx, by + Math.floor(bh / 2), bw, 1);
-        g.fillRect(bx + Math.floor(bw / 2), by, 1, bh);
-      } else if (p.action === 'vault') {
-        g.fillStyle = '#c8c8d0';
-        for (let yy = by; yy < by + bh; yy += 3) g.fillRect(bx + 1, yy, 2, 2);
+      if (p.look !== 'block') {
+        drawProp(g, p.look, bx, by, bw, bh, p.color, this.timeSec);
       } else {
-        g.fillStyle = '#9aa0b0';
-        g.fillRect(bx, by, bw, 2);
+        g.fillStyle = '#000000';
+        g.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+        g.fillStyle = p.color;
+        g.fillRect(bx, by, bw, bh);
+        if (p.action === 'throw') {
+          g.fillStyle = 'rgba(0,0,0,0.3)';
+          g.fillRect(bx, by + Math.floor(bh / 2), bw, 1);
+          g.fillRect(bx + Math.floor(bw / 2), by, 1, bh);
+        } else if (p.action === 'vault') {
+          g.fillStyle = '#c8c8d0';
+          for (let yy = by; yy < by + bh; yy += 3) g.fillRect(bx + 1, yy, 2, 2);
+        } else {
+          g.fillStyle = '#9aa0b0';
+          g.fillRect(bx, by, bw, 2);
+        }
       }
       // Interact prompt
       if (st.thrownBy < 0) {
@@ -190,6 +199,25 @@ export class MatchRenderer {
         }
       }
     });
+  }
+
+  private drawHazardSprite(g: CanvasRenderingContext2D, sp: HazardSpritesJson, phase: number, x: number, gy: number, color: string): void {
+    const list = phase === 2 ? sp.active ?? sp.warn ?? sp.idle : phase === 1 ? sp.warn ?? sp.idle : sp.idle;
+    if (!list.length) return;
+    const name = list[Math.floor(this.timeSec * (phase === 2 ? 14 : 6)) % list.length]!;
+    const cell = this.sprites.cell(sp.atlas, name);
+    if (!cell) return;
+    const bob = phase === 0 ? Math.round(Math.sin(this.timeSec * 4) * (sp.bob ?? 0)) : 0;
+    const shake = phase === 1 ? (Math.floor(this.timeSec * 20) % 2 ? 1 : -1) : 0;
+    const y = gy - (phase === 2 ? sp.activeY ?? sp.y ?? 0 : sp.y ?? 0) + bob;
+    if (phase === 1 && Math.floor(this.timeSec * 10) % 2 === 0) {
+      g.fillStyle = color;
+      g.globalAlpha = 0.35;
+      g.fillRect(x - cell.px - 2, y - cell.py - 2, cell.img.width + 4, cell.img.height + 4);
+      g.globalAlpha = 1;
+      drawText(g, '!', x, y - cell.py - 12, { color: '#ffe066', align: 'center' });
+    }
+    g.drawImage(cell.img, Math.round(x - cell.px + shake), Math.round(y - cell.py));
   }
 
   private drawFighter(g: CanvasRenderingContext2D, ctx: MatchContext, w: WorldState, f: FighterState, paletteId: string): void {
@@ -205,7 +233,8 @@ export class MatchRenderer {
     const sd = f.state >= MOVE_BASE ? c.states[f.state - MOVE_BASE] : null;
     const trailing = this.vfx.settings.afterimages && (sd?.afterimage || f.state === CS.DASH || f.state === CS.AIRDASH || f.state === CS.BACKDASH || (awakened && f.state >= MOVE_BASE));
     if (trailing && w.frame % 2 === 0) {
-      ghosts.push({ x: px, y: py, sprite: fr.sprite, facing: f.facing, pivotX: fr.pivotX, pivotY: fr.pivotY, life: 10 });
+      const [gpx, gpy] = this.sprites.framePivot(c, fr);
+      ghosts.push({ x: px, y: py, sprite: fr.sprite, facing: f.facing, pivotX: gpx, pivotY: gpy, life: 10 });
       if (ghosts.length > 5) ghosts.shift();
     }
     const tint = awakened ? c.awakening!.auraColor : '#7ab8ff';
@@ -233,7 +262,8 @@ export class MatchRenderer {
     if (!img) return;
     if (invulnBlink) g.globalAlpha = 0.6;
     const shakeX = f.hitstop > 0 && (f.hitstun > 0 || f.blockstun > 0) ? (w.frame % 2 ? 1 : -1) : 0;
-    this.blit(g, img, px, py, f.facing, fr.pivotX, fr.pivotY, fr.offX + shakeX, fr.offY);
+    const [pvx, pvy] = this.sprites.framePivot(c, fr);
+    this.blit(g, img, px, py, f.facing, pvx, pvy, fr.offX + shakeX, fr.offY);
     g.globalAlpha = 1;
   }
 
@@ -268,13 +298,12 @@ export class MatchRenderer {
       }
       const pal = owner.awakened !== 0 && c.awakening ? c.awakening.palette : paletteIds[p.owner] ?? 'default';
       const img = this.sprites.get(c, fr.sprite, { kind: 'palette', id: pal });
-      const pivot = FX_PIVOTS[fr.sprite] ?? [16, 16];
+      const pivot = this.sprites.framePivot(c, fr);
       const x = fpToPx(p.x);
       const y = fpToPx(p.y);
       if (img) this.blit(g, img, x, y, p.facing, pivot[0], pivot[1], 0, 0);
       if (def.trail) {
-        const pp = c.palettes.find((q) => q.id === pal) ?? c.palettes[0]!;
-        this.vfx.trail(x - p.facing * 6, y, pp.colors[7] ?? '#fff');
+        this.vfx.trail(x - p.facing * 6, y, this.sprites.accent(c, pal));
       }
     }
   }
@@ -299,7 +328,7 @@ export class MatchRenderer {
       const img = this.sprites.get(c, 'hitair', { kind: 'flash' });
       if (img) {
         const prog = 1 - t / 90;
-        g.drawImage(img, Math.round(40 + prog * 280), Math.round(80 + Math.sin(prog * 6) * 20));
+        g.drawImage(img, Math.round(40 + prog * 280 - img.width / 2 + 16), Math.round(80 + Math.sin(prog * 6) * 20 - img.height / 2 + 16));
       }
     }
     drawText(g, 'ARENA BREAK!', VW / 2, 60, { color: '#ffe066', scale: 2, align: 'center' });
@@ -468,5 +497,93 @@ export class MatchRenderer {
       g.fillRect(0, 92, VW, 26);
       drawText(g, msg, VW / 2, 97, { color, scale: 2, align: 'center' });
     }
+  }
+}
+
+/** Pony-themed stage props (presentation only; the box is the hit area). */
+function drawProp(g: CanvasRenderingContext2D, look: string, x: number, y: number, w: number, h: number, color: string, t: number): void {
+  const outline = (c = '#2a1a10') => {
+    g.fillStyle = c;
+    g.fillRect(x - 1, y - 1, w + 2, h + 2);
+  };
+  switch (look) {
+    case 'applecrate': {
+      outline();
+      g.fillStyle = color;
+      g.fillRect(x, y, w, h);
+      g.fillStyle = 'rgba(0,0,0,0.25)';
+      for (let yy = y + 4; yy < y + h; yy += 5) g.fillRect(x, yy, w, 1);
+      g.fillRect(x + 2, y, 1, h);
+      g.fillRect(x + w - 3, y, 1, h);
+      // apples peeking out of the top
+      for (let k = 0; k < Math.floor(w / 5); k++) {
+        g.fillStyle = '#d8262c';
+        g.fillRect(x + 1 + k * 5, y - 3, 4, 3);
+        g.fillStyle = '#ff7070';
+        g.fillRect(x + 1 + k * 5, y - 3, 1, 1);
+      }
+      break;
+    }
+    case 'haybale':
+      outline('#6a4a10');
+      g.fillStyle = color;
+      g.fillRect(x, y, w, h);
+      g.fillStyle = 'rgba(120,80,0,0.45)';
+      for (let yy = y + 1; yy < y + h; yy += 2) for (let xx = x + ((yy >> 1) % 3); xx < x + w; xx += 3) g.fillRect(xx, yy, 1, 1);
+      g.fillStyle = '#8a3a10';
+      g.fillRect(x + 3, y, 1, h);
+      g.fillRect(x + w - 4, y, 1, h);
+      break;
+    case 'rope':
+      for (let yy = y; yy < y + h; yy += 2) {
+        g.fillStyle = (yy >> 1) % 2 ? color : '#7a5a2a';
+        g.fillRect(x + Math.round(Math.sin(t * 2 + yy / 10)), yy, w, 2);
+      }
+      break;
+    case 'trampoline': {
+      const sq = Math.round(Math.abs(Math.sin(t * 3)) * 2);
+      g.fillStyle = '#5a6070';
+      g.fillRect(x + 1, y + 4, 2, h - 4);
+      g.fillRect(x + w - 3, y + 4, 2, h - 4);
+      g.fillStyle = color;
+      g.fillRect(x, y + sq, w, 4);
+      g.fillStyle = '#ffffff';
+      g.fillRect(x + 2, y + sq, w - 4, 1);
+      break;
+    }
+    case 'cloud':
+      g.fillStyle = '#8aa0c8';
+      g.fillRect(x - 1, y + 2, w + 2, h - 1);
+      g.fillStyle = color;
+      g.fillRect(x, y + 3, w, h - 3);
+      g.fillRect(x + 3, y, w - 6, 4);
+      g.fillStyle = '#ffffff';
+      g.fillRect(x + 4, y + 1, 3, 1);
+      break;
+    case 'cake':
+      outline('#6a2040');
+      g.fillStyle = '#ffd0e8';
+      g.fillRect(x, y, w, h);
+      g.fillStyle = color;
+      g.fillRect(x, y, w, 3);
+      g.fillRect(x, y + Math.floor(h / 2), w, 2);
+      g.fillStyle = '#5ab4ff';
+      g.fillRect(x + Math.floor(w / 2), y - 5, 1, 5);
+      g.fillStyle = Math.floor(t * 8) % 2 ? '#ffe066' : '#ff9a2a';
+      g.fillRect(x + Math.floor(w / 2), y - 7, 1, 2);
+      break;
+    case 'barrel':
+      outline();
+      g.fillStyle = color;
+      g.fillRect(x, y, w, h);
+      g.fillStyle = '#3a3a48';
+      g.fillRect(x, y + 2, w, 1);
+      g.fillRect(x, y + h - 3, w, 1);
+      g.fillStyle = 'rgba(255,255,255,0.2)';
+      g.fillRect(x + 2, y, 1, h);
+      break;
+    default:
+      g.fillStyle = color;
+      g.fillRect(x, y, w, h);
   }
 }

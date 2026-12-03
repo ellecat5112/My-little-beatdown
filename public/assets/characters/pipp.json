@@ -1,0 +1,44 @@
+{
+  "schema": "mlb.character/1",
+  "id": "pipp",
+  "name": "Pipp Petals",
+  "title": "Pop Star Pegasus",
+  "description": "A new-generation pegasus princess and pop idol: Fluttershy's kit, but her critters are hit singles.",
+  "extends": "fluttershy",
+  "groups": [
+    "newgen",
+    "pegasus"
+  ],
+  "lockedByDefault": true,
+  "unlockCost": 2000,
+  "radar": { "power": 2, "speed": 4, "range": 4, "defense": 3, "technique": 4 },
+  "stats": { "walkSpeed": 1.5 },
+  "palettes": [
+    {
+      "id": "default",
+      "name": "Zephyr Heights",
+      "accent": "#c08aff",
+      "map": { "#fcfa94": "#f8b0d4", "#f0e615": "#e07ab0", "#faabf3": "#a070d8", "#f228e3": "#6a40b0", "#00b0b0": "#5a3ab0" }
+    },
+    {
+      "id": "flutterbat",
+      "name": "Encore (Awakened)",
+      "accent": "#ffe066",
+      "map": { "#fcfa94": "#ffd0e8", "#f0e615": "#f0a0c8", "#faabf3": "#ffe066", "#f228e3": "#e0a020", "#00b0b0": "#a040ff" }
+    }
+  ],
+  "animations": {
+    "p_angel": {
+      "loop": true,
+      "frames": [
+        { "sprite": "fx.note", "ticks": 5 },
+        { "sprite": "fx.heart", "ticks": 5 }
+      ]
+    }
+  },
+  "commands": [
+    { "name": "Hit Single", "input": "236L", "state": "fs_angel" },
+    { "name": "Spotlight Stare", "input": "214M", "state": "fs_stare" },
+    { "name": "Sold-Out Show", "input": "236S", "state": "fs_stampede" }
+  ]
+}

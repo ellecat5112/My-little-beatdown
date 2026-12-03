@@ -450,17 +450,7 @@ export class RoomScene implements Scene {
     const c = m.character ? this.app.svc.registry.characters.get(m.character) : null;
     if (c) {
       const frame = Math.floor(this.app.time * 3) % 2 ? 'idle1' : 'idle0';
-      const img = this.app.sprites.get(c, frame, { kind: 'palette', id: m.palette ?? c.palettes[0]!.id });
-      if (img) {
-        g.imageSmoothingEnabled = false;
-        if (slot === 1) {
-          g.save();
-          g.translate(x + 4 + 48, 0);
-          g.scale(-1, 1);
-          g.drawImage(img, 0, y + 10, 48, 48);
-          g.restore();
-        } else g.drawImage(img, x + 4, y + 10, 48, 48);
-      }
+      this.app.sprites.drawAt(g, c, frame, { kind: 'palette', id: m.palette ?? c.palettes[0]!.id }, x + 28, y + 57, 1.5, { sheetScale: 1, flip: slot === 1 });
     }
     const tx = x + 56;
     drawText(g, this.charName(m.character), tx, y + 14, { color: UI.text });

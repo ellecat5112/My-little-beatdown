@@ -21,6 +21,7 @@ import { VH, VW } from '../../engine/render/screen';
 import { VfxManager } from '../../engine/render/vfx';
 import { PHASE, type MatchContext, type SimEvent } from '../../engine/sim/types';
 import type { App, Scene } from '../app';
+import { Announcer } from '../announcer';
 import { cycle, panel, UI, type MenuItem } from '../ui/widgets';
 import { MenuScene } from './menuScene';
 
@@ -111,7 +112,10 @@ export class MatchScene implements Scene {
       this.driver = new LocalDriver(this.ctx, request.sources, request.label, meta, svc.engineVersion, request.modifiers, request.mode === 'training');
     }
     for (const c of this.ctx.chars) for (const p of c.palettes) for (const sp of ['idle0', 'idle1', 'walk0']) app.sprites.get(c, sp, { kind: 'palette', id: p.id });
+    this.announcer = new Announcer(app.audio, this.ctx.chars, this.ctx.config.roundsToWin);
   }
+
+  private readonly announcer: Announcer;
 
   private get local(): LocalDriver | null {
     return this.driver instanceof LocalDriver ? this.driver : null;
@@ -129,6 +133,7 @@ export class MatchScene implements Scene {
 
   exit(): void {
     this.app.debug.attach(null);
+    this.app.audio.hushVoice();
   }
 
   rollbackStats() {
@@ -264,6 +269,7 @@ export class MatchScene implements Scene {
       this.stats.feed(e);
     }
     this.app.audio.handleEvents(fresh, toPan);
+    this.announcer.handle(fresh, w);
     if (fr.advanced) {
       this.history.push(fr.inputs, w.fighters.map((f) => f.facing));
       if (this.local?.training) this.advantage.update(w);

@@ -12,10 +12,10 @@
 export default function register(api) {
   api.log(`Winter Frost Pack hooks loaded (engine ${api.engineVersion})`);
 
-  // Deterministic combat hook: Frostbite's hits on a "fire" fighter are
-  // reduced by 5% (integer permille math only).
+  // Deterministic combat hook: Frostbite's hits on a dragon are reduced by
+  // 5% (dragons run warm). Integer permille math only.
   api.hooks.on('sim.modifyDamage', (ctx) => {
-    if (ctx.attackerCharacter === 'frostbite' && ctx.defenderGroups.includes('fire')) {
+    if (ctx.attackerCharacter === 'frostbite' && ctx.defenderGroups.includes('dragon')) {
       return Math.trunc((ctx.damage * 950) / 1000);
     }
     return ctx.damage;

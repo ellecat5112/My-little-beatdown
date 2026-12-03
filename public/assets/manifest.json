@@ -1,9 +1,35 @@
 {
   "schema": "mlb.manifest/1",
   "engineVersion": "0.1.0",
-  "templates": ["characters/_templates/base_humanoid.json"],
-  "characters": ["characters/ember.json", "characters/zephyr.json", "characters/tidecaller.json", "characters/boulder.json"],
-  "stages": ["stages/ember_foundry.json", "stages/training_grid.json"],
+  "templates": [
+    "characters/_templates/base_pony.json"
+  ],
+  "characters": [
+    "characters/twilight.json",
+    "characters/dash.json",
+    "characters/pinkie.json",
+    "characters/applejack.json",
+    "characters/rarity.json",
+    "characters/fluttershy.json",
+    "characters/spike.json",
+    "characters/honeybolt.json",
+    "characters/crescent.json",
+    "characters/starlight.json",
+    "characters/trixie.json",
+    "characters/lightningdust.json",
+    "characters/derpy.json",
+    "characters/pipp.json",
+    "characters/izzy.json"
+  ],
+  "stages": [
+    "stages/ponyville.json",
+    "stages/sweet_apple_acres.json",
+    "stages/canterlot.json",
+    "stages/cloudsdale.json",
+    "stages/everfree.json",
+    "stages/maretime_bay.json",
+    "stages/training_grid.json"
+  ],
   "data": {
     "settingsPresets": "data/settings_presets.json",
     "matchups": "data/matchup_chart.json",
@@ -12,5 +38,8 @@
     "economy": "data/economy.json",
     "arcadeLadders": "data/arcade_ladders.json",
     "storyCampaign": "data/story_campaign.json"
-  }
+  },
+  "atlases": [
+    "sprites/equestria.atlas.json"
+  ]
 }

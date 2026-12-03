@@ -2,12 +2,28 @@
   "schema": "mlb.arcade/1",
   "ladders": [
     {
-      "id": "frozen_path", "name": "Frozen Path", "description": "Add-on ladder ending against Frostbite.",
+      "id": "frozen_path",
+      "name": "Frozen Path",
+      "description": "Add-on ladder ending against Frostbite.",
       "stages": [
-        { "opponent": "tidecaller", "stage": "ember_foundry", "difficulty": 3 },
-        { "opponent": "frostbite", "stage": "ember_foundry", "difficulty": 6, "rivalCallout": "Winter comes for everyone." }
+        {
+          "opponent": "fluttershy",
+          "palette": "frost",
+          "stage": "frozen_north",
+          "difficulty": 3,
+          "rivalCallout": "It's s-so cold up here... um, please be quick?"
+        },
+        {
+          "opponent": "frostbite",
+          "stage": "frozen_north",
+          "difficulty": 6,
+          "rivalCallout": "Winter wraps up when I say it does."
+        }
       ],
-      "clearReward": { "type": "currency", "amount": 300 }
+      "clearReward": {
+        "type": "currency",
+        "amount": 300
+      }
     }
   ]
 }

@@ -10,6 +10,9 @@
  * use negative y (e.g. a standing hurtbox is [-7, -28, 14, 28]).
  */
 
+import type { AnchorsJson, AtlasCellJson, DeriveJson } from '../render/spriteForge';
+
+export type { AnchorsJson, AtlasCellJson, DeriveJson };
 export type BoxJson = [number, number, number, number];
 export type Vec2Json = [number, number];
 
@@ -81,22 +84,47 @@ export interface ProceduralBuildJson {
   height?: number;
 }
 
-export type SpriteJson =
-  | { type: 'procedural'; build?: ProceduralBuildJson }
-  | {
-      type: 'sheet';
-      /** Indexed-color sheet image; pixels are matched against the base palette. */
-      image: string;
-      cells: Record<string, { rect: BoxJson; pivot?: Vec2Json }>;
-    };
+/** Sprite sheet sprites: cells come from an atlas, extra poses are derived. */
+export interface SheetSpriteJson {
+  type: 'sheet';
+  /** Atlas id (see AtlasJson). */
+  atlas: string;
+  /** Prefix prepended to cell names, e.g. "twilight." */
+  prefix?: string;
+  /** Sprite name -> atlas cell (without prefix; a name containing "." is absolute). */
+  cells?: Record<string, string>;
+  /** Sprite name -> recipe deriving a new pose from another sprite. */
+  derive?: Record<string, DeriveJson>;
+  /** Reference points relative to the pivot (hooves, leg line, head, horn). */
+  anchors?: AnchorsJson;
+  /** Atlas cell shown as the character's emblem (cutie mark). */
+  emblem?: string;
+}
+
+export type SpriteJson = { type: 'procedural'; build?: ProceduralBuildJson } | SheetSpriteJson;
+
+/** Named cells on one sprite sheet image. */
+export interface AtlasJson {
+  schema: 'mlb.atlas/1';
+  id: string;
+  /** Image path relative to the atlas file. */
+  image: string;
+  /** Size of the image (checked by the validator). */
+  size?: [number, number];
+  cells: Record<string, AtlasCellJson>;
+}
 
 export interface PaletteJson {
   id: string;
   name: string;
-  /** Index 0 is transparent. Procedural sprites use 8 entries:
+  /** Procedural sprites: indexed colours. Index 0 is transparent; 8 entries:
    * 0 transparent, 1 outline, 2 skin, 3 primary, 4 primary shade,
    * 5 secondary, 6 eyes/accent, 7 highlight. */
-  colors: string[];
+  colors?: string[];
+  /** Sheet sprites: exact colour swaps, "#rrggbb" (as drawn) -> "#rrggbb". */
+  map?: Record<string, string>;
+  /** Colour used for trails and auras in this palette. */
+  accent?: string;
   lockedByDefault?: boolean;
   unlockCost?: number;
 }
@@ -252,8 +280,10 @@ export interface CharacterJson {
   schema: 'mlb.character/1';
   id: string;
   name: string;
-  /** Template id to inherit animations/states/commands from (e.g. "base_humanoid"). */
+  /** Template id (e.g. "base_pony") or an already loaded character id to inherit from. */
   extends?: string;
+  /** How the announcer pronounces the name, in ARPAbet ("T R IH1 K S IY0"). Optional. */
+  announce?: string;
   title?: string;
   description?: string;
   groups: string[];
@@ -275,10 +305,11 @@ export interface CharacterJson {
 }
 
 /** Partial character used for templates (`extends`). */
-export type CharacterTemplateJson = Partial<Omit<CharacterJson, 'schema' | 'stats'>> & {
+export type CharacterTemplateJson = Partial<Omit<CharacterJson, 'schema' | 'stats' | 'sprite'>> & {
   schema: 'mlb.character-template/1';
   id: string;
   stats?: Partial<StatsJson>;
+  sprite?: Partial<SheetSpriteJson> | SpriteJson;
 };
 
 // --------------------------------------------------------------------- stages
@@ -287,9 +318,15 @@ export interface LayerJson {
   id: string;
   /** 0 = fixed to screen, 1000 = moves with the floor (permille). */
   parallax: number;
-  kind: 'gradient' | 'mountains' | 'skyline' | 'pillars' | 'floor' | 'particles' | 'image' | 'stars' | 'clouds';
+  kind:
+    | 'gradient' | 'mountains' | 'skyline' | 'pillars' | 'floor' | 'particles' | 'image' | 'stars' | 'clouds'
+    // Equestria set pieces
+    | 'hills' | 'houses' | 'trees' | 'castle' | 'cloudfloor' | 'rainbowfalls' | 'fence' | 'sea' | 'lighthouse'
+    | 'grass' | 'planks' | 'sun' | 'balloons';
   colors: string[];
   y?: number;
+  /** Horizontal position in the strip (sun, lighthouse). */
+  x?: number;
   height?: number;
   seed?: number;
   /** Auto-scroll speed in px/second when animated parallax is enabled. */
@@ -317,6 +354,22 @@ export interface HazardJson {
   sfxWarn?: string;
   sfxActive?: string;
   color?: string;
+  /** Draw the hazard with atlas cells (e.g. a parasprite) instead of the default vent. */
+  sprites?: HazardSpritesJson;
+}
+
+export interface HazardSpritesJson {
+  atlas: string;
+  /** Cells cycled while idle, while telegraphing and while active ("fx.*" built-in effects work too). */
+  idle: string[];
+  warn?: string[];
+  active?: string[];
+  /** Height above the ground of the sprite's pivot (px). */
+  y?: number;
+  /** Height while active (e.g. an apple that drops from its tree). */
+  activeY?: number;
+  /** Idle bobbing amplitude in px (flying critters). */
+  bob?: number;
 }
 
 export interface InteractableJson {
@@ -334,6 +387,8 @@ export interface InteractableJson {
   hit?: HitJson;
   respawn?: number;
   color?: string;
+  /** Presentation: how the prop is drawn (default: a plain block in `color`). */
+  look?: 'block' | 'applecrate' | 'haybale' | 'rope' | 'trampoline' | 'cloud' | 'cake' | 'barrel';
 }
 
 export interface TransitionJson {
@@ -539,6 +594,7 @@ export interface AddonManifestJson {
     characters?: string[];
     stages?: string[];
     palettes?: Array<{ character: string; file: string }>;
+    atlases?: string[];
     matchups?: string;
     achievements?: string;
     holidays?: string;

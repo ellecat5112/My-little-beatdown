@@ -1,7 +1,7 @@
 {
   "schema": "mlb.economy/1",
-  "currencyName": "Brawl Bits",
-  "currencySymbol": "BB",
+  "currencyName": "Bits",
+  "currencySymbol": "B",
   "startingBalance": 250,
   "rewards": {
     "matchComplete": 40,
@@ -13,5 +13,9 @@
     "arcadeClear": 400,
     "storyChapter": 120
   },
-  "wager": { "minStake": 25, "maxStake": 1000, "payoutMultiplier": 2 }
+  "wager": {
+    "minStake": 25,
+    "maxStake": 1000,
+    "payoutMultiplier": 2
+  }
 }

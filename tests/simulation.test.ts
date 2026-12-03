@@ -8,22 +8,31 @@ describe('content loading', () => {
   it('compiles every bundled character and stage without errors', async () => {
     const reg = await loadRegistry();
     expect(reg.issues.filter((i) => i.severity === 'error')).toEqual([]);
-    expect([...reg.characters.keys()]).toEqual(['ember', 'zephyr', 'tidecaller', 'boulder']);
-    expect([...reg.stages.keys()]).toEqual(['ember_foundry', 'training_grid']);
-    const ember = reg.characters.get('ember')!;
-    expect(ember.awakening?.triggerType).toBe('meter');
-    expect(reg.characters.get('tidecaller')!.lockedByDefault).toBe(true);
+    expect([...reg.characters.keys()]).toEqual([
+      'twilight', 'dash', 'pinkie', 'applejack', 'rarity', 'fluttershy', 'spike', 'honeybolt', 'crescent',
+      'starlight', 'trixie', 'lightningdust', 'derpy', 'pipp', 'izzy',
+    ]);
+    expect([...reg.stages.keys()]).toEqual(['ponyville', 'sweet_apple_acres', 'canterlot', 'cloudsdale', 'everfree', 'maretime_bay', 'training_grid']);
+    const twi = reg.characters.get('twilight')!;
+    expect(twi.awakening?.triggerType).toBe('meter');
+    // The ponies on the sprite sheet are free; everyone else costs bits.
+    for (const c of reg.characters.values()) expect(c.lockedByDefault, c.id).toBe(!['twilight', 'dash', 'pinkie', 'applejack', 'rarity', 'fluttershy', 'spike', 'honeybolt', 'crescent'].includes(c.id));
+    expect(reg.economy.currencyName).toBe('Bits');
+    // Variants inherit their parent's moves but keep their own name.
+    const trixie = reg.characters.get('trixie')!;
+    expect(trixie.name).toBe('Trixie');
+    expect(trixie.commands.length).toBeGreaterThan(5);
     // Commands are sorted so supers/specials are checked before normals.
-    const first = ember.states[ember.commands[0]!.state - 100]!;
+    const first = twi.states[twi.commands[0]!.state - 100]!;
     expect(first.kind).toBe(3); // MOVE_KIND.super
-    expect(ember.commands[ember.commands.length - 1]!.buttons).not.toBe(0);
+    expect(twi.commands[twi.commands.length - 1]!.buttons).not.toBe(0);
   });
 });
 
 describe('determinism', () => {
   it('produces bit-identical worlds from identical inputs', async () => {
     const reg = await loadRegistry();
-    for (const pair of [['ember', 'zephyr'], ['tidecaller', 'boulder'], ['zephyr', 'boulder']]) {
+    for (const pair of [['twilight', 'dash'], ['trixie', 'applejack'], ['dash', 'applejack']]) {
       const ctxA = makeCtx(reg, pair);
       const ctxB = makeCtx(reg, pair);
       const a = createWorld(ctxA);
@@ -41,7 +50,7 @@ describe('determinism', () => {
 
   it('keeps every numeric state field an integer', async () => {
     const reg = await loadRegistry();
-    const ctx = makeCtx(reg, ['ember', 'tidecaller']);
+    const ctx = makeCtx(reg, ['twilight', 'trixie']);
     const w = createWorld(ctx);
     const inputs = mashInputs(7, 2000, 2);
     const check = (v: unknown, path: string): void => {
@@ -58,7 +67,7 @@ describe('determinism', () => {
 
   it('snapshot/restore resumes identically', async () => {
     const reg = await loadRegistry();
-    const ctx = makeCtx(reg, ['boulder', 'zephyr']);
+    const ctx = makeCtx(reg, ['applejack', 'dash']);
     const w = createWorld(ctx);
     const inputs = mashInputs(3, 1200, 2);
     for (let f = 0; f < 600; f++) step(ctx, w, inputs[f]!);
@@ -74,7 +83,7 @@ describe('determinism', () => {
 });
 
 describe('combat basics', () => {
-  function fightReady(reg: Awaited<ReturnType<typeof loadRegistry>>, chars = ['ember', 'boulder']) {
+  function fightReady(reg: Awaited<ReturnType<typeof loadRegistry>>, chars = ['twilight', 'applejack']) {
     const ctx = makeCtx(reg, chars, 'training_grid');
     const w = createWorld(ctx);
     for (let i = 0; i < 95; i++) step(ctx, w, [0, 0]);
@@ -99,7 +108,7 @@ describe('combat basics', () => {
 
   it('blocks when holding back and takes only chip from specials', async () => {
     const reg = await loadRegistry();
-    const { ctx, w } = fightReady(reg, ['ember', 'zephyr']);
+    const { ctx, w } = fightReady(reg, ['twilight', 'dash']);
     const before = w.fighters[1]!.hp;
     // Ember: 236L fireball. Zephyr (facing left) holds back = RIGHT.
     const seq = [IN_DOWN, IN_DOWN | IN_RIGHT, IN_RIGHT, IN_RIGHT | IN_LIGHT];
@@ -112,18 +121,18 @@ describe('combat basics', () => {
 
   it('activates a meter Awakening and changes stats', async () => {
     const reg = await loadRegistry();
-    const { ctx, w } = fightReady(reg, ['ember', 'zephyr']);
+    const { ctx, w } = fightReady(reg, ['twilight', 'dash']);
     w.fighters[0]!.res[0] = 3000;
     step(ctx, w, [IN_AWAKEN, 0]);
     // Super-freeze frames pass, then the install is active.
     for (let i = 0; i < 50; i++) step(ctx, w, [0, 0]);
     expect(w.fighters[0]!.awakened).toBeGreaterThan(0);
-    expect(w.fighters[0]!.res[0]).toBe(2000);
+    expect(w.fighters[0]!.res[0]).toBe(1500); // 3000 - Alicorn Ascension's 1500
   });
 
   it('launcher juggles then knocks down', async () => {
     const reg = await loadRegistry();
-    const { ctx, w } = fightReady(reg, ['ember', 'boulder']);
+    const { ctx, w } = fightReady(reg, ['twilight', 'applejack']);
     w.fighters[0]!.x = -10 * 256;
     w.fighters[1]!.x = 10 * 256;
     step(ctx, w, [IN_DOWN | IN_RIGHT | IN_HEAVY, 0]);
@@ -140,7 +149,7 @@ describe('combat basics', () => {
 
   it('finishes a full match with a winner', async () => {
     const reg = await loadRegistry();
-    const ctx = makeCtx(reg, ['ember', 'zephyr'], 'ember_foundry', 5, { roundSeconds: 20 });
+    const ctx = makeCtx(reg, ['twilight', 'dash'], 'ponyville', 5, { roundSeconds: 20 });
     const w = createWorld(ctx);
     const inputs = mashInputs(11, 20000, 2);
     let f = 0;

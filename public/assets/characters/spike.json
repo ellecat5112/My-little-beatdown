@@ -1,0 +1,254 @@
+{
+  "schema": "mlb.character/1",
+  "id": "spike",
+  "name": "Spike",
+  "title": "Number One Assistant",
+  "description": "A small dragon with a big appetite: green dragonfire, tossed rubies and a spinning tail. Small hurtbox, short reach, huge heart.",
+  "extends": "base_pony",
+  "groups": [
+    "friends",
+    "dragon"
+  ],
+  "lockedByDefault": false,
+  "unlockCost": 0,
+  "radar": { "power": 3, "speed": 4, "range": 3, "defense": 2, "technique": 3 },
+  "stats": { "maxHp": 900, "weight": 85, "walkSpeed": 1.55, "dashSpeed": 4, "jumpVelocity": 5.7, "pushWidth": 16 },
+  "sprite": {
+    "type": "sheet",
+    "atlas": "equestria",
+    "prefix": "spike.",
+    "emblem": "spike.ruby",
+    "cells": { "walk0": "walk1", "walk2": "walk1" },
+    "anchors": { "legLine": -8, "front": 3, "rear": -3, "head": [5, -30], "horn": [12, -26], "magic": "#40ff40" },
+    "derive": {
+      "walk2": {
+        "from": "walk1",
+        "ops": [
+          { "op": "shift", "y": -1 }
+        ]
+      },
+      "buck0": {
+        "from": "stand",
+        "ops": [
+          { "op": "flipX" },
+          { "op": "rotate", "deg": 10, "about": "center" }
+        ]
+      },
+      "buck1": {
+        "from": "walk1",
+        "ops": [
+          { "op": "flipX" },
+          { "op": "rotate", "deg": -30, "about": "center" }
+        ]
+      },
+      "buck2": {
+        "from": "stand",
+        "ops": [
+          { "op": "flipX" }
+        ]
+      },
+      "breath": {
+        "from": "stand",
+        "ops": [
+          { "op": "shear", "k": 0.15 },
+          { "op": "glow", "r": 2 }
+        ]
+      },
+      "spin0": {
+        "from": "stand",
+        "ops": [
+          { "op": "flipX" },
+          { "op": "rotate", "deg": -20, "about": "center" }
+        ]
+      },
+      "spin1": {
+        "from": "stand",
+        "ops": [
+          { "op": "rotate", "deg": 20, "about": "center" }
+        ]
+      },
+      "p_fire0": { "from": "fire0" },
+      "p_fire1": { "from": "fire1" },
+      "p_fire2": { "from": "fire2" },
+      "p_bigfire0": {
+        "from": "fire1",
+        "ops": [
+          { "op": "scale", "x": 3, "y": 3, "about": "center" }
+        ]
+      },
+      "p_bigfire1": {
+        "from": "fire2",
+        "ops": [
+          { "op": "scale", "x": 3, "y": 3, "about": "center" }
+        ]
+      },
+      "p_ruby": { "from": "ruby" }
+    }
+  },
+  "resources": [
+    { "id": "meter", "name": "Magic", "kind": "meter", "max": 3000, "start": 0, "segments": 3, "color": "#40ff40" }
+  ],
+  "palettes": [
+    { "id": "default", "name": "Ponyville Purple", "accent": "#40ff40" },
+    {
+      "id": "dragonlord",
+      "name": "Dragon Lord",
+      "accent": "#ffd040",
+      "lockedByDefault": true,
+      "unlockCost": 400,
+      "map": { "#c48cc8": "#8a5aa8", "#a653ac": "#5a2a7a", "#bb7cc0": "#7a4a98", "#00c000": "#ffd040", "#008000": "#c09020", "#40ff40": "#fff080", "#c0ffc0": "#fff8c0" }
+    },
+    {
+      "id": "ice",
+      "name": "Crystal Empire",
+      "accent": "#a0e8ff",
+      "lockedByDefault": true,
+      "unlockCost": 400,
+      "map": { "#c48cc8": "#c8d8ff", "#a653ac": "#8aa0e0", "#bb7cc0": "#a8bcf0", "#00c000": "#40a0ff", "#008000": "#2060c0", "#40ff40": "#80d0ff" }
+    },
+    {
+      "id": "greed",
+      "name": "Greed Growth (Awakened)",
+      "accent": "#ff4040",
+      "map": { "#c48cc8": "#a04aa0", "#a653ac": "#6a1a6a", "#00c000": "#ff4040", "#008000": "#a01010", "#40ff40": "#ff9090", "#c0ffc0": "#ffd0d0" }
+    }
+  ],
+  "animations": {
+    "a_fire": {
+      "frames": [
+        { "sprite": "stand", "ticks": 7 },
+        { "sprite": "breath", "ticks": 3, "spawn": "fire", "sfx": "fire" },
+        { "sprite": "breath", "ticks": 16 }
+      ]
+    },
+    "a_ruby": {
+      "frames": [
+        { "sprite": "throw0", "ticks": 9 },
+        { "sprite": "throw1", "ticks": 3, "spawn": "ruby", "sfx": "whoosh" },
+        { "sprite": "throw1", "ticks": 18 }
+      ]
+    },
+    "a_spin": {
+      "frames": [
+        { "sprite": "crouch", "ticks": 3 },
+        { "sprite": "spin0", "ticks": 5, "velocity": [1, 4.6], "hit": [[-14, -40, 28, 36]], "hitGroup": 0, "vfx": "wind_burst" },
+        { "sprite": "spin1", "ticks": 5, "hit": [[-14, -44, 28, 36]], "hitGroup": 1 },
+        { "sprite": "fall", "ticks": 16 }
+      ]
+    },
+    "a_bigfire": {
+      "frames": [
+        { "sprite": "super0", "ticks": 10 },
+        { "sprite": "breath", "ticks": 4, "spawn": "bigfire", "sfx": "fire", "vfx": "flame_burst" },
+        { "sprite": "breath", "ticks": 30 }
+      ]
+    },
+    "p_fire": {
+      "loop": true,
+      "frames": [
+        { "sprite": "p_fire0", "ticks": 3 },
+        { "sprite": "p_fire1", "ticks": 3 },
+        { "sprite": "p_fire2", "ticks": 3 }
+      ]
+    },
+    "p_ruby": {
+      "loop": true,
+      "frames": [
+        { "sprite": "p_ruby", "ticks": 60 }
+      ]
+    },
+    "p_bigfire": {
+      "loop": true,
+      "frames": [
+        { "sprite": "p_bigfire0", "ticks": 4 },
+        { "sprite": "p_bigfire1", "ticks": 4 }
+      ]
+    }
+  },
+  "projectiles": {
+    "fire": {
+      "anim": "p_fire",
+      "speed": [4, 0],
+      "life": 60,
+      "durability": 1,
+      "spawnOffset": [16, -26],
+      "hitbox": [-8, -5, 16, 10],
+      "hit": { "damage": 42, "hitstun": 15, "blockstun": 11, "hitstop": 4, "guard": "mid", "pushback": 1.6, "spark": "special", "sfx": "hit_fire" }
+    },
+    "ruby": {
+      "anim": "p_ruby",
+      "speed": [2.8, 4],
+      "gravity": 0.2,
+      "life": 120,
+      "durability": 1,
+      "spawnOffset": [10, -30],
+      "hitbox": [-8, -8, 16, 16],
+      "hit": { "damage": 50, "hitstun": 18, "blockstun": 12, "hitstop": 6, "guard": "overhead", "spark": "medium", "sfx": "hit_ice" }
+    },
+    "bigfire": {
+      "anim": "p_bigfire",
+      "speed": [2.8, 0],
+      "life": 90,
+      "durability": 6,
+      "spawnOffset": [26, -26],
+      "hitbox": [-22, -12, 44, 24],
+      "trail": true,
+      "hit": {
+        "damage": 55,
+        "hitstun": 18,
+        "blockstun": 8,
+        "hitstop": 3,
+        "guard": "mid",
+        "launch": [0.3, 3],
+        "airLaunch": [0.3, 2.5],
+        "juggleCost": 0,
+        "minDamage": 24,
+        "spark": "special",
+        "sfx": "hit_fire"
+      }
+    }
+  },
+  "states": {
+    "sp_fire": { "kind": "special", "posture": "stand", "anim": "a_fire", "cancels": [ "super" ] },
+    "sp_ruby": { "kind": "special", "posture": "stand", "anim": "a_ruby", "cancels": [ "super" ] },
+    "sp_spin": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_spin",
+      "invuln": [0, 5],
+      "physics": "keep",
+      "next": "fall",
+      "hits": [
+        { "damage": 40, "hitstun": 20, "blockstun": 10, "hitstop": 5, "guard": "mid", "launch": [0.5, 5], "airLaunch": [0.5, 4], "juggleCost": 0, "spark": "light" },
+        { "damage": 50, "hitstun": 24, "blockstun": 12, "hitstop": 8, "guard": "mid", "airLaunch": [1.6, 4], "knockdown": "soft", "spark": "medium" }
+      ]
+    },
+    "sp_bigfire": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_bigfire",
+      "cost": { "resource": "meter", "amount": 1000 },
+      "superFreeze": 30,
+      "invuln": [0, 10]
+    }
+  },
+  "commands": [
+    { "name": "Dragonfire", "input": "236L", "state": "sp_fire" },
+    { "name": "Ruby Toss", "input": "214L", "state": "sp_ruby" },
+    { "name": "Tail Spin", "input": "623M", "state": "sp_spin" },
+    { "name": "Dragonfire Blast", "input": "236S", "state": "sp_bigfire" }
+  ],
+  "awakening": {
+    "name": "Greed Growth",
+    "description": "Spend 1.5 bars: 9s of +25% damage and much heavier weight.",
+    "mode": "install",
+    "trigger": { "type": "meter", "resource": "meter", "cost": 1500 },
+    "durationFrames": 540,
+    "palette": "greed",
+    "statOverrides": { "weight": 130, "walkSpeed": 1.3 },
+    "damageMultiplier": 1.25,
+    "auraColor": "#ff4040"
+  },
+  "cpu": { "pokes": [ "5M", "sp_fire" ], "antiAir": [ "sp_spin" ], "zoning": [ "sp_fire", "sp_ruby" ], "combos": [[ "5L", "5M", "sp_fire" ], [ "2L", "2M", "sp_spin" ]] },
+  "defaultBoxes": { "stand": [-10, -40, 22, 40], "crouch": [-10, -30, 22, 30], "air": [-10, -38, 22, 30], "push": [-8, -36, 16, 36], "crouchPush": [-8, -28, 16, 28] }
+}

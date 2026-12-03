@@ -6,12 +6,16 @@
  * cached, so alternate colors, Awakening palettes, white hit-flash
  * silhouettes and tinted afterimages never duplicate sprite sheets.
  *
- * Until real art exists, characters can use `"sprite": {"type":"procedural"}`
- * which draws a chunky humanoid from pose keypoints (see POSES) using the
- * same index layout artists would use.
+ * Sheet characters (the pony roster) use real art from a sprite atlas plus
+ * derived poses (see spriteForge.ts / sheetSprites.ts); they are stored as
+ * RGBA and palettes are exact colour swaps. Characters without art can still
+ * use `"sprite": {"type":"procedural"}`, a chunky humanoid drawn from pose
+ * keypoints (see POSES) with indexed CLUT palettes.
  */
 import type { CompiledCharacter } from '../sim/types';
-import type { PaletteJson, ProceduralBuildJson } from '../data/schema';
+import type { AtlasJson, ProceduralBuildJson } from '../data/schema';
+import { SheetSprites, type AtlasSource } from './sheetSprites';
+import { colorMap, colorsOf, parseHex, recolor, rgba32ToHex, type Pix, type SheetPixels } from './spriteForge';
 
 export const CELL = 32;
 
@@ -222,21 +226,53 @@ export function drawFx(name: string): Buf | null {
 }
 
 function parseColor(hex: string): [number, number, number, number] {
-  const h = hex.replace('#', '');
-  if (h.length === 8) return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), parseInt(h.slice(6, 8), 16)];
-  if (h.length === 6) return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), 255];
-  if (h.length === 3) return [parseInt(h[0]! + h[0], 16), parseInt(h[1]! + h[1], 16), parseInt(h[2]! + h[2], 16), 255];
-  return [255, 0, 255, 255];
+  return parseHex(hex);
 }
 
 export type PaletteVariant = { kind: 'palette'; id: string } | { kind: 'flash' } | { kind: 'tint'; color: string; alpha: number };
 
-/** Indexed sprite storage + CLUT render cache. */
+type AtlasRegistry = { atlases: Map<string, AtlasJson & { imageUrl: string }> };
+
+/** Sprite storage + render cache for procedural (indexed CLUT) and sheet (RGBA + colour swaps) sprites. */
 export class SpriteBank {
   private indexed = new Map<string, Buf>();
-  private rendered = new Map<string, HTMLCanvasElement>();
+  private rendered = new Map<string, HTMLCanvasElement | null>();
   private colorCache = new Map<string, Array<[number, number, number, number]>>();
-  stats = { indexed: 0, rendered: 0 };
+  private sheets = new Map<string, AtlasSource>();
+  private mapCache = new Map<string, Map<number, number>>();
+  readonly sheet = new SheetSprites((id) => this.sheets.get(id));
+  stats = { indexed: 0, rendered: 0, atlases: 0 };
+
+  /** Load every atlas image of the registry (call once at boot, before rendering). */
+  async preload(registry: AtlasRegistry, onError: (id: string, err: Error) => void = () => {}): Promise<void> {
+    await Promise.all(
+      [...registry.atlases.values()].map(async (a) => {
+        try {
+          const img = new Image();
+          img.src = a.imageUrl;
+          await img.decode();
+          const cv = document.createElement('canvas');
+          cv.width = img.width;
+          cv.height = img.height;
+          const g = cv.getContext('2d', { willReadFrequently: true })!;
+          g.drawImage(img, 0, 0);
+          const data = g.getImageData(0, 0, img.width, img.height);
+          this.setAtlas(a, { w: img.width, h: img.height, data: new Uint32Array(data.data.buffer.slice(0)) });
+        } catch (e) {
+          onError(a.id, e as Error);
+          this.setAtlas(a, null);
+        }
+      }),
+    );
+  }
+
+  /** Provide atlas pixels directly (tests, tools, hot reload). */
+  setAtlas(json: AtlasJson, pixels: SheetPixels | null): void {
+    this.sheets.set(json.id, { json, pixels });
+    this.sheet.clear();
+    this.rendered.clear();
+    this.stats.atlases = this.sheets.size;
+  }
 
   private indexedFor(c: CompiledCharacter, sprite: string): Buf | null {
     const key = `${c.id}|${sprite}`;
@@ -253,46 +289,9 @@ export class SpriteBank {
     return b;
   }
 
-  /** Register indexed pixels from a real sprite sheet cell (artists' path). */
+  /** Register indexed pixels for a procedural character (tests / tools). */
   putIndexed(charId: string, sprite: string, pixels: Uint8Array): void {
     this.indexed.set(`${charId}|${sprite}`, pixels);
-  }
-
-  /** Convert an RGBA sheet into indices by matching the base palette. */
-  async loadSheet(c: CompiledCharacter, url: string, base: PaletteJson): Promise<void> {
-    if (c.sprite.type !== 'sheet') return;
-    const img = new Image();
-    img.src = url;
-    await img.decode();
-    const cv = document.createElement('canvas');
-    cv.width = img.width;
-    cv.height = img.height;
-    const g = cv.getContext('2d')!;
-    g.drawImage(img, 0, 0);
-    const pal = base.colors.map(parseColor);
-    for (const [name, cell] of Object.entries(c.sprite.cells)) {
-      const [x, y, w, h] = cell.rect;
-      const data = g.getImageData(x, y, w, h).data;
-      const out = new Uint8Array(CELL * CELL);
-      for (let yy = 0; yy < Math.min(h, CELL); yy++) {
-        for (let xx = 0; xx < Math.min(w, CELL); xx++) {
-          const i = (yy * w + xx) * 4;
-          if (data[i + 3]! < 128) continue;
-          let best = 1;
-          let bestD = Infinity;
-          for (let k = 1; k < pal.length; k++) {
-            const p = pal[k]!;
-            const d = (p[0] - data[i]!) ** 2 + (p[1] - data[i + 1]!) ** 2 + (p[2] - data[i + 2]!) ** 2;
-            if (d < bestD) {
-              bestD = d;
-              best = k;
-            }
-          }
-          out[yy * CELL + xx] = best;
-        }
-      }
-      this.putIndexed(c.id, name, out);
-    }
   }
 
   private colors(c: CompiledCharacter, v: PaletteVariant): Array<[number, number, number, number]> {
@@ -301,24 +300,107 @@ export class SpriteBank {
     if (cols) return cols;
     if (v.kind === 'palette') {
       const p = c.palettes.find((x) => x.id === v.id) ?? c.palettes[0]!;
-      cols = p.colors.map(parseColor);
+      cols = (p.colors ?? ['#00000000', '#ffffff']).map(parseColor);
     } else if (v.kind === 'flash') {
-      cols = Array.from({ length: 16 }, (_, i) => (i === 0 ? [0, 0, 0, 0] : [255, 255, 255, 255]) as [number, number, number, number]);
+      cols = Array.from({ length: 256 }, (_, i) => (i === 0 ? [0, 0, 0, 0] : [255, 255, 255, 255]) as [number, number, number, number]);
     } else {
       const [r, g, b] = parseColor(v.color);
       const a = Math.round(v.alpha * 255);
-      cols = Array.from({ length: 16 }, (_, i) => (i === 0 ? [0, 0, 0, 0] : [r, g, b, i === 1 ? a : Math.round(a * 0.7)]) as [number, number, number, number]);
+      cols = Array.from({ length: 256 }, (_, i) => (i === 0 ? [0, 0, 0, 0] : [r, g, b, i === 1 ? a : Math.round(a * 0.7)]) as [number, number, number, number]);
     }
     this.colorCache.set(key, cols);
     return cols;
   }
 
-  /** Get (and cache) a rendered 32x32 canvas for a sprite in a palette variant. */
+  private swapMap(c: CompiledCharacter, paletteId: string): Map<number, number> {
+    const key = `${c.id}|${paletteId}`;
+    let m = this.mapCache.get(key);
+    if (!m) {
+      const p = c.palettes.find((x) => x.id === paletteId) ?? c.palettes[0];
+      m = colorMap(p?.map);
+      this.mapCache.set(key, m);
+    }
+    return m;
+  }
+
+  /** Pivot of a sprite (where its feet / centre sit), honouring sheet cells. */
+  pivot(c: CompiledCharacter, sprite: string): [number, number] {
+    if (c.sprite.type === 'sheet') {
+      const p = this.sheet.pix(c, sprite);
+      if (p) return [p.px, p.py];
+    }
+    if (sprite.startsWith('fx')) return FX_PIVOTS[sprite] ?? [16, 16];
+    return [16, 31];
+  }
+
+  /** Pivot of an animation frame: the frame's override or the sprite's own. */
+  framePivot(c: CompiledCharacter, fr: { sprite: string; pivotSet?: boolean; pivotX: number; pivotY: number }): [number, number] {
+    return fr.pivotSet ? [fr.pivotX, fr.pivotY] : this.pivot(c, fr.sprite);
+  }
+
+  /** Get (and cache) a rendered canvas for a sprite in a palette variant. */
   get(c: CompiledCharacter, sprite: string, v: PaletteVariant): HTMLCanvasElement | null {
     const vk = v.kind === 'palette' ? v.id : v.kind === 'flash' ? '#flash' : `#t${v.color}${v.alpha}`;
     const key = `${c.id}|${sprite}|${vk}`;
-    const hit = this.rendered.get(key);
-    if (hit) return hit;
+    if (this.rendered.has(key)) return this.rendered.get(key)!;
+    const cv = c.sprite.type === 'sheet' ? this.renderSheet(c, this.sheet.pix(c, sprite), v) : this.renderIndexed(c, sprite, v);
+    this.rendered.set(key, cv);
+    this.stats.rendered = this.rendered.size;
+    return cv;
+  }
+
+  /** A raw atlas cell (stage props, hazards) with its pivot. */
+  cell(atlasId: string, name: string): { img: HTMLCanvasElement; px: number; py: number } | null {
+    const key = `@${atlasId}|${name}`;
+    const fake = { id: `@${atlasId}`, sprite: { type: 'sheet', atlas: atlasId } } as unknown as CompiledCharacter;
+    const pix = this.sheet.pix(fake, name);
+    if (!pix) return null;
+    let img = this.rendered.get(key);
+    if (img === undefined) {
+      img = this.renderSheet(fake, pix, { kind: 'palette', id: '' });
+      this.rendered.set(key, img);
+    }
+    return img ? { img, px: pix.px, py: pix.py } : null;
+  }
+
+  /** Small portrait for grids and lobby cards (32x32). */
+  icon(c: CompiledCharacter, v: PaletteVariant): HTMLCanvasElement | null {
+    if (c.sprite.type !== 'sheet') return this.get(c, 'idle0', v);
+    const vk = v.kind === 'palette' ? v.id : v.kind === 'flash' ? '#flash' : `#t${v.color}${v.alpha}`;
+    const key = `${c.id}|#icon|${vk}`;
+    if (this.rendered.has(key)) return this.rendered.get(key)!;
+    const cv = this.renderSheet(c, this.sheet.icon(c), v);
+    this.rendered.set(key, cv);
+    return cv;
+  }
+
+  /** The character's emblem (cutie mark) if its sprite data names one. */
+  emblem(c: CompiledCharacter): HTMLCanvasElement | null {
+    if (c.sprite.type !== 'sheet' || !c.sprite.emblem) return null;
+    return this.get(c, c.sprite.emblem, { kind: 'palette', id: c.palettes[0]!.id });
+  }
+
+  /** Trail / aura colour for a palette. */
+  accent(c: CompiledCharacter, paletteId: string): string {
+    const p = c.palettes.find((q) => q.id === paletteId) ?? c.palettes[0];
+    if (p?.accent) return p.accent;
+    if (c.sprite.type === 'sheet') return c.sprite.anchors?.magic ?? '#ffffff';
+    return p?.colors?.[7] ?? '#ffffff';
+  }
+
+  /** The most common colours of the idle pose in a palette (for palette swatches). */
+  swatch(c: CompiledCharacter, paletteId: string, n = 4): string[] {
+    const p = c.palettes.find((q) => q.id === paletteId) ?? c.palettes[0]!;
+    if (c.sprite.type !== 'sheet') return (p.colors ?? []).slice(2, 2 + n);
+    const idle = this.sheet.pix(c, 'idle0');
+    if (!idle) return [];
+    return colorsOf([recolor(idle, this.swapMap(c, p.id))])
+      .filter((col) => (col & 0xffffff) !== 0)
+      .slice(0, n)
+      .map(rgba32ToHex);
+  }
+
+  private renderIndexed(c: CompiledCharacter, sprite: string, v: PaletteVariant): HTMLCanvasElement | null {
     const idx = this.indexedFor(c, sprite);
     if (!idx) return null;
     const cols = this.colors(c, v);
@@ -337,12 +419,56 @@ export class SpriteBank {
       img.data[i * 4 + 3] = col[3];
     }
     g.putImageData(img, 0, 0);
-    this.rendered.set(key, cv);
-    this.stats.rendered = this.rendered.size;
     return cv;
   }
 
-  /** Pre-warm the CLUT cache for a character's palettes (avoids hitches). */
+  private renderSheet(c: CompiledCharacter, pix: Pix | null, v: PaletteVariant): HTMLCanvasElement | null {
+    if (!pix || pix.w <= 0 || pix.h <= 0) return null;
+    let src = pix;
+    if (v.kind === 'palette' && c.palettes) src = recolor(pix, this.swapMap(c, v.id));
+    const cv = document.createElement('canvas');
+    cv.width = src.w;
+    cv.height = src.h;
+    const g = cv.getContext('2d')!;
+    const img = g.createImageData(src.w, src.h);
+    const out = new Uint32Array(img.data.buffer);
+    if (v.kind === 'palette') out.set(src.data);
+    else {
+      const [r, gg, b] = v.kind === 'flash' ? [255, 255, 255] : parseColor(v.color);
+      const a = v.kind === 'flash' ? 255 : Math.round(v.alpha * 255);
+      const col = ((a << 24) | (b << 16) | (gg << 8) | r) >>> 0;
+      for (let i = 0; i < src.data.length; i++) if (src.data[i]) out[i] = col;
+    }
+    g.putImageData(img, 0, 0);
+    return cv;
+  }
+
+  /**
+   * Draw a sprite with its pivot (feet) at (x, y). `scale` is for the small
+   * procedural sprites; sheet sprites (already ~50px tall) use `sheetScale`.
+   */
+  drawAt(
+    g: CanvasRenderingContext2D, c: CompiledCharacter, sprite: string, v: PaletteVariant,
+    x: number, y: number, scale: number, opts: { flip?: boolean; sheetScale?: number } = {},
+  ): void {
+    const img = this.get(c, sprite, v);
+    if (!img) return;
+    const z = c.sprite.type === 'sheet' ? opts.sheetScale ?? Math.max(1, Math.round(scale * 0.67)) : scale;
+    const [pvx, pvy] = this.pivot(c, sprite);
+    g.imageSmoothingEnabled = false;
+    const dw = Math.round(img.width * z);
+    const dh = Math.round(img.height * z);
+    const top = Math.round(y - pvy * z);
+    if (opts.flip) {
+      g.save();
+      g.translate(Math.round(x), 0);
+      g.scale(-1, 1);
+      g.drawImage(img, Math.round(-pvx * z), top, dw, dh);
+      g.restore();
+    } else g.drawImage(img, Math.round(x - pvx * z), top, dw, dh);
+  }
+
+  /** Pre-warm the render cache for a character's palettes (avoids hitches). */
   prewarm(c: CompiledCharacter, paletteIds: string[], sprites: string[]): void {
     for (const p of paletteIds) for (const s of sprites) this.get(c, s, { kind: 'palette', id: p });
   }
