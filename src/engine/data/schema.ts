@@ -300,6 +300,10 @@ export interface AwakeningJson {
   superFreeze?: number;
   invulnFrames?: number;
   auraColor?: string;
+  /** Visual only: draw the fighter this much wider/taller while awakened ([x, y], e.g. [1.2, 1.35]). */
+  bodyScale?: [number, number];
+  /** Visual only: a caption that floats over their head now and then, and a sharp jawline at the head anchor. */
+  look?: { text?: string; textColor?: string; jaw?: string };
 }
 
 export interface RadarJson {

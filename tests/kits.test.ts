@@ -193,7 +193,7 @@ describe('supers on the S button', () => {
   });
 });
 
-describe('Mane 6 cinematic supers', () => {
+describe('cinematic supers (Mane 6, Spike, Derpy)', () => {
   // [character, default super, awakened super, a distance inside both grab boxes (px)]
   const SUPERS: Array<[string, string, string, number]> = [
     ['applejack', 'aj_tree', 'aj_barrage', 90],
@@ -201,10 +201,14 @@ describe('Mane 6 cinematic supers', () => {
     ['fluttershy', 'fs_bear', 'fs_horde', 120],
     ['pinkie', 'pp_balloons', 'pp_tank', 120],
     ['dash', 'rd_boom', 'rd_tornado', 150],
+    ['spike', 'sp_scroll', 'sp_rampage', 120],
+    ['derpy', 'dp_volcano', 'dp_muffin', 100],
   ];
 
   it('every cutscene hold in the move data matches the cutscene timeline', async () => {
-    const { MANE_HOLDS } = await import('../src/engine/render/cineMane');
+    const { MANE_HOLDS: mane } = await import('../src/engine/render/cineMane');
+    const { FRIEND_HOLDS } = await import('../src/engine/render/cineFriends');
+    const MANE_HOLDS = { ...mane, ...FRIEND_HOLDS };
     const reg = await loadRegistry();
     for (const [id, a, b] of SUPERS) {
       const c = makeCtx(reg, [id, 'applejack'], 'training_grid').chars[0]!;
@@ -240,6 +244,19 @@ describe('Mane 6 cinematic supers', () => {
       expect(them.state).not.toBe(CS.THROWN);
       expect(hp - them.hp, id).toBeGreaterThan(awakened ? 330 : 260);
     }
+  });
+
+  it('Spike grows in Greed Mode and Derpy mews when Locked In', async () => {
+    const reg = await loadRegistry();
+    const ctx = makeCtx(reg, ['spike', 'derpy'], 'training_grid');
+    const [spike, derpy] = ctx.chars as [MatchContext['chars'][0], MatchContext['chars'][0]];
+    expect(spike.awakening!.name).toBe('Greed Mode');
+    expect(spike.awakening!.bodyScale![1]).toBeGreaterThan(1.2);
+    expect(derpy.awakening!.name).toBe('Locked In');
+    expect(derpy.awakening!.triggerType).toBe('meter');
+    expect(derpy.awakening!.look!.text).toBe('*mewing*');
+    const { CINEMATICS } = await import('../src/engine/render/cinematics');
+    for (const n of ['spikeScroll', 'spikeDragon', 'derpyVolcano', 'derpyMuffin']) expect(CINEMATICS[n], n).toBeDefined();
   });
 
   it('Rarity struts into range for The Critique', async () => {

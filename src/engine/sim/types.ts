@@ -279,6 +279,10 @@ export interface CAwakening {
   superFreeze: number;
   invuln: number;
   auraColor: string;
+  /** Render-only body scale while awakened, or null. */
+  bodyScale: [number, number] | null;
+  /** Render-only extras while awakened (caption over the head, jawline colour). */
+  look: { text: string; textColor: string; jaw: string } | null;
 }
 
 export interface CompiledCharacter {

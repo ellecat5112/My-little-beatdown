@@ -489,6 +489,8 @@ export function compileCharacter(
       superFreeze: (a.superFreeze ?? 40) | 0,
       invuln: (a.invulnFrames ?? 30) | 0,
       auraColor: a.auraColor ?? '#ffd34d',
+      look: a.look ? { text: a.look.text ?? '', textColor: a.look.textColor ?? '#ffffff', jaw: a.look.jaw ?? '' } : null,
+      bodyScale: a.bodyScale ? [Math.max(0.25, Math.min(3, a.bodyScale[0])), Math.max(0.25, Math.min(3, a.bodyScale[1]))] : null,
     };
   }
 

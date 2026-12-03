@@ -13,19 +13,19 @@
  */
 import { fpToPx } from '../core/fixed';
 import { clamp01, easeOut, lerp, type CineEnv, type Cinematic } from './cineKit';
-import { drawText } from './font';
+import { drawText, textWidth } from './font';
 import { VW } from './screen';
 
-const TAU = Math.PI * 2;
-const easeIn = (t: number) => t * t;
+export const TAU = Math.PI * 2;
+export const easeIn = (t: number) => t * t;
 
 /** Stable pseudo-random number in [0, 1) for index i (no flicker between frames). */
-function hash(i: number): number {
+export function hash(i: number): number {
   const s = Math.sin(i * 127.1 + 311.7) * 43758.5453;
   return s - Math.floor(s);
 }
 
-interface Spot {
+export interface Spot {
   /** Attacker x (stage px). */
   a: number;
   /** Victim x. */
@@ -34,19 +34,19 @@ interface Spot {
   dir: number;
 }
 
-function spot(e: CineEnv): Spot {
+export function spot(e: CineEnv): Spot {
   const a = fpToPx(e.self.x);
   const dir = e.self.facing;
   const v = e.target ? fpToPx(e.target.x) : a + dir * 80;
   return { a, v, dir };
 }
 
-const gore = (e: CineEnv) => e.vfx.settings.gore;
+export const gore = (e: CineEnv) => e.vfx.settings.gore;
 const SOFT = ['#ffe066', '#ff7ac8', '#7ae0ff', '#ffffff', '#c08aff'];
 const BLOOD = ['#c80018', '#e01020', '#900010', '#ff2a3a'];
 
 /** Blood spray (or sparkles with gore off). */
-function bleed(e: CineEnv, x: number, y: number, n: number, force = 2, up = 1.5): void {
+export function bleed(e: CineEnv, x: number, y: number, n: number, force = 2, up = 1.5): void {
   const cols = gore(e) ? BLOOD : SOFT;
   for (let i = 0; i < n; i++) {
     const ang = Math.random() * TAU;
@@ -56,46 +56,46 @@ function bleed(e: CineEnv, x: number, y: number, n: number, force = 2, up = 1.5)
 }
 
 /** Grey ash drifting up and away. */
-function ash(e: CineEnv, x: number, y: number, n: number, wind = 0.6): void {
+export function ash(e: CineEnv, x: number, y: number, n: number, wind = 0.6): void {
   for (let i = 0; i < n; i++) {
     const c = ['#3a3430', '#5a524c', '#8a8078', '#221c1a'][i % 4]!;
     e.vfx.puff(x + (Math.random() - 0.5) * 22, y - Math.random() * 30, wind * Math.random() + (Math.random() - 0.5) * 0.4, -0.2 - Math.random() * 0.8, c, 40 + ((Math.random() * 30) | 0), 2, -0.005);
   }
 }
 
-function flame(e: CineEnv, x: number, y: number, n: number): void {
+export function flame(e: CineEnv, x: number, y: number, n: number): void {
   for (let i = 0; i < n; i++) {
     const c = ['#ffe066', '#ff9a2a', '#ff4a1a', '#ffffff'][i % 4]!;
     e.vfx.puff(x + (Math.random() - 0.5) * 20, y - Math.random() * 30, (Math.random() - 0.5) * 0.6, -0.6 - Math.random() * 1.2, c, 18 + ((Math.random() * 10) | 0), 2, -0.02);
   }
 }
 
-function flashScreen(e: CineEnv, frames: number, color = '#ffffff'): void {
+export function flashScreen(e: CineEnv, frames: number, color = '#ffffff'): void {
   e.vfx.screenFlashColor = color;
   e.vfx.screenFlash = Math.max(e.vfx.screenFlash, Math.round((frames * e.vfx.settings.flash) / 1000));
 }
 
-function disc(g: CanvasRenderingContext2D, x: number, y: number, r: number, color: string): void {
+export function disc(g: CanvasRenderingContext2D, x: number, y: number, r: number, color: string): void {
   g.fillStyle = color;
   g.beginPath();
   g.arc(Math.round(x) + 0.5, Math.round(y) + 0.5, Math.max(0.5, r), 0, TAU);
   g.fill();
 }
 
-function oval(g: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, color: string, rot = 0): void {
+export function oval(g: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, color: string, rot = 0): void {
   g.fillStyle = color;
   g.beginPath();
   g.ellipse(Math.round(x) + 0.5, Math.round(y) + 0.5, Math.max(0.5, rx), Math.max(0.5, ry), rot, 0, TAU);
   g.fill();
 }
 
-function rect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string): void {
+export function rect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string): void {
   g.fillStyle = color;
   g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 }
 
 /** A character sprite (any of its frames) in a palette, feet at stage x,y. */
-function drawChar(e: CineEnv, sprite: string, x: number, y: number, facing: number, palette = 'default', alpha = 1, rot = 0): void {
+export function drawChar(e: CineEnv, sprite: string, x: number, y: number, facing: number, palette = 'default', alpha = 1, rot = 0): void {
   const img = e.sprites.get(e.char, sprite, { kind: 'palette', id: palette });
   if (!img) return;
   const [pvx, pvy] = e.sprites.pivot(e.char, sprite);
@@ -396,20 +396,19 @@ function dragon(g: CanvasRenderingContext2D, hx: number, hy: number, dir: number
   g.fill();
 }
 
+/** Dragon fire, outside in (red) and Spike's green fire. */
+export const FIRE = ['#a01010', '#ff4a1a', '#ff9a2a', '#ffe066', '#ffffff'];
+export const GREEN_FIRE = ['#0a5a1a', '#1aa83a', '#40e060', '#b0ff90', '#ffffff'];
+
 /** Fire breath from (x0,y0) to (x1,y1), layered and flickering. */
-function fireBreath(g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, width: number, t: number): void {
+export function fireBreath(g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, width: number, t: number, colors = FIRE): void {
   const ang = Math.atan2(y1 - y0, x1 - x0);
   const len = Math.hypot(x1 - x0, y1 - y0);
   g.save();
   g.translate(x0, y0);
   g.rotate(ang);
-  const layers: Array<[string, number]> = [
-    ['#a01010', 1],
-    ['#ff4a1a', 0.8],
-    ['#ff9a2a', 0.6],
-    ['#ffe066', 0.38],
-    ['#ffffff', 0.16],
-  ];
+  const widths = [1, 0.8, 0.6, 0.38, 0.16];
+  const layers: Array<[string, number]> = colors.map((c, i) => [c, widths[i] ?? 0.16]);
   for (const [c, wk] of layers) {
     g.fillStyle = c;
     g.beginPath();
@@ -602,8 +601,8 @@ function gown(g: CanvasRenderingContext2D, x: number, gy: number, dir: number, t
   g.restore();
 }
 
-function speech(g: CanvasRenderingContext2D, text: string, x: number, y: number, color = '#ffffff'): void {
-  const w = text.length * 4 + 8;
+export function speech(g: CanvasRenderingContext2D, text: string, x: number, y: number, color = '#ffffff'): void {
+  const w = textWidth(text) + 8;
   rect(g, x - w / 2, y - 6, w, 11, '#ffffff');
   rect(g, x - w / 2 + 1, y - 5, w - 2, 9, '#2a1a3a');
   drawText(g, text, x, y - 3, { color, align: 'center' });

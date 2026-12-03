@@ -520,7 +520,16 @@ export class MatchRenderer {
     if (invulnBlink) g.globalAlpha = 0.6;
     const shakeX = f.hitstop > 0 && (f.hitstun > 0 || f.blockstun > 0) ? (w.frame % 2 ? 1 : -1) : 0;
     const [pvx, pvy] = this.sprites.framePivot(c, fr);
-    const sq = fx?.squash;
+    let sq = fx?.squash;
+    const grow = awakened ? c.awakening!.bodyScale : null;
+    if (grow) {
+      // Grow into the new body over the first 24 frames (a timed awakening counts down).
+      const t = f.awakened < 0 ? 1 : Math.max(0, Math.min(1, (c.awakening!.duration - f.awakened) / 24));
+      const k = 1 - (1 - t) * (1 - t);
+      const gx = 1 + (grow[0] - 1) * k;
+      const gy = 1 + (grow[1] - 1) * k;
+      sq = sq ? [sq[0] * gx, sq[1] * gy] : [gx, gy];
+    }
     const xform = !!(sq || fx?.rot);
     if (xform) {
       const ox = this.sx(px);
@@ -542,6 +551,31 @@ export class MatchRenderer {
     }
     if (xform) g.restore();
     g.globalAlpha = 1;
+    if (awakened && c.awakening!.look && !xform) this.drawAwakenLook(g, c, f, px, py);
+  }
+
+  /** Awakening extras: a sharp jawline at the head anchor and a caption floating over the head now and then. */
+  private drawAwakenLook(g: CanvasRenderingContext2D, c: CompiledCharacter, f: FighterState, px: number, py: number): void {
+    const look = c.awakening!.look!;
+    const head = (c.sprite.type === 'sheet' && c.sprite.anchors?.head) || [12, -34];
+    const hx = px + f.facing * head[0]!;
+    const hy = py + head[1]!;
+    if (look.jaw && f.state < MOVE_BASE && f.hitstun === 0) {
+      g.strokeStyle = look.jaw;
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(this.sx(hx - f.facing * 5) + 0.5, this.sy(hy + 5) + 0.5);
+      g.lineTo(this.sx(hx + f.facing * 3) + 0.5, this.sy(hy + 9) + 0.5);
+      g.lineTo(this.sx(hx + f.facing * 8) + 0.5, this.sy(hy + 6) + 0.5);
+      g.stroke();
+    }
+    const cyc = (c.awakening!.duration > 0 ? Math.abs(c.awakening!.duration - f.awakened) : Math.floor(this.timeSec * 60)) % 150;
+    if (look.text && cyc < 70) {
+      const rise = cyc / 70;
+      g.globalAlpha = Math.min(1, (1 - rise) * 3);
+      drawText(g, look.text, this.sx(px), this.sy(py - 52 - rise * 10), { color: look.textColor, align: 'center' });
+      g.globalAlpha = 1;
+    }
   }
 
   private blit(g: CanvasRenderingContext2D, img: HTMLCanvasElement, x: number, y: number, facing: number, pivotX: number, pivotY: number, offX: number, offY: number): void {

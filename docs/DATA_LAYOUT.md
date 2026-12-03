@@ -184,7 +184,9 @@ bake so the generated copy is skipped or overwritten.
   (`src/engine/render/cinematics.ts`), e.g. `spikeGrowth`, `friendshipBlast`.
   The Mane 6 supers live in `cineMane.ts`: `ajTree`, `ajBarrage`,
   `rarityGown`, `rarityCritique`, `flutterBear`, `flutterHorde`,
-  `pinkieBalloons`, `pinkieTank`, `dashRainboom`, `dashTornado`. Each one's
+  `pinkieBalloons`, `pinkieTank`, `dashRainboom`, `dashTornado`; Spike's and
+  Derpy's in `cineFriends.ts`: `spikeScroll`, `spikeDragon`, `derpyVolcano`,
+  `derpyMuffin`. Each one's
   hold time must match its `*_cine` state's `throw.holdFrames` (a test checks).
   Cutscenes can hide, move, spin, squash or tint either fighter; blood and
   smears follow the Cutscene Gore setting (Settings > Accessibility).
@@ -231,6 +233,11 @@ When several commands match, the higher priority wins.
 - Triggers: `meter`, `lowHp` (`thresholdPercent`) or `stacks`.
 - `durationFrames: 0` makes it last the rest of the round.
 - `stateOverrides` swaps moves while awakened.
+- `bodyScale: [x, y]` (visual only) draws the fighter wider/taller while
+  awakened, growing in over the first 24 frames (Spike's Greed Mode).
+- `look: { text?, textColor?, jaw? }` (visual only) floats a caption over the
+  head now and then and draws a sharp jawline at the `head` anchor (Derpy's
+  Locked In: `"*mewing*"`).
 - `palette` must name one of the character's own palettes. The validator
   checks this.
 

@@ -13,6 +13,7 @@
  */
 import { fpToPx } from '../core/fixed';
 import { beam, clamp01, drawCell, easeOut, lerp, type CineEnv, type Cinematic } from './cineKit';
+import { FRIEND_CINEMATICS } from './cineFriends';
 import { MANE_CINEMATICS } from './cineMane';
 
 export type { CineEnv, Cinematic, FighterFx } from './cineKit';
@@ -300,4 +301,5 @@ export const CINEMATICS: Record<string, Cinematic> = {
   spikeGrowth,
   friendshipBlast,
   ...MANE_CINEMATICS,
+  ...FRIEND_CINEMATICS,
 };

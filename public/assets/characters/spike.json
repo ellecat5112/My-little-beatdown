@@ -3,7 +3,7 @@
   "id": "spike",
   "name": "Spike",
   "title": "Number One Assistant",
-  "description": "A small dragon with a big appetite: green dragonfire, tossed rubies and a spinning tail. Small hurtbox, short reach, huge heart.",
+  "description": "Twilight's number one assistant and the group's scribe: claws, tail and green fire. Get greedy and he grows into a full-grown dragon.",
   "extends": "base_pony",
   "groups": [
     "friends",
@@ -215,7 +215,7 @@
     },
     {
       "id": "greed",
-      "name": "Greed Growth (Awakened)",
+      "name": "Greed Mode (Awakened)",
       "accent": "#ff4040",
       "map": {
         "#c48cc8": "#a04aa0",
@@ -463,6 +463,217 @@
             0,
             0
           ]
+        }
+      ]
+    },
+    "a_sp_scroll": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              220,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              220,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              220,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_sp_scroll_cine": {
+      "frames": [
+        {
+          "sprite": "throw0",
+          "ticks": 22,
+          "sfx": "shimmer",
+          "camera": {
+            "zoom": 1.3,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 12,
+          "sfx": "whoosh",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "stand",
+          "ticks": 46,
+          "sfx": "rip",
+          "camera": {
+            "zoom": 1.3,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "super0",
+          "ticks": 16,
+          "camera": {
+            "zoom": 1.3,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "breath",
+          "ticks": 44,
+          "sfx": "sizzle",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "stand",
+          "ticks": 18,
+          "sfx": "crunch"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_sp_rampage": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              300,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              300,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              300,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_sp_rampage_cine": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 12,
+          "sfx": "roar",
+          "camera": {
+            "zoom": 1.3,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "super0",
+          "ticks": 32,
+          "sfx": "rumble",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "stand",
+          "ticks": 16,
+          "sfx": "thud"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 26,
+          "sfx": "crack"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 26,
+          "sfx": "rip"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 24,
+          "sfx": "boom"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 24,
+          "sfx": "crunch"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 34,
+          "sfx": "sizzle"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 22,
+          "sfx": "boom"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 16,
+          "sfx": "roar"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 24
         }
       ]
     }
@@ -738,6 +949,90 @@
           "shake": 2
         }
       ]
+    },
+    "sp_scroll": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_sp_scroll",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "sp_scroll_cine"
+      }
+    },
+    "sp_scroll_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_sp_scroll_cine",
+      "invuln": [
+        0,
+        192
+      ],
+      "cinematic": "spikeScroll",
+      "throw": {
+        "techWindow": 0,
+        "damage": 330,
+        "launch": [
+          1.2,
+          3.4
+        ],
+        "holdFrames": 170,
+        "hold": "inPlace"
+      }
+    },
+    "sp_rampage": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_sp_rampage",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 30,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "sp_rampage_cine"
+      }
+    },
+    "sp_rampage_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_sp_rampage_cine",
+      "invuln": [
+        0,
+        266
+      ],
+      "cinematic": "spikeDragon",
+      "throw": {
+        "techWindow": 0,
+        "damage": 420,
+        "launch": [
+          2,
+          5.4
+        ],
+        "holdFrames": 222,
+        "hold": "inPlace"
+      }
     }
   },
   "commands": [
@@ -774,28 +1069,38 @@
       "state": "sp_rush"
     },
     {
-      "name": "Dragonfire Blast",
+      "name": "Dragon Rampage",
       "input": "236S",
-      "state": "sp_bigfire"
+      "state": "sp_rampage",
+      "requiresAwakening": true
+    },
+    {
+      "name": "Take a Letter",
+      "input": "236S",
+      "state": "sp_scroll"
     }
   ],
   "awakening": {
-    "name": "Greed Growth",
-    "description": "Spend 1.5 bars: 9s of +25% damage and much heavier weight.",
+    "name": "Greed Mode",
+    "description": "Spend 1.5 bars: 10s of greed. Spike grows taller and buffer, hits 25% harder, weighs a ton, and his Super becomes Dragon Rampage.",
     "mode": "install",
     "trigger": {
       "type": "meter",
       "resource": "meter",
       "cost": 1500
     },
-    "durationFrames": 540,
+    "durationFrames": 600,
     "palette": "greed",
     "statOverrides": {
-      "weight": 130,
+      "weight": 135,
       "walkSpeed": 1.3
     },
     "damageMultiplier": 1.25,
-    "auraColor": "#ff4040"
+    "auraColor": "#ff4040",
+    "bodyScale": [
+      1.22,
+      1.4
+    ]
   },
   "cpu": {
     "pokes": [
@@ -813,8 +1118,8 @@
     "combos": [
       [
         "5L",
-        "5M",
-        "sp_fire"
+        "sp_tc1",
+        "sp_tc2"
       ],
       [
         "2L",
