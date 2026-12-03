@@ -11,9 +11,22 @@
   ],
   "lockedByDefault": true,
   "unlockCost": 1000,
-  "radar": { "power": 3, "speed": 3, "range": 3, "defense": 4, "technique": 2 },
-  "stats": { "maxHp": 1040 },
-  "sprite": {"type": "sheet", "atlas": "equestria", "prefix": "derpy.", "emblem": "derpy.mark"},
+  "radar": {
+    "power": 3,
+    "speed": 3,
+    "range": 3,
+    "defense": 4,
+    "technique": 2
+  },
+  "stats": {
+    "maxHp": 1040
+  },
+  "sprite": {
+    "type": "sheet",
+    "atlas": "equestria",
+    "prefix": "derpy.",
+    "emblem": "derpy.mark"
+  },
   "palettes": [
     {
       "id": "default",
@@ -36,25 +49,182 @@
       "id": "supercharged",
       "name": "Muffin Rush (Awakened)",
       "accent": "#ffffff",
-      "map": { "#e9d798": "#e0e4f0", "#c9a62c": "#a8acbc", "#945b07": "#d8b830", "#cb7d0a": "#fff080", "#0080ff": "#e0c040" }
+      "map": {
+        "#e9d798": "#e0e4f0",
+        "#c9a62c": "#a8acbc",
+        "#945b07": "#d8b830",
+        "#cb7d0a": "#fff080",
+        "#0080ff": "#e0c040"
+      }
     }
   ],
   "animations": {
     "p_bolt": {
       "loop": true,
       "frames": [
-        { "sprite": "fx.muffin", "ticks": 60 }
+        {
+          "sprite": "fx.muffin",
+          "ticks": 60
+        }
       ]
     },
     "p_skybolt": {
       "loop": true,
       "frames": [
-        { "sprite": "fx.muffin", "ticks": 60 }
+        {
+          "sprite": "fx.muffin",
+          "ticks": 60
+        }
+      ]
+    },
+    "a_dp_tc1": {
+      "frames": [
+        {
+          "sprite": "jabW",
+          "ticks": 3
+        },
+        {
+          "sprite": "strike1",
+          "ticks": 3,
+          "hit": [
+            [
+              12,
+              -36,
+              22,
+              16
+            ]
+          ],
+          "sfx": "hit_medium"
+        },
+        {
+          "sprite": "strike0",
+          "ticks": 11
+        }
+      ]
+    },
+    "a_dp_tc2": {
+      "frames": [
+        {
+          "sprite": "stomp0",
+          "ticks": 10
+        },
+        {
+          "sprite": "stomp2",
+          "ticks": 4,
+          "hit": [
+            [
+              0,
+              -24,
+              44,
+              24
+            ]
+          ],
+          "vfx": "quake",
+          "sfx": "hit_heavy"
+        },
+        {
+          "sprite": "knockdown",
+          "ticks": 16
+        },
+        {
+          "sprite": "rise0",
+          "ticks": 8
+        }
       ]
     }
   },
   "commands": [
-    { "name": "Muffin Toss", "input": "236L", "state": "hb_bolt" },
-    { "name": "Muffin Shower", "input": "236S", "state": "hb_storm" }
-  ]
+    {
+      "name": "Muffin Bonk",
+      "input": "M",
+      "state": "dp_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Crash Landing",
+      "input": "H",
+      "state": "dp_tc2",
+      "chainOnly": true
+    },
+    {
+      "name": "Muffin Toss",
+      "input": "236L",
+      "state": "hb_bolt"
+    },
+    {
+      "name": "Muffin Shower",
+      "input": "236S",
+      "state": "hb_storm"
+    }
+  ],
+  "states": {
+    "5L": {
+      "kind": "normal",
+      "posture": "stand",
+      "anim": "a_5L",
+      "chain": [
+        "dp_tc1",
+        "5L",
+        "5M",
+        "2L",
+        "2M"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 30,
+        "hitstun": 12,
+        "blockstun": 8,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1.6,
+        "spark": "light"
+      }
+    },
+    "dp_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_dp_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "dp_tc2"
+      ],
+      "hit": {
+        "damage": 42,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1,
+        "spark": "medium"
+      }
+    },
+    "dp_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_dp_tc2",
+      "cancels": [
+        "super"
+      ],
+      "hit": {
+        "damage": 100,
+        "hitstun": 26,
+        "blockstun": 14,
+        "hitstop": 12,
+        "guard": "mid",
+        "launch": [
+          2,
+          4.4
+        ],
+        "knockdown": "hard",
+        "shake": 7,
+        "spark": "heavy"
+      }
+    }
+  }
 }

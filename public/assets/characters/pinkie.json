@@ -11,56 +11,118 @@
   ],
   "lockedByDefault": false,
   "unlockCost": 0,
-  "radar": { "power": 3, "speed": 4, "range": 3, "defense": 3, "technique": 5 },
-  "stats": { "maxHp": 1000, "walkSpeed": 1.6, "jumpVelocity": 6.0, "gravity": 0.31, "airJumps": 1 },
+  "radar": {
+    "power": 3,
+    "speed": 4,
+    "range": 3,
+    "defense": 3,
+    "technique": 5
+  },
+  "stats": {
+    "maxHp": 1000,
+    "walkSpeed": 1.6,
+    "jumpVelocity": 6.0,
+    "gravity": 0.31,
+    "airJumps": 1
+  },
   "sprite": {
     "type": "sheet",
     "atlas": "equestria",
     "prefix": "pinkie.",
     "emblem": "pinkie.mark",
-    "anchors": { "head": [12, -36], "horn": [16, -46], "magic": "#ff8ad8" },
+    "anchors": {
+      "head": [
+        12,
+        -36
+      ],
+      "horn": [
+        16,
+        -46
+      ],
+      "magic": "#ff8ad8"
+    },
     "derive": {
       "bounce0": {
         "from": "stand",
         "ops": [
-          { "op": "legs", "rows": 10 },
-          { "op": "scale", "x": 1.15, "y": 0.9 }
+          {
+            "op": "legs",
+            "rows": 10
+          },
+          {
+            "op": "scale",
+            "x": 1.15,
+            "y": 0.9
+          }
         ]
       },
       "bounce1": {
         "from": "walk2",
         "ops": [
-          { "op": "scale", "x": 0.9, "y": 1.15 },
-          { "op": "rotate", "deg": -15 }
+          {
+            "op": "scale",
+            "x": 0.9,
+            "y": 1.15
+          },
+          {
+            "op": "rotate",
+            "deg": -15
+          }
         ]
       },
       "p_gummy0": {
         "from": "gummy",
         "ops": [
-          { "op": "flipX" }
+          {
+            "op": "flipX"
+          }
         ]
       },
       "p_gummy1": {
         "from": "gummy",
         "ops": [
-          { "op": "flipX" },
-          { "op": "rotate", "deg": -6, "about": "center" }
+          {
+            "op": "flipX"
+          },
+          {
+            "op": "rotate",
+            "deg": -6,
+            "about": "center"
+          }
         ]
       }
     }
   },
   "resources": [
-    { "id": "meter", "name": "Magic", "kind": "meter", "max": 3000, "start": 0, "segments": 3, "color": "#ff8ad8" }
+    {
+      "id": "meter",
+      "name": "Magic",
+      "kind": "meter",
+      "max": 3000,
+      "start": 0,
+      "segments": 3,
+      "color": "#ff8ad8"
+    }
   ],
   "palettes": [
-    { "id": "default", "name": "Sugarcube Pink", "accent": "#ffe066" },
+    {
+      "id": "default",
+      "name": "Sugarcube Pink",
+      "accent": "#ffe066"
+    },
     {
       "id": "nightmare",
       "name": "Nightmare Night",
       "accent": "#ff9020",
       "lockedByDefault": true,
       "unlockCost": 400,
-      "map": { "#ffb7db": "#ff9a40", "#ec88bf": "#e07a20", "#f271ab": "#3a2a3a", "#e91675": "#1a101a", "#ee4893": "#2a1a2a" }
+      "map": {
+        "#ffb7db": "#ff9a40",
+        "#ec88bf": "#e07a20",
+        "#f271ab": "#3a2a3a",
+        "#e91675": "#1a101a",
+        "#ee4893": "#2a1a2a"
+      }
     },
     {
       "id": "mint",
@@ -68,127 +130,425 @@
       "accent": "#80ffc0",
       "lockedByDefault": true,
       "unlockCost": 400,
-      "map": { "#ffb7db": "#c8f8e0", "#ec88bf": "#98e0c0", "#f271ab": "#40c090", "#e91675": "#107050", "#ee4893": "#20a070" }
+      "map": {
+        "#ffb7db": "#c8f8e0",
+        "#ec88bf": "#98e0c0",
+        "#f271ab": "#40c090",
+        "#e91675": "#107050",
+        "#ee4893": "#20a070"
+      }
     },
     {
       "id": "pinkamena",
       "name": "Pinkamena (Awakened)",
       "accent": "#a03050",
-      "map": { "#ffb7db": "#d8a0b8", "#ec88bf": "#b8809a", "#f271ab": "#a05a7a", "#e91675": "#5a1a3a", "#ee4893": "#7a2a4a", "#55aaff": "#5a7aa0" }
+      "map": {
+        "#ffb7db": "#d8a0b8",
+        "#ec88bf": "#b8809a",
+        "#f271ab": "#a05a7a",
+        "#e91675": "#5a1a3a",
+        "#ee4893": "#7a2a4a",
+        "#55aaff": "#5a7aa0"
+      }
     }
   ],
   "animations": {
     "a_balloon": {
       "frames": [
-        { "sprite": "throw0", "ticks": 8 },
-        { "sprite": "throw1", "ticks": 3, "spawn": "balloon", "sfx": "pop" },
-        { "sprite": "throw1", "ticks": 18 }
+        {
+          "sprite": "throw0",
+          "ticks": 8
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 3,
+          "spawn": "balloon",
+          "sfx": "pop"
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 18
+        }
       ]
     },
     "a_cake": {
       "frames": [
-        { "sprite": "throw0", "ticks": 10 },
-        { "sprite": "throw1", "ticks": 3, "spawn": "cake", "sfx": "whoosh" },
-        { "sprite": "throw1", "ticks": 20 }
+        {
+          "sprite": "throw0",
+          "ticks": 10
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 3,
+          "spawn": "cake",
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 20
+        }
       ]
     },
     "a_gummy": {
       "frames": [
-        { "sprite": "crlow0", "ticks": 8 },
-        { "sprite": "crlow1", "ticks": 3, "spawn": "gummy", "sfx": "chomp" },
-        { "sprite": "crlow1", "ticks": 18 }
+        {
+          "sprite": "crlow0",
+          "ticks": 8
+        },
+        {
+          "sprite": "crlow1",
+          "ticks": 3,
+          "spawn": "gummy",
+          "sfx": "chomp"
+        },
+        {
+          "sprite": "crlow1",
+          "ticks": 18
+        }
       ]
     },
     "a_bounce": {
       "frames": [
-        { "sprite": "bounce0", "ticks": 4 },
-        { "sprite": "bounce1", "ticks": 6, "velocity": [1.2, 5.8], "hit": [[-8, -50, 30, 40]], "hitGroup": 0, "sfx": "boing" },
-        { "sprite": "bounce1", "ticks": 6, "hit": [[-8, -54, 30, 40]], "hitGroup": 1 },
-        { "sprite": "fall", "ticks": 18 }
+        {
+          "sprite": "bounce0",
+          "ticks": 4
+        },
+        {
+          "sprite": "bounce1",
+          "ticks": 6,
+          "velocity": [
+            1.2,
+            5.8
+          ],
+          "hit": [
+            [
+              -8,
+              -50,
+              30,
+              40
+            ]
+          ],
+          "hitGroup": 0,
+          "sfx": "boing"
+        },
+        {
+          "sprite": "bounce1",
+          "ticks": 6,
+          "hit": [
+            [
+              -8,
+              -54,
+              30,
+              40
+            ]
+          ],
+          "hitGroup": 1
+        },
+        {
+          "sprite": "fall",
+          "ticks": 18
+        }
       ]
     },
     "a_party": {
       "frames": [
-        { "sprite": "super0", "ticks": 10 },
-        { "sprite": "win0", "ticks": 6, "spawn": "confetti", "sfx": "pop", "vfx": "confetti" },
-        { "sprite": "win1", "ticks": 8, "spawn": "confetti" },
-        { "sprite": "win0", "ticks": 8, "spawn": "confetti" },
-        { "sprite": "win1", "ticks": 24 }
+        {
+          "sprite": "super0",
+          "ticks": 10
+        },
+        {
+          "sprite": "win0",
+          "ticks": 6,
+          "spawn": "confetti",
+          "sfx": "pop",
+          "vfx": "confetti"
+        },
+        {
+          "sprite": "win1",
+          "ticks": 8,
+          "spawn": "confetti"
+        },
+        {
+          "sprite": "win0",
+          "ticks": 8,
+          "spawn": "confetti"
+        },
+        {
+          "sprite": "win1",
+          "ticks": 24
+        }
       ]
     },
     "p_balloon": {
       "loop": true,
       "frames": [
-        { "sprite": "fx.balloon0", "ticks": 10 },
-        { "sprite": "fx.balloon1", "ticks": 10 }
+        {
+          "sprite": "fx.balloon0",
+          "ticks": 10
+        },
+        {
+          "sprite": "fx.balloon1",
+          "ticks": 10
+        }
       ]
     },
     "p_cake": {
       "loop": true,
       "frames": [
-        { "sprite": "fx.cake0", "ticks": 6 },
-        { "sprite": "fx.cake1", "ticks": 6 }
+        {
+          "sprite": "fx.cake0",
+          "ticks": 6
+        },
+        {
+          "sprite": "fx.cake1",
+          "ticks": 6
+        }
       ]
     },
     "p_gummy": {
       "loop": true,
       "frames": [
-        { "sprite": "p_gummy0", "ticks": 8 },
-        { "sprite": "p_gummy1", "ticks": 8 }
+        {
+          "sprite": "p_gummy0",
+          "ticks": 8
+        },
+        {
+          "sprite": "p_gummy1",
+          "ticks": 8
+        }
       ]
     },
     "p_confetti": {
       "loop": true,
       "frames": [
-        { "sprite": "fx.confetti0", "ticks": 3 },
-        { "sprite": "fx.confetti1", "ticks": 3 }
+        {
+          "sprite": "fx.confetti0",
+          "ticks": 3
+        },
+        {
+          "sprite": "fx.confetti1",
+          "ticks": 3
+        }
+      ]
+    },
+    "a_pp_tc1": {
+      "frames": [
+        {
+          "sprite": "jab0",
+          "ticks": 3
+        },
+        {
+          "sprite": "jab1",
+          "ticks": 2,
+          "hit": [
+            [
+              10,
+              -30,
+              20,
+              14
+            ]
+          ]
+        },
+        {
+          "sprite": "jab0",
+          "ticks": 2
+        },
+        {
+          "sprite": "jab1",
+          "ticks": 2,
+          "hit": [
+            [
+              10,
+              -26,
+              20,
+              14
+            ]
+          ],
+          "hitGroup": 1
+        },
+        {
+          "sprite": "jab2",
+          "ticks": 8
+        }
+      ]
+    },
+    "a_pp_tc2": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 8
+        },
+        {
+          "sprite": "super1",
+          "ticks": 4,
+          "hit": [
+            [
+              10,
+              -50,
+              40,
+              50
+            ]
+          ],
+          "vfx": "confetti",
+          "sfx": "hit_heavy"
+        },
+        {
+          "sprite": "win0",
+          "ticks": 18
+        }
+      ]
+    },
+    "a_pp_cannon": {
+      "frames": [
+        {
+          "sprite": "throw0",
+          "ticks": 12
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 4,
+          "spawn": "confetti",
+          "vfx": "confetti",
+          "sfx": "hit_heavy",
+          "velocity": [
+            -2,
+            0
+          ]
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 20,
+          "velocity": [
+            0,
+            0
+          ]
+        }
       ]
     }
   },
   "projectiles": {
     "balloon": {
       "anim": "p_balloon",
-      "speed": [1.5, 0.35],
+      "speed": [
+        1.5,
+        0.35
+      ],
       "life": 150,
       "durability": 1,
-      "spawnOffset": [18, -30],
-      "hitbox": [-6, -8, 12, 14],
-      "hit": { "damage": 40, "hitstun": 16, "blockstun": 10, "hitstop": 4, "guard": "mid", "airLaunch": [1, 2.5], "spark": "light", "sfx": "pop" }
+      "spawnOffset": [
+        18,
+        -30
+      ],
+      "hitbox": [
+        -6,
+        -8,
+        12,
+        14
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 16,
+        "blockstun": 10,
+        "hitstop": 4,
+        "guard": "mid",
+        "airLaunch": [
+          1,
+          2.5
+        ],
+        "spark": "light",
+        "sfx": "pop"
+      }
     },
     "cake": {
       "anim": "p_cake",
-      "speed": [2.6, 3.6],
+      "speed": [
+        2.6,
+        3.6
+      ],
       "gravity": 0.16,
       "life": 120,
       "durability": 1,
-      "spawnOffset": [14, -36],
-      "hitbox": [-8, -6, 16, 12],
-      "hit": { "damage": 55, "hitstun": 18, "blockstun": 12, "hitstop": 6, "guard": "overhead", "spark": "medium", "sfx": "hit_light" }
+      "spawnOffset": [
+        14,
+        -36
+      ],
+      "hitbox": [
+        -8,
+        -6,
+        16,
+        12
+      ],
+      "hit": {
+        "damage": 55,
+        "hitstun": 18,
+        "blockstun": 12,
+        "hitstop": 6,
+        "guard": "overhead",
+        "spark": "medium",
+        "sfx": "hit_light"
+      }
     },
     "gummy": {
       "anim": "p_gummy",
-      "speed": [1.8, 0],
+      "speed": [
+        1.8,
+        0
+      ],
       "life": 120,
       "durability": 1,
-      "spawnOffset": [18, 0],
-      "hitbox": [-16, -12, 32, 12],
-      "hit": { "damage": 45, "hitstun": 18, "blockstun": 12, "hitstop": 6, "guard": "low", "pushback": 1.5, "spark": "light", "sfx": "chomp" }
+      "spawnOffset": [
+        18,
+        0
+      ],
+      "hitbox": [
+        -16,
+        -12,
+        32,
+        12
+      ],
+      "hit": {
+        "damage": 45,
+        "hitstun": 18,
+        "blockstun": 12,
+        "hitstop": 6,
+        "guard": "low",
+        "pushback": 1.5,
+        "spark": "light",
+        "sfx": "chomp"
+      }
     },
     "confetti": {
       "anim": "p_confetti",
-      "speed": [2.4, 0.6],
+      "speed": [
+        2.4,
+        0.6
+      ],
       "life": 50,
       "durability": 3,
-      "spawnOffset": [18, -30],
-      "hitbox": [-14, -14, 28, 28],
+      "spawnOffset": [
+        18,
+        -30
+      ],
+      "hitbox": [
+        -14,
+        -14,
+        28,
+        28
+      ],
       "hit": {
         "damage": 55,
         "hitstun": 24,
         "blockstun": 10,
         "hitstop": 4,
         "guard": "mid",
-        "launch": [0.6, 3.4],
-        "airLaunch": [0.6, 3],
+        "launch": [
+          0.6,
+          3.4
+        ],
+        "airLaunch": [
+          0.6,
+          3
+        ],
         "juggleCost": 0,
         "minDamage": 25,
         "spark": "super",
@@ -197,47 +557,260 @@
     }
   },
   "states": {
-    "pp_balloon": { "kind": "special", "posture": "stand", "anim": "a_balloon", "cancels": [ "super" ] },
-    "pp_cake": { "kind": "special", "posture": "stand", "anim": "a_cake", "cancels": [ "super" ] },
-    "pp_gummy": { "kind": "special", "posture": "stand", "anim": "a_gummy", "cancels": [ "super" ] },
+    "pp_balloon": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_balloon",
+      "cancels": [
+        "super"
+      ]
+    },
+    "pp_cake": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_cake",
+      "cancels": [
+        "super"
+      ]
+    },
+    "pp_gummy": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_gummy",
+      "cancels": [
+        "super"
+      ]
+    },
     "pp_bounce": {
       "kind": "special",
       "posture": "stand",
       "anim": "a_bounce",
-      "invuln": [0, 4],
+      "invuln": [
+        0,
+        4
+      ],
       "physics": "keep",
       "next": "fall",
       "hits": [
-        { "damage": 40, "hitstun": 20, "blockstun": 10, "hitstop": 5, "guard": "mid", "launch": [0.6, 5], "airLaunch": [0.6, 4], "juggleCost": 0, "spark": "light" },
-        { "damage": 50, "hitstun": 24, "blockstun": 12, "hitstop": 8, "guard": "mid", "airLaunch": [1.4, 4], "knockdown": "soft", "spark": "medium" }
+        {
+          "damage": 40,
+          "hitstun": 20,
+          "blockstun": 10,
+          "hitstop": 5,
+          "guard": "mid",
+          "launch": [
+            0.6,
+            5
+          ],
+          "airLaunch": [
+            0.6,
+            4
+          ],
+          "juggleCost": 0,
+          "spark": "light"
+        },
+        {
+          "damage": 50,
+          "hitstun": 24,
+          "blockstun": 12,
+          "hitstop": 8,
+          "guard": "mid",
+          "airLaunch": [
+            1.4,
+            4
+          ],
+          "knockdown": "soft",
+          "spark": "medium"
+        }
       ]
     },
     "pp_party": {
       "kind": "super",
       "posture": "stand",
       "anim": "a_party",
-      "cost": { "resource": "meter", "amount": 1000 },
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
       "superFreeze": 30,
-      "invuln": [0, 14]
+      "invuln": [
+        0,
+        14
+      ]
+    },
+    "5L": {
+      "kind": "normal",
+      "posture": "stand",
+      "anim": "a_5L",
+      "chain": [
+        "pp_tc1",
+        "5L",
+        "5M",
+        "2L",
+        "2M"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 30,
+        "hitstun": 12,
+        "blockstun": 8,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1.6,
+        "spark": "light"
+      }
+    },
+    "pp_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_pp_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "pp_tc2"
+      ],
+      "hits": [
+        {
+          "damage": 22,
+          "hitstun": 15,
+          "blockstun": 10,
+          "hitstop": 5,
+          "guard": "mid",
+          "pushback": 0.4,
+          "spark": "light"
+        },
+        {
+          "damage": 26,
+          "hitstun": 16,
+          "blockstun": 11,
+          "hitstop": 5,
+          "guard": "mid",
+          "pushback": 1,
+          "spark": "medium"
+        }
+      ]
+    },
+    "pp_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_pp_tc2",
+      "cancels": [
+        "super"
+      ],
+      "hit": {
+        "damage": 85,
+        "hitstun": 26,
+        "blockstun": 14,
+        "hitstop": 12,
+        "guard": "mid",
+        "launch": [
+          3.2,
+          5.2
+        ],
+        "knockdown": "hard",
+        "shake": 5,
+        "spark": "heavy"
+      }
+    },
+    "pp_cannon": {
+      "anim": "a_pp_cannon",
+      "kind": "special",
+      "posture": "stand",
+      "cancels": [
+        "super"
+      ]
     }
   },
   "commands": [
-    { "name": "Party Balloon", "input": "236L", "state": "pp_balloon" },
-    { "name": "Cake Toss", "input": "236M", "state": "pp_cake" },
-    { "name": "Gummy Chomp", "input": "214L", "state": "pp_gummy" },
-    { "name": "Pinkie Bounce", "input": "623M", "state": "pp_bounce" },
-    { "name": "Surprise Party", "input": "236S", "state": "pp_party" }
+    {
+      "name": "Hoof Drum",
+      "input": "M",
+      "state": "pp_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Ta-Da!",
+      "input": "M",
+      "state": "pp_tc2",
+      "chainOnly": true
+    },
+    {
+      "name": "Party Balloon",
+      "input": "236L",
+      "state": "pp_balloon"
+    },
+    {
+      "name": "Cake Toss",
+      "input": "236M",
+      "state": "pp_cake"
+    },
+    {
+      "name": "Gummy Chomp",
+      "input": "214L",
+      "state": "pp_gummy"
+    },
+    {
+      "name": "Pinkie Bounce",
+      "input": "623M",
+      "state": "pp_bounce"
+    },
+    {
+      "name": "Party Cannon",
+      "input": "214H",
+      "state": "pp_cannon"
+    },
+    {
+      "name": "Surprise Party",
+      "input": "236S",
+      "state": "pp_party"
+    }
   ],
   "awakening": {
     "name": "Pinkamena",
     "description": "At 25% health: her mane goes flat and she hits 22% harder for the rest of the round.",
     "mode": "install",
-    "trigger": { "type": "lowHp", "thresholdPercent": 25 },
+    "trigger": {
+      "type": "lowHp",
+      "thresholdPercent": 25
+    },
     "durationFrames": 0,
     "palette": "pinkamena",
-    "statOverrides": { "walkSpeed": 1.3, "jumpVelocity": 5.6 },
+    "statOverrides": {
+      "walkSpeed": 1.3,
+      "jumpVelocity": 5.6
+    },
     "damageMultiplier": 1.22,
     "auraColor": "#a03050"
   },
-  "cpu": { "pokes": [ "5M", "pp_gummy" ], "antiAir": [ "pp_bounce" ], "zoning": [ "pp_balloon", "pp_cake" ], "combos": [[ "5L", "5M", "pp_gummy" ], [ "2L", "2M", "pp_bounce" ]] }
+  "cpu": {
+    "pokes": [
+      "5M",
+      "pp_gummy"
+    ],
+    "antiAir": [
+      "pp_bounce"
+    ],
+    "zoning": [
+      "pp_balloon",
+      "pp_cake",
+      "pp_cannon"
+    ],
+    "combos": [
+      [
+        "5L",
+        "5M",
+        "pp_gummy"
+      ],
+      [
+        "2L",
+        "2M",
+        "pp_bounce"
+      ]
+    ]
+  }
 }

@@ -548,10 +548,23 @@ export class MatchScene implements Scene {
     const items: MenuItem[] = [];
     this.ctx.chars.forEach((c, slot) => {
       items.push({ label: `${slot + 1}P ${c.name}`, header: true, color: slot === 0 ? '#ff5a5a' : '#4ab0ff' });
-      for (const cmd of c.commands) {
+      const plain = (cmd: (typeof c.commands)[number]) => notation(cmd.motion, cmd.charge, cmd.buttons, cmd.air);
+      // Target combos read as a route: "M > M > H" from the move that starts them.
+      const route = (cmd: (typeof c.commands)[number], depth = 0): string => {
+        if (!cmd.chainOnly || depth > 6) return plain(cmd);
+        const from = c.states.find((s) => s.chain.includes(cmd.state));
+        const prev = from && c.commands.find((k) => k.state === from.index && (!k.chainOnly || depth < 6));
+        return prev ? `${route(prev, depth + 1)} > ${plain(cmd)}` : plain(cmd);
+      };
+      const ordered = [...c.commands.filter((k) => !k.chainOnly), ...c.commands.filter((k) => k.chainOnly)];
+      for (const cmd of ordered) {
         const st = c.states[cmd.state - 100];
-        if (!st || st.kind === 0) continue;
-        items.push({ label: st.name, value: () => notation(cmd.motion, cmd.charge, cmd.buttons, cmd.air), help: st.requiresAwakening ? 'Awakening only' : undefined });
+        if (!st || (st.kind === 0 && !cmd.chainOnly)) continue;
+        items.push({
+          label: cmd.name,
+          value: () => route(cmd),
+          help: cmd.chainOnly ? 'Target combo: press in sequence on hit or block' : cmd.requiresAwakening ? 'Awakening only' : undefined,
+        });
       }
     });
     this.app.push(new MenuScene(this.app, { title: 'MOVE LIST', items, overlay: true, width: 260 }));

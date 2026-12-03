@@ -110,3 +110,43 @@ describe('Twilight', () => {
     play(ctx, w, [IN_LIGHT], 30);
   });
 });
+
+describe('personal target combos', () => {
+  const ROSTER = ['twilight', 'applejack', 'dash', 'fluttershy', 'pinkie', 'rarity', 'spike', 'crescent', 'honeybolt', 'trixie', 'derpy', 'lightningdust', 'pipp', 'izzy', 'starlight'];
+
+  it.each(ROSTER)('%s: every target combo route connects', async (id) => {
+    const reg = await loadRegistry();
+    const probe = makeCtx(reg, [id, 'applejack'], 'training_grid').chars[0]!;
+    const finals = probe.commands.filter((k) => k.chainOnly && !probe.commands.some((n) => n.chainOnly && probe.states[k.state - MOVE_BASE]!.chain.includes(n.state)));
+    expect(finals.length).toBeGreaterThan(0);
+    for (const fin of finals) {
+      // Walk back to the starting move.
+      const route = [fin];
+      for (let guard = 0; guard < 6; guard++) {
+        const head = route[0]!;
+        const from = probe.states.find((s) => s.chain.includes(head.state));
+        const cmd = from && probe.commands.find((k) => k.state === from.index && (k.chainOnly || !route.includes(k)));
+        if (!cmd) break;
+        route.unshift(cmd);
+        if (!cmd.chainOnly) break;
+      }
+      expect(route[0]!.chainOnly).toBe(false);
+      const { ctx, w } = await match(id);
+      const [me, them] = w.fighters;
+      them!.x = me!.x + 34 * PX;
+      const seen: number[] = [];
+      for (const cmd of route) {
+        const held = cmd.held === 2 ? IN_DOWN : 0;
+        const btn = [IN_LIGHT, IN_MEDIUM, IN_HEAVY].find((b) => cmd.buttons & b) ?? IN_LIGHT;
+        // Press, then wait for the hit (or the move to end).
+        step(ctx, w, [held | btn, 0]);
+        for (let i = 0; i < 40; i++) {
+          if (!seen.includes(me!.state)) seen.push(me!.state);
+          if (me!.landed === 1 && me!.state === cmd.state && me!.hitstop === 0) break;
+          step(ctx, w, [held, 0]);
+        }
+      }
+      expect(seen, `${id}: ${route.map((r) => r.name).join(' > ')}`).toContain(fin.state);
+    }
+  });
+});

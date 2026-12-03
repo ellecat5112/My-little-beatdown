@@ -11,35 +11,214 @@
   ],
   "lockedByDefault": true,
   "unlockCost": 2000,
-  "radar": { "power": 2, "speed": 4, "range": 4, "defense": 3, "technique": 4 },
-  "stats": { "walkSpeed": 1.5 },
-  "sprite": {"type": "sheet", "atlas": "equestria", "prefix": "pipp.", "emblem": "pipp.mark", "cells": {"angel0": "fluttershy.angel0", "angel1": "fluttershy.angel1"}},
+  "radar": {
+    "power": 2,
+    "speed": 4,
+    "range": 4,
+    "defense": 3,
+    "technique": 4
+  },
+  "stats": {
+    "walkSpeed": 1.5
+  },
+  "sprite": {
+    "type": "sheet",
+    "atlas": "equestria",
+    "prefix": "pipp.",
+    "emblem": "pipp.mark",
+    "cells": {
+      "angel0": "fluttershy.angel0",
+      "angel1": "fluttershy.angel1"
+    }
+  },
   "palettes": [
     {
       "id": "default",
       "name": "Zephyr Heights",
       "accent": "#c08aff",
-      "map": { "#fcfa94": "#f8b0d4", "#f0e615": "#e07ab0", "#faabf3": "#a070d8", "#f228e3": "#6a40b0", "#00b0b0": "#5a3ab0" }
+      "map": {
+        "#fcfa94": "#f8b0d4",
+        "#f0e615": "#e07ab0",
+        "#faabf3": "#a070d8",
+        "#f228e3": "#6a40b0",
+        "#00b0b0": "#5a3ab0"
+      }
     },
     {
       "id": "flutterbat",
       "name": "Encore (Awakened)",
       "accent": "#ffe066",
-      "map": { "#fcfa94": "#ffd0e8", "#f0e615": "#f0a0c8", "#faabf3": "#ffe066", "#f228e3": "#e0a020", "#00b0b0": "#a040ff" }
+      "map": {
+        "#fcfa94": "#ffd0e8",
+        "#f0e615": "#f0a0c8",
+        "#faabf3": "#ffe066",
+        "#f228e3": "#e0a020",
+        "#00b0b0": "#a040ff"
+      }
     }
   ],
   "animations": {
     "p_angel": {
       "loop": true,
       "frames": [
-        { "sprite": "fx.note", "ticks": 5 },
-        { "sprite": "fx.heart", "ticks": 5 }
+        {
+          "sprite": "fx.note",
+          "ticks": 5
+        },
+        {
+          "sprite": "fx.heart",
+          "ticks": 5
+        }
+      ]
+    },
+    "a_pi_tc1": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 5
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 3,
+          "hit": [
+            [
+              12,
+              -44,
+              30,
+              26
+            ]
+          ],
+          "vfx": "sparkle",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 12
+        }
+      ]
+    },
+    "a_pi_tc2": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 8
+        },
+        {
+          "sprite": "super1",
+          "ticks": 4,
+          "hit": [
+            [
+              -14,
+              -60,
+              60,
+              60
+            ]
+          ],
+          "vfx": "confetti",
+          "sfx": "hit_heavy"
+        },
+        {
+          "sprite": "win1",
+          "ticks": 16
+        }
       ]
     }
   },
   "commands": [
-    { "name": "Hit Single", "input": "236L", "state": "fs_angel" },
-    { "name": "Spotlight Stare", "input": "214M", "state": "fs_stare" },
-    { "name": "Sold-Out Show", "input": "236S", "state": "fs_stampede" }
-  ]
+    {
+      "name": "Selfie Flash",
+      "input": "M",
+      "state": "pi_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Encore!",
+      "input": "H",
+      "state": "pi_tc2",
+      "chainOnly": true
+    },
+    {
+      "name": "Hit Single",
+      "input": "236L",
+      "state": "fs_angel"
+    },
+    {
+      "name": "Spotlight Stare",
+      "input": "214M",
+      "state": "fs_stare"
+    },
+    {
+      "name": "Sold-Out Show",
+      "input": "236S",
+      "state": "fs_stampede"
+    }
+  ],
+  "states": {
+    "2M": {
+      "kind": "normal",
+      "posture": "crouch",
+      "anim": "a_2M",
+      "chain": [
+        "pi_tc1",
+        "2H",
+        "5H"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 50,
+        "hitstun": 15,
+        "blockstun": 11,
+        "hitstop": 7,
+        "guard": "low",
+        "pushback": 2,
+        "spark": "medium"
+      }
+    },
+    "pi_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_pi_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "pi_tc2"
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 18,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1.6,
+        "spark": "special"
+      }
+    },
+    "pi_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_pi_tc2",
+      "cancels": [
+        "super"
+      ],
+      "hit": {
+        "damage": 85,
+        "hitstun": 26,
+        "blockstun": 14,
+        "hitstop": 11,
+        "guard": "mid",
+        "launch": [
+          3.4,
+          5
+        ],
+        "knockdown": "hard",
+        "shake": 5,
+        "spark": "special"
+      }
+    }
+  }
 }

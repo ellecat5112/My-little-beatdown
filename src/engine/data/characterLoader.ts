@@ -429,8 +429,17 @@ export function compileCharacter(
       chainOnly: !!c.chainOnly,
     };
   });
+  // Chain-only follow-ups nothing chains into (e.g. a parent's target combo
+  // that a variant replaced) are unreachable: drop them.
+  let reachable = commands;
+  for (let pass = 0; pass < 8; pass++) {
+    const live = new Set(reachable.map((c) => c.state));
+    const next = reachable.filter((c) => !c.chainOnly || states.some((s) => live.has(s.index) && s.chain.includes(c.state)));
+    if (next.length === reachable.length) break;
+    reachable = next;
+  }
   // Stable sort by priority (desc).
-  const ordered = commands.map((c, i) => ({ c, i })).sort((a, b) => b.c.priority - a.c.priority || a.i - b.i).map((x) => x.c);
+  const ordered = reachable.map((c, i) => ({ c, i })).sort((a, b) => b.c.priority - a.c.priority || a.i - b.i).map((x) => x.c);
 
   // Awakening
   let awakening: CAwakening | null = null;

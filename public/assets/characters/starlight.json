@@ -141,9 +141,72 @@
           "ticks": 4
         }
       ]
+    },
+    "a_sg_tc1": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 5
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 3,
+          "hit": [
+            [
+              14,
+              -44,
+              30,
+              26
+            ]
+          ],
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 12
+        }
+      ]
+    },
+    "a_sg_tc2": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 10
+        },
+        {
+          "sprite": "super1",
+          "ticks": 4,
+          "hit": [
+            [
+              10,
+              -58,
+              48,
+              58
+            ]
+          ],
+          "vfx": "magicflare",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 18
+        }
+      ]
     }
   },
   "commands": [
+    {
+      "name": "Equalizer Jab",
+      "input": "M",
+      "state": "sg_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Cutie Mark Swap",
+      "input": "H",
+      "state": "sg_tc2",
+      "chainOnly": true
+    },
     {
       "name": "Star Kite",
       "input": "236M",
@@ -235,6 +298,74 @@
         0,
         10
       ]
+    },
+    "5M": {
+      "kind": "normal",
+      "posture": "stand",
+      "anim": "a_5M",
+      "chain": [
+        "sg_tc1",
+        "5H",
+        "2H",
+        "3H"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 50,
+        "hitstun": 16,
+        "blockstun": 12,
+        "hitstop": 7,
+        "guard": "mid",
+        "pushback": 2.4,
+        "spark": "special",
+        "sfx": "hit_magic"
+      }
+    },
+    "sg_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_sg_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "sg_tc2"
+      ],
+      "hit": {
+        "damage": 44,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1.2,
+        "spark": "special"
+      }
+    },
+    "sg_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_sg_tc2",
+      "cancels": [
+        "super"
+      ],
+      "hit": {
+        "damage": 92,
+        "hitstun": 26,
+        "blockstun": 15,
+        "hitstop": 12,
+        "guard": "mid",
+        "launch": [
+          -0.8,
+          5.4
+        ],
+        "knockdown": "hard",
+        "shake": 6,
+        "spark": "special"
+      }
     }
   }
 }

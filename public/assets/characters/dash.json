@@ -11,7 +11,13 @@
   ],
   "lockedByDefault": false,
   "unlockCost": 0,
-  "radar": { "power": 3, "speed": 5, "range": 2, "defense": 2, "technique": 4 },
+  "radar": {
+    "power": 3,
+    "speed": 5,
+    "range": 2,
+    "defense": 2,
+    "technique": 4
+  },
   "stats": {
     "maxHp": 920,
     "weight": 90,
@@ -23,56 +29,114 @@
     "airJumps": 1,
     "airDashes": 1,
     "airDashSpeed": 4.8,
-    "flight": { "mode": "hover", "fuelResource": "wings", "fuelPerFrame": 2, "speed": 1.8, "maxFrames": 90 }
+    "flight": {
+      "mode": "hover",
+      "fuelResource": "wings",
+      "fuelPerFrame": 2,
+      "speed": 1.8,
+      "maxFrames": 90
+    }
   },
   "sprite": {
     "type": "sheet",
     "atlas": "equestria",
     "prefix": "dash.",
     "emblem": "dash.mark",
-    "anchors": { "head": [15, -36], "horn": [18, -46], "magic": "#62cef2" },
+    "anchors": {
+      "head": [
+        15,
+        -36
+      ],
+      "horn": [
+        18,
+        -46
+      ],
+      "magic": "#62cef2"
+    },
     "derive": {
-      "hover": { "from": "fly1" },
+      "hover": {
+        "from": "fly1"
+      },
       "jump": {
         "from": "fly0",
         "ops": [
-          { "op": "rotate", "deg": -8 }
+          {
+            "op": "rotate",
+            "deg": -8
+          }
         ]
       },
       "fall": {
         "from": "fly3",
         "ops": [
-          { "op": "rotate", "deg": 8 }
+          {
+            "op": "rotate",
+            "deg": 8
+          }
         ]
       },
       "rush": {
         "from": "fly2",
         "ops": [
-          { "op": "rotate", "deg": 6, "about": "center" },
-          { "op": "shear", "k": 0.15 }
+          {
+            "op": "rotate",
+            "deg": 6,
+            "about": "center"
+          },
+          {
+            "op": "shear",
+            "k": 0.15
+          }
         ]
       },
       "p_tank": {
         "from": "tank",
         "ops": [
-          { "op": "flipX" }
+          {
+            "op": "flipX"
+          }
         ]
       }
     }
   },
   "resources": [
-    { "id": "meter", "name": "Magic", "kind": "meter", "max": 3000, "start": 0, "segments": 3, "color": "#62cef2" },
-    { "id": "wings", "name": "Wings", "kind": "fuel", "max": 180, "start": 180, "regenPerFrame": 1, "color": "#fcfa94" }
+    {
+      "id": "meter",
+      "name": "Magic",
+      "kind": "meter",
+      "max": 3000,
+      "start": 0,
+      "segments": 3,
+      "color": "#62cef2"
+    },
+    {
+      "id": "wings",
+      "name": "Wings",
+      "kind": "fuel",
+      "max": 180,
+      "start": 180,
+      "regenPerFrame": 1,
+      "color": "#fcfa94"
+    }
   ],
   "palettes": [
-    { "id": "default", "name": "Cloudsdale Blue", "accent": "#ff8000" },
+    {
+      "id": "default",
+      "name": "Cloudsdale Blue",
+      "accent": "#ff8000"
+    },
     {
       "id": "wonderbolt",
       "name": "Wonderbolt Uniform",
       "accent": "#ffd040",
       "lockedByDefault": true,
       "unlockCost": 400,
-      "map": { "#62cef2": "#3a5ad8", "#0f9ac8": "#22388a", "#0b6c8c": "#141f5a", "#fcfa94": "#ffe040" }
+      "map": {
+        "#62cef2": "#3a5ad8",
+        "#0f9ac8": "#22388a",
+        "#0b6c8c": "#141f5a",
+        "#fcfa94": "#ffe040"
+      }
     },
     {
       "id": "shadowbolt",
@@ -80,99 +144,448 @@
       "accent": "#a040ff",
       "lockedByDefault": true,
       "unlockCost": 400,
-      "map": { "#62cef2": "#2a2a3a", "#0f9ac8": "#18181f", "#0b6c8c": "#0c0c12", "#fcfa94": "#c0c0d0", "#ff8000": "#a040ff", "#008000": "#6020c0", "#c5184d": "#4010a0" }
+      "map": {
+        "#62cef2": "#2a2a3a",
+        "#0f9ac8": "#18181f",
+        "#0b6c8c": "#0c0c12",
+        "#fcfa94": "#c0c0d0",
+        "#ff8000": "#a040ff",
+        "#008000": "#6020c0",
+        "#c5184d": "#4010a0"
+      }
     },
     {
       "id": "rainboom",
       "name": "20% Cooler (Awakened)",
       "accent": "#ffffff",
-      "map": { "#62cef2": "#a8ecff", "#0f9ac8": "#4ac8f0", "#0b6c8c": "#2a90c0" }
+      "map": {
+        "#62cef2": "#a8ecff",
+        "#0f9ac8": "#4ac8f0",
+        "#0b6c8c": "#2a90c0"
+      }
     }
   ],
   "animations": {
     "hover": {
       "loop": true,
       "frames": [
-        { "sprite": "fly0", "ticks": 5 },
-        { "sprite": "fly1", "ticks": 5 },
-        { "sprite": "fly2", "ticks": 5 },
-        { "sprite": "fly1", "ticks": 5 }
+        {
+          "sprite": "fly0",
+          "ticks": 5
+        },
+        {
+          "sprite": "fly1",
+          "ticks": 5
+        },
+        {
+          "sprite": "fly2",
+          "ticks": 5
+        },
+        {
+          "sprite": "fly1",
+          "ticks": 5
+        }
       ]
     },
     "airdash": {
       "loop": true,
       "frames": [
-        { "sprite": "rush", "ticks": 60, "hurt": [[-18, -38, 36, 26]] }
+        {
+          "sprite": "rush",
+          "ticks": 60,
+          "hurt": [
+            [
+              -18,
+              -38,
+              36,
+              26
+            ]
+          ]
+        }
       ]
     },
     "a_rush": {
       "frames": [
-        { "sprite": "crouch", "ticks": 6 },
-        { "sprite": "rush", "ticks": 14, "velocity": [6.2, 0], "hit": [[6, -36, 26, 26]], "sfx": "whoosh", "vfx": "rainbow" },
-        { "sprite": "fly3", "ticks": 14, "velocity": [0.5, 0] }
+        {
+          "sprite": "crouch",
+          "ticks": 6
+        },
+        {
+          "sprite": "rush",
+          "ticks": 14,
+          "velocity": [
+            6.2,
+            0
+          ],
+          "hit": [
+            [
+              6,
+              -36,
+              26,
+              26
+            ]
+          ],
+          "sfx": "whoosh",
+          "vfx": "rainbow"
+        },
+        {
+          "sprite": "fly3",
+          "ticks": 14,
+          "velocity": [
+            0.5,
+            0
+          ]
+        }
       ]
     },
     "a_cloudkick": {
       "frames": [
-        { "sprite": "rise0", "ticks": 3 },
-        { "sprite": "airbuck", "ticks": 5, "velocity": [0.8, 5.2], "hit": [[-6, -40, 28, 30]], "hitGroup": 0, "vfx": "wind_burst" },
-        { "sprite": "airbuck", "ticks": 5, "hit": [[-6, -44, 28, 30]], "hitGroup": 1 },
-        { "sprite": "fall", "ticks": 18 }
+        {
+          "sprite": "rise0",
+          "ticks": 3
+        },
+        {
+          "sprite": "airbuck",
+          "ticks": 5,
+          "velocity": [
+            0.8,
+            5.2
+          ],
+          "hit": [
+            [
+              -6,
+              -40,
+              28,
+              30
+            ]
+          ],
+          "hitGroup": 0,
+          "vfx": "wind_burst"
+        },
+        {
+          "sprite": "airbuck",
+          "ticks": 5,
+          "hit": [
+            [
+              -6,
+              -44,
+              28,
+              30
+            ]
+          ],
+          "hitGroup": 1
+        },
+        {
+          "sprite": "fall",
+          "ticks": 18
+        }
       ]
     },
     "a_tank": {
       "frames": [
-        { "sprite": "throw0", "ticks": 9 },
-        { "sprite": "throw1", "ticks": 3, "spawn": "tank", "sfx": "whoosh" },
-        { "sprite": "throw1", "ticks": 18 }
+        {
+          "sprite": "throw0",
+          "ticks": 9
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 3,
+          "spawn": "tank",
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 18
+        }
       ]
     },
     "a_dive": {
       "frames": [
-        { "sprite": "dive", "ticks": 4, "velocity": [0, 0.5] },
-        { "sprite": "dive", "ticks": 30, "velocity": [3.8, -4.8], "hit": [[0, -22, 26, 22]], "vfx": "rainbow" }
+        {
+          "sprite": "dive",
+          "ticks": 4,
+          "velocity": [
+            0,
+            0.5
+          ]
+        },
+        {
+          "sprite": "dive",
+          "ticks": 30,
+          "velocity": [
+            3.8,
+            -4.8
+          ],
+          "hit": [
+            [
+              0,
+              -22,
+              26,
+              22
+            ]
+          ],
+          "vfx": "rainbow"
+        }
       ]
     },
     "a_rainboom": {
       "frames": [
-        { "sprite": "super0", "ticks": 8 },
-        { "sprite": "rush", "ticks": 6, "velocity": [7, 0], "hit": [[4, -40, 30, 34]], "hitGroup": 0, "vfx": "rainbow" },
-        { "sprite": "rush", "ticks": 6, "velocity": [7, 0], "hit": [[4, -40, 30, 34]], "hitGroup": 1, "spawn": "rainboom" },
-        { "sprite": "rush", "ticks": 6, "velocity": [6, 0], "hit": [[4, -40, 30, 34]], "hitGroup": 2 },
-        { "sprite": "fly3", "ticks": 20, "velocity": [0.4, 0] }
+        {
+          "sprite": "super0",
+          "ticks": 8
+        },
+        {
+          "sprite": "rush",
+          "ticks": 6,
+          "velocity": [
+            7,
+            0
+          ],
+          "hit": [
+            [
+              4,
+              -40,
+              30,
+              34
+            ]
+          ],
+          "hitGroup": 0,
+          "vfx": "rainbow"
+        },
+        {
+          "sprite": "rush",
+          "ticks": 6,
+          "velocity": [
+            7,
+            0
+          ],
+          "hit": [
+            [
+              4,
+              -40,
+              30,
+              34
+            ]
+          ],
+          "hitGroup": 1,
+          "spawn": "rainboom"
+        },
+        {
+          "sprite": "rush",
+          "ticks": 6,
+          "velocity": [
+            6,
+            0
+          ],
+          "hit": [
+            [
+              4,
+              -40,
+              30,
+              34
+            ]
+          ],
+          "hitGroup": 2
+        },
+        {
+          "sprite": "fly3",
+          "ticks": 20,
+          "velocity": [
+            0.4,
+            0
+          ]
+        }
       ]
     },
     "p_tank": {
       "loop": true,
       "frames": [
-        { "sprite": "p_tank", "ticks": 60 }
+        {
+          "sprite": "p_tank",
+          "ticks": 60
+        }
       ]
     },
     "p_rainboom": {
       "loop": true,
       "frames": [
-        { "sprite": "fx.rainbow0", "ticks": 3 },
-        { "sprite": "fx.rainbow1", "ticks": 3 }
+        {
+          "sprite": "fx.rainbow0",
+          "ticks": 3
+        },
+        {
+          "sprite": "fx.rainbow1",
+          "ticks": 3
+        }
+      ]
+    },
+    "a_rd_tc1": {
+      "frames": [
+        {
+          "sprite": "jab0",
+          "ticks": 2
+        },
+        {
+          "sprite": "jab1",
+          "ticks": 2,
+          "hit": [
+            [
+              10,
+              -28,
+              20,
+              14
+            ]
+          ]
+        },
+        {
+          "sprite": "jab2",
+          "ticks": 2,
+          "hit": [
+            [
+              10,
+              -24,
+              22,
+              14
+            ]
+          ],
+          "hitGroup": 1
+        },
+        {
+          "sprite": "jab1",
+          "ticks": 2,
+          "hit": [
+            [
+              10,
+              -30,
+              22,
+              14
+            ]
+          ],
+          "hitGroup": 2
+        },
+        {
+          "sprite": "jab0",
+          "ticks": 8
+        }
+      ]
+    },
+    "a_rd_tc2": {
+      "frames": [
+        {
+          "sprite": "riseM",
+          "ticks": 4
+        },
+        {
+          "sprite": "rise1",
+          "ticks": 4,
+          "hit": [
+            [
+              0,
+              -64,
+              26,
+              40
+            ]
+          ],
+          "velocity": [
+            1,
+            0
+          ],
+          "sfx": "whoosh",
+          "vfx": "rainbow"
+        },
+        {
+          "sprite": "rise1",
+          "ticks": 16
+        }
+      ]
+    },
+    "a_rd_slash": {
+      "frames": [
+        {
+          "sprite": "charge",
+          "ticks": 5
+        },
+        {
+          "sprite": "dash",
+          "ticks": 8,
+          "velocity": [
+            7.5,
+            0
+          ],
+          "push": null,
+          "hit": [
+            [
+              0,
+              -36,
+              30,
+              30
+            ]
+          ],
+          "vfx": "rainbow",
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "stomp2",
+          "ticks": 12,
+          "velocity": [
+            0,
+            0
+          ]
+        }
       ]
     }
   },
   "projectiles": {
     "tank": {
       "anim": "p_tank",
-      "speed": [1.7, 0],
+      "speed": [
+        1.7,
+        0
+      ],
       "life": 160,
       "durability": 2,
-      "spawnOffset": [14, -44],
-      "hitbox": [-16, -14, 32, 26],
-      "hit": { "damage": 40, "hitstun": 18, "blockstun": 12, "hitstop": 5, "guard": "mid", "airLaunch": [1, 2.5], "spark": "medium", "sfx": "hit_earth" }
+      "spawnOffset": [
+        14,
+        -44
+      ],
+      "hitbox": [
+        -16,
+        -14,
+        32,
+        26
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 18,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "mid",
+        "airLaunch": [
+          1,
+          2.5
+        ],
+        "spark": "medium",
+        "sfx": "hit_earth"
+      }
     },
     "rainboom": {
       "anim": "p_rainboom",
-      "speed": [5, 0],
+      "speed": [
+        5,
+        0
+      ],
       "life": 60,
       "durability": 4,
-      "spawnOffset": [24, -26],
-      "hitbox": [-10, -10, 20, 20],
+      "spawnOffset": [
+        24,
+        -26
+      ],
+      "hitbox": [
+        -10,
+        -10,
+        20,
+        20
+      ],
       "trail": true,
       "hit": {
         "damage": 40,
@@ -180,8 +593,14 @@
         "blockstun": 8,
         "hitstop": 3,
         "guard": "mid",
-        "launch": [0.5, 3],
-        "airLaunch": [0.5, 3],
+        "launch": [
+          0.5,
+          3
+        ],
+        "airLaunch": [
+          0.5,
+          3
+        ],
         "juggleCost": 0,
         "minDamage": 20,
         "spark": "special"
@@ -205,7 +624,10 @@
         "hitstop": 9,
         "guard": "mid",
         "pushback": 3.5,
-        "launch": [3.2, 2.5],
+        "launch": [
+          3.2,
+          2.5
+        ],
         "wallBounce": true,
         "knockdown": "soft",
         "spark": "heavy"
@@ -215,42 +637,115 @@
       "kind": "special",
       "posture": "stand",
       "anim": "a_cloudkick",
-      "invuln": [0, 6],
+      "invuln": [
+        0,
+        6
+      ],
       "physics": "keep",
       "next": "fall",
       "hits": [
-        { "damage": 40, "hitstun": 20, "blockstun": 10, "hitstop": 5, "guard": "mid", "launch": [0.4, 5], "airLaunch": [0.4, 4], "juggleCost": 0, "spark": "light" },
-        { "damage": 50, "hitstun": 24, "blockstun": 12, "hitstop": 8, "guard": "mid", "airLaunch": [1.6, 4], "knockdown": "soft", "spark": "medium" }
+        {
+          "damage": 40,
+          "hitstun": 20,
+          "blockstun": 10,
+          "hitstop": 5,
+          "guard": "mid",
+          "launch": [
+            0.4,
+            5
+          ],
+          "airLaunch": [
+            0.4,
+            4
+          ],
+          "juggleCost": 0,
+          "spark": "light"
+        },
+        {
+          "damage": 50,
+          "hitstun": 24,
+          "blockstun": 12,
+          "hitstop": 8,
+          "guard": "mid",
+          "airLaunch": [
+            1.6,
+            4
+          ],
+          "knockdown": "soft",
+          "spark": "medium"
+        }
       ]
     },
-    "rd_tank": { "kind": "special", "posture": "stand", "anim": "a_tank", "cancels": [ "super" ] },
+    "rd_tank": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_tank",
+      "cancels": [
+        "super"
+      ]
+    },
     "rd_dive": {
       "kind": "special",
       "posture": "air",
       "anim": "a_dive",
       "gravity": 0,
       "afterimage": true,
-      "hit": { "damage": 55, "hitstun": 16, "blockstun": 10, "hitstop": 7, "guard": "high", "pushback": 2.5, "spark": "medium" }
+      "hit": {
+        "damage": 55,
+        "hitstun": 16,
+        "blockstun": 10,
+        "hitstop": 7,
+        "guard": "high",
+        "pushback": 2.5,
+        "spark": "medium"
+      }
     },
     "rd_rainboom": {
       "kind": "super",
       "posture": "stand",
       "anim": "a_rainboom",
-      "cost": { "resource": "meter", "amount": 1000 },
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
       "superFreeze": 30,
-      "invuln": [0, 12],
+      "invuln": [
+        0,
+        12
+      ],
       "afterimage": true,
       "friction": 0,
       "hits": [
-        { "damage": 70, "hitstun": 30, "blockstun": 14, "hitstop": 5, "guard": "mid", "pushback": 0.5, "minDamage": 35, "spark": "super" },
-        { "damage": 70, "hitstun": 30, "blockstun": 14, "hitstop": 5, "guard": "mid", "pushback": 0.5, "minDamage": 35, "spark": "super" },
+        {
+          "damage": 70,
+          "hitstun": 30,
+          "blockstun": 14,
+          "hitstop": 5,
+          "guard": "mid",
+          "pushback": 0.5,
+          "minDamage": 35,
+          "spark": "super"
+        },
+        {
+          "damage": 70,
+          "hitstun": 30,
+          "blockstun": 14,
+          "hitstop": 5,
+          "guard": "mid",
+          "pushback": 0.5,
+          "minDamage": 35,
+          "spark": "super"
+        },
         {
           "damage": 120,
           "hitstun": 40,
           "blockstun": 18,
           "hitstop": 14,
           "guard": "mid",
-          "launch": [5, 4],
+          "launch": [
+            5,
+            4
+          ],
           "knockdown": "hard",
           "wallBounce": true,
           "minDamage": 60,
@@ -258,20 +753,176 @@
           "shake": 6
         }
       ]
+    },
+    "5L": {
+      "kind": "normal",
+      "posture": "stand",
+      "anim": "a_5L",
+      "chain": [
+        "rd_tc1",
+        "5L",
+        "5M",
+        "2L",
+        "2M"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 30,
+        "hitstun": 12,
+        "blockstun": 8,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1.6,
+        "spark": "light"
+      }
+    },
+    "rd_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_rd_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "rd_tc2"
+      ],
+      "afterimage": true,
+      "hits": [
+        {
+          "damage": 14,
+          "hitstun": 13,
+          "blockstun": 8,
+          "hitstop": 5,
+          "guard": "mid",
+          "pushback": 0.4,
+          "spark": "light"
+        },
+        {
+          "damage": 14,
+          "hitstun": 13,
+          "blockstun": 8,
+          "hitstop": 5,
+          "guard": "mid",
+          "pushback": 0.4,
+          "spark": "light"
+        },
+        {
+          "damage": 20,
+          "hitstun": 15,
+          "blockstun": 9,
+          "hitstop": 5,
+          "guard": "mid",
+          "pushback": 1,
+          "spark": "medium"
+        }
+      ]
+    },
+    "rd_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_rd_tc2",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "jumpCancel": true,
+      "hit": {
+        "damage": 85,
+        "hitstun": 28,
+        "blockstun": 14,
+        "hitstop": 11,
+        "guard": "mid",
+        "launch": [
+          0.8,
+          6.8
+        ],
+        "juggleCost": 2,
+        "shake": 4,
+        "spark": "heavy"
+      }
+    },
+    "rd_slash": {
+      "anim": "a_rd_slash",
+      "kind": "special",
+      "posture": "stand",
+      "afterimage": true,
+      "friction": 0,
+      "invuln": [
+        3,
+        8
+      ],
+      "cancels": [
+        "super"
+      ],
+      "hit": {
+        "damage": 70,
+        "hitstun": 20,
+        "blockstun": 12,
+        "hitstop": 7,
+        "guard": "mid",
+        "pushback": 0.5,
+        "spark": "heavy",
+        "shake": 3
+      }
     }
   },
   "commands": [
-    { "name": "Rainbow Rush", "input": "236M", "state": "rd_rush" },
-    { "name": "Cloud Kick", "input": "623M", "state": "rd_cloudkick" },
-    { "name": "Tank Drop", "input": "214L", "state": "rd_tank" },
-    { "name": "Dive Bomb", "input": "j.214L", "state": "rd_dive" },
-    { "name": "Sonic Rainboom", "input": "236S", "state": "rd_rainboom" }
+    {
+      "name": "Hoof Flurry",
+      "input": "L",
+      "state": "rd_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Rainbow Uppercut",
+      "input": "H",
+      "state": "rd_tc2",
+      "chainOnly": true
+    },
+    {
+      "name": "Rainbow Rush",
+      "input": "236M",
+      "state": "rd_rush"
+    },
+    {
+      "name": "Cloud Kick",
+      "input": "623M",
+      "state": "rd_cloudkick"
+    },
+    {
+      "name": "Tank Drop",
+      "input": "214L",
+      "state": "rd_tank"
+    },
+    {
+      "name": "Dive Bomb",
+      "input": "j.214L",
+      "state": "rd_dive"
+    },
+    {
+      "name": "Wing Slash",
+      "input": "214M",
+      "state": "rd_slash"
+    },
+    {
+      "name": "Sonic Rainboom",
+      "input": "236S",
+      "state": "rd_rainboom"
+    }
   ],
   "awakening": {
     "name": "20% Cooler",
     "description": "Spend 1.5 bars: 8s of 8-way flight, a triple jump and +20% speed.",
     "mode": "boost",
-    "trigger": { "type": "meter", "resource": "meter", "cost": 1500 },
+    "trigger": {
+      "type": "meter",
+      "resource": "meter",
+      "cost": 1500
+    },
     "durationFrames": 480,
     "palette": "rainboom",
     "statOverrides": {
@@ -279,10 +930,38 @@
       "dashSpeed": 5.4,
       "airJumps": 2,
       "airDashes": 2,
-      "flight": { "mode": "flight", "speed": 2.6, "maxFrames": 240 }
+      "flight": {
+        "mode": "flight",
+        "speed": 2.6,
+        "maxFrames": 240
+      }
     },
     "damageMultiplier": 1.05,
     "auraColor": "#ff8000"
   },
-  "cpu": { "pokes": [ "5M", "rd_rush" ], "antiAir": [ "rd_cloudkick" ], "zoning": [ "rd_tank" ], "combos": [[ "5L", "5M", "rd_rush" ], [ "2L", "2M", "rd_cloudkick" ]] }
+  "cpu": {
+    "pokes": [
+      "5M",
+      "rd_rush",
+      "rd_slash"
+    ],
+    "antiAir": [
+      "rd_cloudkick"
+    ],
+    "zoning": [
+      "rd_tank"
+    ],
+    "combos": [
+      [
+        "5L",
+        "5M",
+        "rd_rush"
+      ],
+      [
+        "2L",
+        "2M",
+        "rd_cloudkick"
+      ]
+    ]
+  }
 }

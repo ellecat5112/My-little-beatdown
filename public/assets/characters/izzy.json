@@ -11,8 +11,20 @@
   ],
   "lockedByDefault": true,
   "unlockCost": 2000,
-  "stats": { "walkSpeed": 1.55 },
-  "sprite": {"type": "sheet", "atlas": "equestria", "prefix": "izzy.", "emblem": "izzy.mark", "cells": {"gem0": "rarity.gem0", "gem1": "rarity.gem1", "gem2": "rarity.gem2"}},
+  "stats": {
+    "walkSpeed": 1.55
+  },
+  "sprite": {
+    "type": "sheet",
+    "atlas": "equestria",
+    "prefix": "izzy.",
+    "emblem": "izzy.mark",
+    "cells": {
+      "gem0": "rarity.gem0",
+      "gem1": "rarity.gem1",
+      "gem2": "rarity.gem2"
+    }
+  },
   "palettes": [
     {
       "id": "default",
@@ -34,21 +46,177 @@
       "id": "glam",
       "name": "Unicycle Sparkle (Awakened)",
       "accent": "#ffffff",
-      "map": { "#ffffff": "#ece4ff", "#c0c0c0": "#c8b8f0", "#1f043c": "#2a3a8a", "#42268a": "#80a0ff", "#6d3ca3": "#c0d8ff", "#409fff": "#c080ff" }
+      "map": {
+        "#ffffff": "#ece4ff",
+        "#c0c0c0": "#c8b8f0",
+        "#1f043c": "#2a3a8a",
+        "#42268a": "#80a0ff",
+        "#6d3ca3": "#c0d8ff",
+        "#409fff": "#c080ff"
+      }
     }
   ],
   "animations": {
     "p_gem": {
       "loop": true,
       "frames": [
-        { "sprite": "fx.star0", "ticks": 3 },
-        { "sprite": "fx.star1", "ticks": 3 }
+        {
+          "sprite": "fx.star0",
+          "ticks": 3
+        },
+        {
+          "sprite": "fx.star1",
+          "ticks": 3
+        }
+      ]
+    },
+    "a_iz_tc1": {
+      "frames": [
+        {
+          "sprite": "jabW",
+          "ticks": 3
+        },
+        {
+          "sprite": "jab1",
+          "ticks": 3,
+          "hit": [
+            [
+              10,
+              -32,
+              22,
+              16
+            ]
+          ]
+        },
+        {
+          "sprite": "jab2",
+          "ticks": 10
+        }
+      ]
+    },
+    "a_iz_tc2": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 9
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 4,
+          "hit": [
+            [
+              12,
+              -52,
+              46,
+              52
+            ]
+          ],
+          "vfx": "rainbow",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 18
+        }
       ]
     }
   },
   "commands": [
-    { "name": "Sparkle Shot", "input": "236L", "state": "ra_gem" },
-    { "name": "Craft Barrage", "input": "236M", "state": "ra_barrage" },
-    { "name": "Treasure Storm", "input": "236S", "state": "ra_gemstorm" }
-  ]
+    {
+      "name": "Bestie Bump",
+      "input": "M",
+      "state": "iz_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Glitter Bomb",
+      "input": "H",
+      "state": "iz_tc2",
+      "chainOnly": true
+    },
+    {
+      "name": "Sparkle Shot",
+      "input": "236L",
+      "state": "ra_gem"
+    },
+    {
+      "name": "Craft Barrage",
+      "input": "236M",
+      "state": "ra_barrage"
+    },
+    {
+      "name": "Treasure Storm",
+      "input": "236S",
+      "state": "ra_gemstorm"
+    }
+  ],
+  "states": {
+    "5M": {
+      "kind": "normal",
+      "posture": "stand",
+      "anim": "a_5M",
+      "chain": [
+        "iz_tc1",
+        "5H",
+        "2H",
+        "3H"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 55,
+        "hitstun": 16,
+        "blockstun": 12,
+        "hitstop": 7,
+        "guard": "mid",
+        "pushback": 2.2,
+        "spark": "medium"
+      }
+    },
+    "iz_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_iz_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "iz_tc2"
+      ],
+      "hit": {
+        "damage": 38,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 0.8,
+        "spark": "medium"
+      }
+    },
+    "iz_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_iz_tc2",
+      "cancels": [
+        "super"
+      ],
+      "hit": {
+        "damage": 88,
+        "hitstun": 26,
+        "blockstun": 14,
+        "hitstop": 11,
+        "guard": "mid",
+        "launch": [
+          3.6,
+          4.6
+        ],
+        "knockdown": "hard",
+        "shake": 5,
+        "spark": "special"
+      }
+    }
+  }
 }

@@ -11,63 +11,131 @@
   ],
   "lockedByDefault": false,
   "unlockCost": 0,
-  "radar": { "power": 3, "speed": 3, "range": 4, "defense": 3, "technique": 5 },
-  "stats": { "maxHp": 960, "walkSpeed": 1.45, "jumpVelocity": 5.6 },
+  "radar": {
+    "power": 3,
+    "speed": 3,
+    "range": 4,
+    "defense": 3,
+    "technique": 5
+  },
+  "stats": {
+    "maxHp": 960,
+    "walkSpeed": 1.45,
+    "jumpVelocity": 5.6
+  },
   "sprite": {
     "type": "sheet",
     "atlas": "equestria",
     "prefix": "rarity.",
     "emblem": "rarity.mark",
-    "anchors": { "head": [12, -37], "horn": [18, -52], "magic": "#60b0ff" },
+    "anchors": {
+      "head": [
+        12,
+        -37
+      ],
+      "horn": [
+        18,
+        -52
+      ],
+      "magic": "#60b0ff"
+    },
     "derive": {
       "faint": {
         "from": "knockdown",
         "ops": [
-          { "op": "glow", "at": "head", "r": 2, "color": "#ffffff" }
+          {
+            "op": "glow",
+            "at": "head",
+            "r": 2,
+            "color": "#ffffff"
+          }
         ]
       },
       "twirl0": {
         "from": "walk2",
         "ops": [
-          { "op": "flipX" },
-          { "op": "rotate", "deg": -10 }
+          {
+            "op": "flipX"
+          },
+          {
+            "op": "rotate",
+            "deg": -10
+          }
         ]
       },
       "twirl1": {
         "from": "walk1",
         "ops": [
-          { "op": "rotate", "deg": -14 }
+          {
+            "op": "rotate",
+            "deg": -14
+          }
         ]
       },
-      "p_gem0": { "from": "gem0" },
-      "p_gem1": { "from": "gem1" },
-      "p_gem2": { "from": "gem2" },
+      "p_gem0": {
+        "from": "gem0"
+      },
+      "p_gem1": {
+        "from": "gem1"
+      },
+      "p_gem2": {
+        "from": "gem2"
+      },
       "p_biggem0": {
         "from": "gem1",
         "ops": [
-          { "op": "scale", "x": 2, "y": 2, "about": "center" }
+          {
+            "op": "scale",
+            "x": 2,
+            "y": 2,
+            "about": "center"
+          }
         ]
       },
       "p_biggem1": {
         "from": "gem2",
         "ops": [
-          { "op": "scale", "x": 2, "y": 2, "about": "center" }
+          {
+            "op": "scale",
+            "x": 2,
+            "y": 2,
+            "about": "center"
+          }
         ]
       }
     }
   },
   "resources": [
-    { "id": "meter", "name": "Magic", "kind": "meter", "max": 3000, "start": 0, "segments": 3, "color": "#60b0ff" }
+    {
+      "id": "meter",
+      "name": "Magic",
+      "kind": "meter",
+      "max": 3000,
+      "start": 0,
+      "segments": 3,
+      "color": "#60b0ff"
+    }
   ],
   "palettes": [
-    { "id": "default", "name": "Carousel Boutique", "accent": "#60b0ff" },
+    {
+      "id": "default",
+      "name": "Carousel Boutique",
+      "accent": "#60b0ff"
+    },
     {
       "id": "couture",
       "name": "Couture Ruby",
       "accent": "#ff4060",
       "lockedByDefault": true,
       "unlockCost": 400,
-      "map": { "#1f043c": "#3a0414", "#42268a": "#a01030", "#6d3ca3": "#e04060", "#362073": "#700c20", "#593186": "#c02040", "#409fff": "#ff4060" }
+      "map": {
+        "#1f043c": "#3a0414",
+        "#42268a": "#a01030",
+        "#6d3ca3": "#e04060",
+        "#362073": "#700c20",
+        "#593186": "#c02040",
+        "#409fff": "#ff4060"
+      }
     },
     {
       "id": "nightmare",
@@ -90,97 +158,349 @@
       "id": "glam",
       "name": "Generosity Glam (Awakened)",
       "accent": "#ffffff",
-      "map": { "#42268a": "#6a4ad0", "#6d3ca3": "#a070f0", "#362073": "#5a3ab8", "#593186": "#8a5ae0", "#c0c0c0": "#e0e0ff" }
+      "map": {
+        "#42268a": "#6a4ad0",
+        "#6d3ca3": "#a070f0",
+        "#362073": "#5a3ab8",
+        "#593186": "#8a5ae0",
+        "#c0c0c0": "#e0e0ff"
+      }
     }
   ],
   "animations": {
     "a_gem": {
       "frames": [
-        { "sprite": "cast0", "ticks": 8 },
-        { "sprite": "cast1", "ticks": 3, "spawn": "gem", "sfx": "magic" },
-        { "sprite": "cast1", "ticks": 16 }
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 3,
+          "spawn": "gem",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 16
+        }
       ]
     },
     "a_barrage": {
       "frames": [
-        { "sprite": "cast0", "ticks": 8 },
-        { "sprite": "cast1", "ticks": 4, "spawn": "gem_small", "sfx": "magic" },
-        { "sprite": "cast1", "ticks": 4, "spawn": "gem_small" },
-        { "sprite": "cast1", "ticks": 4, "spawn": "gem_small" },
-        { "sprite": "cast1", "ticks": 18 }
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 4,
+          "spawn": "gem_small",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 4,
+          "spawn": "gem_small"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 4,
+          "spawn": "gem_small"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 18
+        }
       ]
     },
     "a_faint": {
       "frames": [
-        { "sprite": "faint", "ticks": 4 },
-        { "sprite": "faint", "ticks": 22, "guardPoint": true },
-        { "sprite": "crouch", "ticks": 14 }
+        {
+          "sprite": "faint",
+          "ticks": 4
+        },
+        {
+          "sprite": "faint",
+          "ticks": 22,
+          "guardPoint": true
+        },
+        {
+          "sprite": "crouch",
+          "ticks": 14
+        }
       ]
     },
     "a_counter": {
       "frames": [
-        { "sprite": "twirl1", "ticks": 3 },
-        { "sprite": "strike1", "ticks": 4, "hit": [[10, -40, 26, 24]], "vfx": "sparkle" },
-        { "sprite": "strike0", "ticks": 14 }
+        {
+          "sprite": "twirl1",
+          "ticks": 3
+        },
+        {
+          "sprite": "strike1",
+          "ticks": 4,
+          "hit": [
+            [
+              10,
+              -40,
+              26,
+              24
+            ]
+          ],
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "strike0",
+          "ticks": 14
+        }
       ]
     },
     "a_twirl": {
       "frames": [
-        { "sprite": "twirl0", "ticks": 4 },
-        { "sprite": "twirl1", "ticks": 6, "velocity": [0.4, 4.8], "hit": [[-10, -50, 34, 40]], "hitGroup": 0, "vfx": "sparkle" },
-        { "sprite": "twirl0", "ticks": 6, "hit": [[-10, -54, 34, 40]], "hitGroup": 1 },
-        { "sprite": "fall", "ticks": 18 }
+        {
+          "sprite": "twirl0",
+          "ticks": 4
+        },
+        {
+          "sprite": "twirl1",
+          "ticks": 6,
+          "velocity": [
+            0.4,
+            4.8
+          ],
+          "hit": [
+            [
+              -10,
+              -50,
+              34,
+              40
+            ]
+          ],
+          "hitGroup": 0,
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "twirl0",
+          "ticks": 6,
+          "hit": [
+            [
+              -10,
+              -54,
+              34,
+              40
+            ]
+          ],
+          "hitGroup": 1
+        },
+        {
+          "sprite": "fall",
+          "ticks": 18
+        }
       ]
     },
     "a_gemstorm": {
       "frames": [
-        { "sprite": "super0", "ticks": 10 },
-        { "sprite": "cast1", "ticks": 4, "spawn": "big_gem", "sfx": "magic" },
-        { "sprite": "cast1", "ticks": 30 }
+        {
+          "sprite": "super0",
+          "ticks": 10
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 4,
+          "spawn": "big_gem",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 30
+        }
       ]
     },
     "p_gem": {
       "loop": true,
       "frames": [
-        { "sprite": "p_gem0", "ticks": 3 },
-        { "sprite": "p_gem1", "ticks": 3 },
-        { "sprite": "p_gem2", "ticks": 3 }
+        {
+          "sprite": "p_gem0",
+          "ticks": 3
+        },
+        {
+          "sprite": "p_gem1",
+          "ticks": 3
+        },
+        {
+          "sprite": "p_gem2",
+          "ticks": 3
+        }
       ]
     },
     "p_biggem": {
       "loop": true,
       "frames": [
-        { "sprite": "p_biggem0", "ticks": 4 },
-        { "sprite": "p_biggem1", "ticks": 4 }
+        {
+          "sprite": "p_biggem0",
+          "ticks": 4
+        },
+        {
+          "sprite": "p_biggem1",
+          "ticks": 4
+        }
+      ]
+    },
+    "a_ra_tc1": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 5
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 3,
+          "hit": [
+            [
+              16,
+              -40,
+              36,
+              12
+            ]
+          ],
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 12
+        }
+      ]
+    },
+    "a_ra_tc2": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 9
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 4,
+          "hit": [
+            [
+              14,
+              -46,
+              52,
+              30
+            ]
+          ],
+          "sfx": "whoosh",
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 18
+        }
+      ]
+    },
+    "a_ra_whip": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 10
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 4,
+          "hit": [
+            [
+              18,
+              -10,
+              66,
+              10
+            ]
+          ],
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 18
+        }
       ]
     }
   },
   "projectiles": {
     "gem": {
       "anim": "p_gem",
-      "speed": [4.2, 0],
+      "speed": [
+        4.2,
+        0
+      ],
       "life": 80,
       "durability": 1,
-      "spawnOffset": [22, -44],
-      "hitbox": [-10, -5, 20, 10],
-      "hit": { "damage": 45, "hitstun": 15, "blockstun": 11, "hitstop": 4, "guard": "mid", "pushback": 1.6, "spark": "special", "sfx": "hit_ice" }
+      "spawnOffset": [
+        22,
+        -44
+      ],
+      "hitbox": [
+        -10,
+        -5,
+        20,
+        10
+      ],
+      "hit": {
+        "damage": 45,
+        "hitstun": 15,
+        "blockstun": 11,
+        "hitstop": 4,
+        "guard": "mid",
+        "pushback": 1.6,
+        "spark": "special",
+        "sfx": "hit_ice"
+      }
     },
     "gem_small": {
       "anim": "p_gem",
-      "speed": [5, 0.4],
+      "speed": [
+        5,
+        0.4
+      ],
       "life": 60,
       "durability": 1,
-      "spawnOffset": [22, -40],
-      "hitbox": [-8, -4, 16, 8],
-      "hit": { "damage": 25, "hitstun": 12, "blockstun": 8, "hitstop": 3, "guard": "mid", "juggleCost": 0, "spark": "light", "sfx": "hit_ice" }
+      "spawnOffset": [
+        22,
+        -40
+      ],
+      "hitbox": [
+        -8,
+        -4,
+        16,
+        8
+      ],
+      "hit": {
+        "damage": 25,
+        "hitstun": 12,
+        "blockstun": 8,
+        "hitstop": 3,
+        "guard": "mid",
+        "juggleCost": 0,
+        "spark": "light",
+        "sfx": "hit_ice"
+      }
     },
     "big_gem": {
       "anim": "p_biggem",
-      "speed": [2.4, 0],
+      "speed": [
+        2.4,
+        0
+      ],
       "life": 120,
       "durability": 6,
-      "spawnOffset": [26, -34],
-      "hitbox": [-22, -10, 44, 20],
+      "spawnOffset": [
+        26,
+        -34
+      ],
+      "hitbox": [
+        -22,
+        -10,
+        44,
+        20
+      ],
       "trail": true,
       "hit": {
         "damage": 50,
@@ -188,8 +508,14 @@
         "blockstun": 8,
         "hitstop": 3,
         "guard": "mid",
-        "launch": [0.3, 3],
-        "airLaunch": [0.3, 2.5],
+        "launch": [
+          0.3,
+          3
+        ],
+        "airLaunch": [
+          0.3,
+          2.5
+        ],
         "juggleCost": 0,
         "minDamage": 22,
         "spark": "special",
@@ -198,57 +524,284 @@
     }
   },
   "states": {
-    "ra_gem": { "kind": "special", "posture": "stand", "anim": "a_gem", "cancels": [ "super" ] },
-    "ra_barrage": { "kind": "special", "posture": "stand", "anim": "a_barrage", "cancels": [ "super" ] },
-    "ra_faint": { "kind": "parry", "posture": "stand", "anim": "a_faint", "onGuardPoint": "ra_counter" },
+    "ra_gem": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_gem",
+      "cancels": [
+        "super"
+      ]
+    },
+    "ra_barrage": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_barrage",
+      "cancels": [
+        "super"
+      ]
+    },
+    "ra_faint": {
+      "kind": "parry",
+      "posture": "stand",
+      "anim": "a_faint",
+      "onGuardPoint": "ra_counter"
+    },
     "ra_counter": {
       "kind": "special",
       "posture": "stand",
       "anim": "a_counter",
-      "invuln": [0, 4],
+      "invuln": [
+        0,
+        4
+      ],
       "cancels": [
         "super"
       ],
-      "hit": { "damage": 90, "hitstun": 24, "blockstun": 14, "hitstop": 12, "guard": "mid", "launch": [3, 3], "knockdown": "soft", "spark": "heavy", "sfx": "counter" }
+      "hit": {
+        "damage": 90,
+        "hitstun": 24,
+        "blockstun": 14,
+        "hitstop": 12,
+        "guard": "mid",
+        "launch": [
+          3,
+          3
+        ],
+        "knockdown": "soft",
+        "spark": "heavy",
+        "sfx": "counter"
+      }
     },
     "ra_twirl": {
       "kind": "special",
       "posture": "stand",
       "anim": "a_twirl",
-      "invuln": [0, 6],
+      "invuln": [
+        0,
+        6
+      ],
       "physics": "keep",
       "next": "fall",
       "hits": [
-        { "damage": 40, "hitstun": 20, "blockstun": 10, "hitstop": 5, "guard": "mid", "launch": [0.4, 5], "airLaunch": [0.4, 4], "juggleCost": 0, "spark": "light" },
-        { "damage": 50, "hitstun": 24, "blockstun": 12, "hitstop": 8, "guard": "mid", "airLaunch": [1.6, 4], "knockdown": "soft", "spark": "medium" }
+        {
+          "damage": 40,
+          "hitstun": 20,
+          "blockstun": 10,
+          "hitstop": 5,
+          "guard": "mid",
+          "launch": [
+            0.4,
+            5
+          ],
+          "airLaunch": [
+            0.4,
+            4
+          ],
+          "juggleCost": 0,
+          "spark": "light"
+        },
+        {
+          "damage": 50,
+          "hitstun": 24,
+          "blockstun": 12,
+          "hitstop": 8,
+          "guard": "mid",
+          "airLaunch": [
+            1.6,
+            4
+          ],
+          "knockdown": "soft",
+          "spark": "medium"
+        }
       ]
     },
     "ra_gemstorm": {
       "kind": "super",
       "posture": "stand",
       "anim": "a_gemstorm",
-      "cost": { "resource": "meter", "amount": 1000 },
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
       "superFreeze": 30,
-      "invuln": [0, 10]
+      "invuln": [
+        0,
+        10
+      ]
+    },
+    "5M": {
+      "kind": "normal",
+      "posture": "stand",
+      "anim": "a_5M",
+      "chain": [
+        "ra_tc1",
+        "5H",
+        "2H",
+        "3H"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 55,
+        "hitstun": 16,
+        "blockstun": 12,
+        "hitstop": 7,
+        "guard": "mid",
+        "pushback": 2.2,
+        "spark": "medium"
+      }
+    },
+    "ra_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_ra_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "ra_tc2"
+      ],
+      "hit": {
+        "damage": 42,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1,
+        "spark": "special"
+      }
+    },
+    "ra_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_ra_tc2",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 80,
+        "hitstun": 30,
+        "blockstun": 14,
+        "hitstop": 12,
+        "guard": "mid",
+        "launch": [
+          -1.2,
+          4.2
+        ],
+        "shake": 4,
+        "spark": "special"
+      }
+    },
+    "ra_whip": {
+      "anim": "a_ra_whip",
+      "kind": "special",
+      "posture": "stand",
+      "cancels": [
+        "super"
+      ],
+      "hit": {
+        "damage": 65,
+        "hitstun": 20,
+        "blockstun": 13,
+        "hitstop": 6,
+        "guard": "low",
+        "pushback": 2,
+        "knockdown": "soft",
+        "launch": [
+          1,
+          2
+        ],
+        "spark": "special"
+      }
     }
   },
   "commands": [
-    { "name": "Gem Shot", "input": "236L", "state": "ra_gem" },
-    { "name": "Diamond Barrage", "input": "236M", "state": "ra_barrage" },
-    { "name": "Fainting Couch", "input": "214M", "state": "ra_faint" },
-    { "name": "Elegant Twirl", "input": "623M", "state": "ra_twirl" },
-    { "name": "Gem Storm", "input": "236S", "state": "ra_gemstorm" }
+    {
+      "name": "Needle Point",
+      "input": "M",
+      "state": "ra_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Bolt of Fabric",
+      "input": "H",
+      "state": "ra_tc2",
+      "chainOnly": true
+    },
+    {
+      "name": "Gem Shot",
+      "input": "236L",
+      "state": "ra_gem"
+    },
+    {
+      "name": "Diamond Barrage",
+      "input": "236M",
+      "state": "ra_barrage"
+    },
+    {
+      "name": "Fainting Couch",
+      "input": "214M",
+      "state": "ra_faint"
+    },
+    {
+      "name": "Elegant Twirl",
+      "input": "623M",
+      "state": "ra_twirl"
+    },
+    {
+      "name": "Fabric Whip",
+      "input": "214H",
+      "state": "ra_whip"
+    },
+    {
+      "name": "Gem Storm",
+      "input": "236S",
+      "state": "ra_gemstorm"
+    }
   ],
   "awakening": {
     "name": "Generosity Glam",
     "description": "Spend 1 bar: 10s of +10% damage and 50% more Magic from hits.",
     "mode": "boost",
-    "trigger": { "type": "meter", "resource": "meter", "cost": 1000 },
+    "trigger": {
+      "type": "meter",
+      "resource": "meter",
+      "cost": 1000
+    },
     "durationFrames": 600,
     "palette": "glam",
     "damageMultiplier": 1.1,
     "meterGainMultiplier": 1.5,
     "auraColor": "#a0d0ff"
   },
-  "cpu": { "pokes": [ "5M", "ra_gem" ], "antiAir": [ "ra_twirl" ], "zoning": [ "ra_gem", "ra_barrage" ], "combos": [[ "5L", "5M", "ra_gem" ], [ "2L", "2M", "ra_twirl" ]] }
+  "cpu": {
+    "pokes": [
+      "5M",
+      "ra_gem",
+      "ra_whip"
+    ],
+    "antiAir": [
+      "ra_twirl"
+    ],
+    "zoning": [
+      "ra_gem",
+      "ra_barrage"
+    ],
+    "combos": [
+      [
+        "5L",
+        "5M",
+        "ra_gem"
+      ],
+      [
+        "2L",
+        "2M",
+        "ra_twirl"
+      ]
+    ]
+  }
 }
