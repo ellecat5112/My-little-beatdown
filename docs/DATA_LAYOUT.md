@@ -149,6 +149,10 @@ bake so the generated copy is skipped or overwritten.
 - `velocity`: set on entering the frame (x is forward).
 - `hitGroup`: lets a multi-hit move connect once per group.
 - `spawn`: names a projectile.
+- `telegraph`: boxes drawn as a red "RANGE" warning while the frame shows
+  (presentation only), e.g. the reach of a cinematic grab.
+- `camera`: `{ "zoom": 1.6, "focus": "self" | "target" | "mid" }` pushes the
+  camera in while the frame shows (presentation only).
 - When `hurt` or `push` is left out, the default boxes for the posture are
   used.
 
@@ -170,7 +174,13 @@ bake so the generated copy is skipped or overwritten.
 - `invuln`: an inclusive range of frames.
 - `armorHits`, `superFreeze` and `afterimage` are self-explanatory.
 - `requiresAwakening`: the move only works while awakened.
-- `throw`: `{ techWindow, damage, launch?, holdFrames?, direction? }`.
+- `throw`: `{ techWindow, damage, launch?, holdFrames?, direction?, hold?, anyState?, onGrab? }`.
+  `hold: "inPlace"` leaves the victim where they stood, `anyState` also grabs
+  victims in hitstun or blockstun, and `onGrab` switches the thrower to a
+  cinematic state (which has its own `throw` for the hold time, damage and
+  launch). See Twilight's `tw_spike` / `tw_spike_cine`.
+- `cinematic`: names a scripted cutscene the renderer draws during the state
+  (`src/engine/render/cinematics.ts`), e.g. `spikeGrowth`, `friendshipBlast`.
 
 ### Hit
 
@@ -188,6 +198,12 @@ these additions:
 - `[4]6M`: charge back, then forward.
 - `66`: double tap.
 - `j.L`: in the air.
+
+`"chainOnly": true` makes a command a target-combo follow-up: it only works
+when the previous move lists its state in `chain`, so one button can do
+different things mid-combo (Twilight: M, then M, then H). Projectiles take
+`rehit` (frames between hits on the same target) and `look`
+(`orb`, `star`) as well.
 - `L+M`: two buttons together.
 - `S`: special button.
 - `A`: awaken button.
