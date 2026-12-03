@@ -109,6 +109,28 @@ function drawChar(e: CineEnv, sprite: string, x: number, y: number, facing: numb
   g.restore();
 }
 
+/** A Wonderbolt: Dash's frame in the navy flight suit, ice-blue mane, goggles and a lightning stripe. */
+function wonderbolt(e: CineEnv, sprite: string, x: number, y: number, facing: number): void {
+  drawChar(e, sprite, x, y, facing, 'flightsuit');
+  const { g } = e;
+  const X = (dx: number) => e.sx(x + facing * dx);
+  const Y = (dy: number) => e.sy(y + dy);
+  // Yellow lightning stripe down the flank
+  g.strokeStyle = '#ffd030';
+  g.lineWidth = 2;
+  g.beginPath();
+  g.moveTo(X(-10), Y(-22));
+  g.lineTo(X(-2), Y(-18));
+  g.lineTo(X(-5), Y(-15));
+  g.lineTo(X(6), Y(-12));
+  g.stroke();
+  // Goggles: dark strap, amber lens with a glint
+  rect(g, Math.min(X(9), X(19)), Y(-37), 10, 1, '#2a2a3a');
+  rect(g, Math.min(X(14), X(20)), Y(-38), 6, 4, '#202838');
+  rect(g, Math.min(X(15), X(19)), Y(-37), 4, 2, '#ffb030');
+  rect(g, X(facing > 0 ? 18 : 16), Y(-37), 1, 1, '#ffffff');
+}
+
 // ================================================================== props
 
 function apple(g: CanvasRenderingContext2D, x: number, y: number, r = 3, rot = 0): void {
@@ -1577,9 +1599,9 @@ const dashTornado: Cinematic = {
     if (t < TORNADO.streak) {
       for (let i = 0; i < 4; i++) {
         const p = easeOut(clamp01((t - i * 3) / 18));
-        const x = lerp(a - dir * (220 + i * 30), a - dir * (18 + i * 16), p);
+        const x = lerp(a - dir * (220 + i * 30), a - dir * (24 + i * 26), p);
         const y = -4 - (i % 2) * 6;
-        drawChar(e, p < 1 ? 'dash' : 'stand', x, y, dir, 'wonderbolt');
+        wonderbolt(e, p < 1 ? 'fly2' : 'fly1', x, y - 6, dir);
       }
       if (t >= TORNADO.salute) drawText(g, 'WONDERBOLTS!', e.sx(a - dir * 30), e.sy(-66), { color: '#7ad0ff', align: 'center', scale: 2 });
     }
@@ -1595,10 +1617,11 @@ const dashTornado: Cinematic = {
         const x = left + p * width;
         const y = -14 - i * 10 - Math.sin(p * Math.PI) * 10;
         const trail = goingRight ? -60 : 60;
-        const col = i === 0 ? RAINBOW : ['#2a5ab0', '#3a7ad0', '#ffe066'];
+        const col = i === 0 ? RAINBOW : ['#d4f6ff', '#2c3fa6', '#ffd030'];
         const band = 6 / col.length;
         col.forEach((c, k) => rect(g, e.sx(x + Math.min(0, trail)), e.sy(y - 3 + k * band), Math.abs(trail), Math.ceil(band), c));
-        drawChar(e, 'dash', x, y + 10, goingRight ? 1 : -1, i === 0 ? 'default' : 'wonderbolt');
+        if (i === 0) drawChar(e, 'dash', x, y + 10, goingRight ? 1 : -1);
+        else wonderbolt(e, 'fly2', x, y + 10, goingRight ? 1 : -1);
       }
       if (t % 4 === 0) vfx.puff(v + (Math.random() - 0.5) * 60, -Math.random() * 100, (Math.random() - 0.5) * 4, -1, '#ffffff', 20, 1);
     }

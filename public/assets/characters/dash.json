@@ -139,6 +139,22 @@
       }
     },
     {
+      "id": "flightsuit",
+      "name": "Wonderbolt Flight Suit",
+      "accent": "#ffd040",
+      "lockedByDefault": true,
+      "unlockCost": 600,
+      "map": {
+        "#62cef2": "#2c3fa6",
+        "#0f9ac8": "#1d2c80",
+        "#0b6c8c": "#121b56",
+        "#fcfa94": "#e8fbff",
+        "#008000": "#b8ecff",
+        "#ff8000": "#d4f6ff",
+        "#c5184d": "#8fd6f0"
+      }
+    },
+    {
       "id": "shadowbolt",
       "name": "Shadowbolt",
       "accent": "#a040ff",
