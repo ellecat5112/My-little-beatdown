@@ -13,7 +13,8 @@ import { applyHit, detectHits, removeDeadProjectiles, resolvePushAndBounds, reso
 import { resetFighterForRound, setState, updateFighter } from './fighter';
 import { createStageState, updateStage, updateTransition } from './stage';
 import { CS, PHASE, type FighterState, type MatchContext, type WorldState } from './types';
-import { emit } from './world';
+import { benchForRound, updateTag } from './tag';
+import { emit, onStage } from './world';
 
 const EVENT_KEYS = new Set(['events']);
 
@@ -29,6 +30,7 @@ function newFighter(slot: number, team: number, n: number): FighterState {
     chargeBack: 0, chargeDown: 0, chargeBackLast: 0, chargeBackAge: 255, chargeDownLast: 0, chargeDownAge: 255,
     throwBy: -1, throwTimer: 0, throwTech: 0, throwState: -1, counter: 0, roundWins: 0,
     pendingKnockdown: 0, pendingBounce: 0, hurtAge: 255, wallTimer: 0, maxCombo: 0, damageDealt: 0, lastHitBy: -1, koFlag: false,
+    benched: false, tagCooldown: 0, redHp: 0,
   };
 }
 
@@ -67,15 +69,17 @@ export function startRound(ctx: MatchContext, w: WorldState): void {
   w.slowmo = 0;
   w.projectiles = [];
   w.stage = createStageState(ctx, ctx.stage.initialLayout);
+  benchForRound(ctx, w);
   positionFighters(ctx, w);
   for (const f of w.fighters) resetFighterForRound(ctx, w, f);
   emit(w, 'round', 'intro', -1, 0, 0, w.round);
 }
 
 export function positionFighters(ctx: MatchContext, w: WorldState): void {
-  const n = w.fighters.length;
+  const fs = onStage(w);
+  const n = fs.length;
   const dist = ctx.stage.startDistance;
-  w.fighters.forEach((f, i) => {
+  fs.forEach((f, i) => {
     f.x = n === 1 ? 0 : -(dist >> 1) + Math.trunc((dist * i) / (n - 1));
     f.y = 0;
     f.vx = 0;
@@ -88,7 +92,8 @@ export function step(ctx: MatchContext, w: WorldState, inputs: readonly number[]
   w.frame++;
   w.events = [];
   const fighting = w.phase === PHASE.FIGHT;
-  for (const f of w.fighters) pushInput(f, fighting ? inputs[f.slot] ?? 0 : 0);
+  const controls = ctx.config.controls;
+  for (const f of w.fighters) pushInput(f, fighting && !f.benched ? inputs[controls[f.slot] ?? f.slot] ?? 0 : 0);
 
   if (w.superFreeze > 0) {
     w.superFreeze--;
@@ -103,7 +108,8 @@ export function step(ctx: MatchContext, w: WorldState, inputs: readonly number[]
   }
   if (simulate) {
     const canAct = w.phase === PHASE.FIGHT;
-    for (const f of w.fighters) updateFighter(ctx, w, f, canAct);
+    for (const f of w.fighters) if (!f.benched) updateFighter(ctx, w, f, canAct);
+    if (canAct) updateTag(ctx, w);
     updateProjectiles(ctx, w);
     const hits: PendingHit[] = [];
     detectHits(ctx, w, hits);
@@ -119,6 +125,12 @@ export function step(ctx: MatchContext, w: WorldState, inputs: readonly number[]
     }
   }
   updateRound(ctx, w);
+}
+
+function teamIds(w: WorldState): number[] {
+  const teams: number[] = [];
+  for (const f of w.fighters) if (!teams.includes(f.team)) teams.push(f.team);
+  return teams;
 }
 
 function aliveTeams(w: WorldState): number[] {
@@ -142,16 +154,24 @@ function updateRound(ctx: MatchContext, w: WorldState): void {
         if (w.roundTimer > 0) w.roundTimer--;
         if (w.roundTimer === 0) {
           // Time over: highest HP ratio wins (integer permille comparison).
+          // Teams compare their summed health.
           let best = -1;
           let bestTeam = -1;
           let tie = false;
-          for (const f of w.fighters) {
-            const ratio = Math.trunc((f.hp * 1000) / ctx.chars[f.slot]!.stats.maxHp);
+          for (const team of teamIds(w)) {
+            let hp = 0;
+            let max = 0;
+            for (const f of w.fighters) {
+              if (f.team !== team) continue;
+              hp += f.hp;
+              max += ctx.chars[f.slot]!.stats.maxHp;
+            }
+            const ratio = Math.trunc((hp * 1000) / max);
             if (ratio > best) {
               best = ratio;
-              bestTeam = f.team;
+              bestTeam = team;
               tie = false;
-            } else if (ratio === best && f.team !== bestTeam) tie = true;
+            } else if (ratio === best) tie = true;
           }
           emit(w, 'round', 'timeover', -1, 0, 0);
           endRound(ctx, w, tie ? -1 : bestTeam);
@@ -199,12 +219,12 @@ function endRound(ctx: MatchContext, w: WorldState, winnerTeam: number): void {
   for (const f of w.fighters) {
     if (winnerTeam >= 0 && f.team === winnerTeam) {
       f.roundWins++;
-      if (!f.koFlag && f.grounded) {
+      if (!f.koFlag && f.grounded && !f.benched) {
         f.vx = 0;
         setState(ctx, w, f, CS.WIN);
       }
     }
-    if (winnerTeam < 0) f.roundWins++; // draw: both get the round
+    if (winnerTeam < 0) f.roundWins++; // draw: everyone gets the round
   }
   emit(w, 'round', 'winner', -1, 0, 0, winnerTeam);
 }

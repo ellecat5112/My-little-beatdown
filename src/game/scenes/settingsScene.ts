@@ -18,7 +18,8 @@ import { GAME_ACTIONS, type GameAction } from '../../engine/core/input';
 import { drawText, wrapText } from '../../engine/render/font';
 import { VH, VW } from '../../engine/render/screen';
 import { autoDetectPreset } from '../../engine/settings/autodetect';
-import { PRESET_KEYS, type Density, type DisplayModeSetting, type GraphicsSettings, type Intensity, type RenderScale } from '../../engine/settings/settings';
+import { PRESET_KEYS, type AccessibilitySettings, type Density, type DisplayModeSetting, type GraphicsSettings, type Intensity, type RenderScale } from '../../engine/settings/settings';
+import type { ColorMode } from '../../engine/render/hudTheme';
 import type { App, Scene } from '../app';
 import { backdrop, cycle, drawTabs, hint, MenuList, panel, UI, type MenuItem } from '../ui/widgets';
 
@@ -28,6 +29,7 @@ const TABS = [
   { label: 'CONTROLS', color: '#7ee06a' },
   { label: 'GAMEPLAY', color: '#ff8ad8' },
   { label: 'DATA', color: '#c0a0ff' },
+  { label: 'ACCESS', color: '#ffffff' },
 ];
 
 const SCALES: RenderScale[] = ['auto', '1x', '2x', '3x', '4x'];
@@ -37,6 +39,17 @@ const INTENSITY: Intensity[] = ['100', '50', 'off'];
 const CAPS: GraphicsSettings['fpsCap'][] = ['30', '60', '120', 'unlimited'];
 const BG: GraphicsSettings['backgroundFps'][] = ['30', '15', '5', 'pause'];
 const ROUND_TIMES = [30, 60, 99, 0];
+
+const COLOR_MODES = ['default', 'redGreen', 'blueYellow'] as const;
+const COLOR_MODE_NAMES: Record<ColorMode, string> = { default: 'DEFAULT', redGreen: 'RED-GREEN', blueYellow: 'BLUE-YELLOW' };
+const SIMPLE_PRESETS: boolean[][] = [
+  [false, false, false, false],
+  [true, false, false, false],
+  [false, true, false, false],
+  [true, true, false, false],
+  [true, true, true, true],
+];
+const SIMPLE_NAMES = ['OFF', 'P1', 'P2', 'P1 + P2', 'ALL'];
 
 export class SettingsScene implements Scene {
   music?: TrackId;
@@ -62,7 +75,7 @@ export class SettingsScene implements Scene {
   }
 
   private rebuild(): void {
-    const items = [this.graphics, this.audio, this.controls, this.gameplay, this.data][this.tab]!.call(this);
+    const items = [this.graphics, this.audio, this.controls, this.gameplay, this.data, this.access][this.tab]!.call(this);
     this.list.setItems(items);
   }
 
@@ -178,8 +191,8 @@ export class SettingsScene implements Scene {
           const i = this.app.input.padForPlayer[this.player];
           return i < 0 ? 'NONE' : `#${i + 1} ${pads[i] ? '' : '(none)'}`;
         },
-        onLeft: () => (this.app.input.padForPlayer[this.player] = Math.max(-1, this.app.input.padForPlayer[this.player] - 1)),
-        onRight: () => (this.app.input.padForPlayer[this.player] = Math.min(3, this.app.input.padForPlayer[this.player] + 1)),
+        onLeft: () => (this.app.input.padForPlayer[this.player] = Math.max(-1, (this.app.input.padForPlayer[this.player] ?? 0) - 1)),
+        onRight: () => (this.app.input.padForPlayer[this.player] = Math.min(3, (this.app.input.padForPlayer[this.player] ?? 0) + 1)),
         help: pads.length ? `Connected: ${pads.map((p) => p.slice(0, 24)).join(', ')}` : 'No gamepad detected. Press a button on the pad to wake it.',
       });
     }
@@ -246,6 +259,36 @@ export class SettingsScene implements Scene {
       this.slider('Rounds to Win', () => gp().roundsToWin, (v) => sm.set('gameplay', 'roundsToWin', v), 1, 5, 1),
       this.choice('Round Timer', ROUND_TIMES, () => gp().roundSeconds, (v) => sm.set('gameplay', 'roundSeconds', v), (v) => (v === 0 ? 'INFINITE' : `${v}s`)),
       this.slider('CPU Difficulty', () => gp().cpuDifficulty, (v) => sm.set('gameplay', 'cpuDifficulty', v), 1, 8, 1),
+    ];
+  }
+
+  private access(): MenuItem[] {
+    const a = () => this.s.accessibility;
+    const sm = this.app.svc.settings;
+    const set = <K extends keyof AccessibilitySettings>(k: K, v: AccessibilitySettings[K]) => sm.set('accessibility', k, v);
+    const simple = () => SIMPLE_PRESETS.findIndex((p) => p.every((v, i) => v === (a().simpleInputs[i] ?? false)));
+    const setSimple = (d: number) => {
+      const i = simple();
+      set('simpleInputs', [...SIMPLE_PRESETS[((i < 0 ? 0 : i) + d + SIMPLE_PRESETS.length) % SIMPLE_PRESETS.length]!]);
+    };
+    return [
+      { label: 'VISION', header: true },
+      this.choice('Color Mode', COLOR_MODES, () => a().colorMode, (v) => set('colorMode', v), (v) => COLOR_MODE_NAMES[v], 'HUD colors for color vision deficiency: health, teams and warnings use safe color pairs.'),
+      this.toggle('High-Contrast HUD', () => a().highContrastHud, (v) => set('highContrastHud', v), 'White outlines on bars and solid panels behind HUD text.'),
+      this.toggle('Reduce Flashing', () => a().reduceFlashing, (v) => set('reduceFlashing', v), 'Turns off hit flashes and white screen flashes (photosensitivity).'),
+      this.toggle('Reduce Motion', () => a().reduceMotion, (v) => set('reduceMotion', v), 'No screen shake, afterimages, animated backgrounds or scrolling menus.'),
+      { label: 'HEARING', header: true },
+      this.toggle('Announcer Captions', () => a().captions, (v) => set('captions', v), "On-screen text for the announcer's calls (works with the voice off too)."),
+      this.toggle('Large Captions', () => a().largeCaptions, (v) => set('largeCaptions', v), 'Double-size caption text.'),
+      { label: 'CONTROLS', header: true },
+      {
+        label: 'Simple Inputs',
+        value: () => SIMPLE_NAMES[simple()] ?? 'CUSTOM',
+        onLeft: () => setSimple(-1),
+        onRight: () => setSimple(1),
+        help: 'Special + direction does special moves without motions: S, fwd+S, back+S, down+S (add L/M/H to pick strength). Works online.',
+      },
+      this.toggle('Input Display', () => a().inputDisplay, (v) => set('inputDisplay', v), 'Show the input history in every match, not only training (next match).'),
     ];
   }
 
@@ -336,6 +379,8 @@ export class SettingsScene implements Scene {
     } else if (this.tab === 2) {
       lines.push(['MENU KEYS', UI.accent], ['Move: WASD/arrows', UI.dim], ['OK: J / Enter', UI.dim], ['Back: K / Esc', UI.dim], ['Aux: U  Aux2: L', UI.dim], ['Tabs: Q / E', UI.dim], ['Gamepad: A/B/X/Y', UI.dim], ['LB/RB tabs', UI.dim]);
       lines.push(['IN MATCH', UI.accent], ['L M H S + I/A', UI.dim], ['I: interact', UI.dim], ['A: Awakening', UI.dim]);
+    } else if (this.tab === 5) {
+      lines.push(['ACCESSIBILITY', UI.accent], ['Local only: works', UI.dim], ['online and in', UI.dim], ['replays without', UI.dim], ['the others having', UI.dim], ['the same setting.', UI.dim]);
     } else if (this.tab === 4) {
       const p = this.app.svc.paths;
       lines.push(['USER DATA', UI.accent]);

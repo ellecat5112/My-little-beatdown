@@ -13,7 +13,7 @@
 import type { ContentRegistry } from '../data/registry';
 import type { EconomyManager, MatchSummary, RewardLine } from '../economy/economy';
 import type { LatencyProfile } from '../net/transport';
-import { PHASE, type CompiledCharacter, type SimEvent, type WorldState } from '../sim/types';
+import { PHASE, type CompiledCharacter, type MatchRules, type SimEvent, type WorldState } from '../sim/types';
 import type { MatchSetup } from './matchFactory';
 import type { MatchModifiers, PlayerSource } from './matchDriver';
 
@@ -49,10 +49,13 @@ export interface MatchOutcome {
 }
 
 export interface VersusOptions {
-  characters: [string, string];
-  palettes: [string, string];
+  characters: string[];
+  palettes: string[];
   stage: string;
-  sources: [PlayerSource, PlayerSource];
+  /** One per controller: per fighter, or per team in tag. */
+  sources: PlayerSource[];
+  /** Party battles: ffa / teams / tag (default versus). */
+  rules?: MatchRules;
   roundsToWin: number;
   roundSeconds: number;
   competitive: boolean;
@@ -129,7 +132,7 @@ export class GameModeController {
   startVersus(o: VersusOptions, mode: 'versus' | 'training' | 'netTest' = 'versus', extra: Partial<MatchRequest> = {}): FlowStep {
     this.mode = mode;
     this.versusOptions = o;
-    const label = mode === 'training' ? 'TRAINING' : mode === 'netTest' ? 'ROLLBACK TEST' : sourcesLabel(o.sources);
+    const label = mode === 'training' ? 'TRAINING' : mode === 'netTest' ? 'ROLLBACK TEST' : o.rules && o.rules !== 'versus' ? RULE_LABELS[o.rules] : sourcesLabel(o.sources);
     const req: MatchRequest = {
       mode,
       setup: {
@@ -140,6 +143,7 @@ export class GameModeController {
         roundsToWin: o.roundsToWin,
         roundSeconds: mode === 'training' ? 0 : o.roundSeconds,
         competitive: o.competitive,
+        rules: o.rules,
       },
       sources: [...o.sources],
       label,
@@ -272,7 +276,8 @@ export class GameModeController {
     let title = won ? 'VICTORY' : 'DEFEAT';
     // Only "VICTORY/DEFEAT" when exactly one human (slot 0) is playing.
     const oneHuman = req.sources[0]?.kind === 'local' && req.sources.slice(1).every((s) => s.kind !== 'local');
-    if (!oneHuman) title = outcome.winnerTeam === 0 ? 'P1 WINS' : outcome.winnerTeam === 1 ? 'P2 WINS' : 'DRAW';
+    const teamRules = req.setup.rules === 'teams' || req.setup.rules === 'tag';
+    if (!oneHuman) title = outcome.winnerTeam < 0 ? 'DRAW' : `${teamRules ? 'TEAM ' : 'P'}${outcome.winnerTeam + 1} WINS`;
     else if (outcome.winnerTeam < 0) title = 'DRAW';
 
     if (this.mode === 'arcade' && this.arcade) {
@@ -343,7 +348,9 @@ export class GameModeController {
   }
 }
 
+export const RULE_LABELS: Record<MatchRules, string> = { versus: 'VERSUS', ffa: 'FREE-FOR-ALL', teams: 'TEAM BATTLE 2V2', tag: 'TAG BATTLE 2V2' };
+
 function sourcesLabel(s: PlayerSource[]): string {
   const n = (p: PlayerSource) => (p.kind === 'cpu' ? 'CPU' : p.kind === 'dummy' ? 'DUMMY' : `P${p.device + 1}`);
-  return `${n(s[0]!)} VS ${n(s[1]!)}`;
+  return s.map(n).join(' VS ');
 }

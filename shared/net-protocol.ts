@@ -3,16 +3,22 @@
  * (server/). JSON text frames over a WebSocket.
  *
  *  - Lobby: room browser, create/join, waiting line, character + ready.
- *  - Signaling: WebRTC offer/answer/ICE relayed between the two fighters.
+ *  - Signaling: WebRTC offer/answer/ICE relayed between fighters (every
+ *    pair of fighters in a 3-4 fighter ring has its own link: a full mesh).
  *  - Relay: fallback game transport through the server when P2P fails.
  *  - Spectating: fighters upload confirmed inputs; the server fans them out.
+ *  - Reconnect: a fighter whose connection drops mid-match has a grace
+ *    window to come back (resume token); the others wait. If it does not
+ *    return, a 1v1 goes to the opponent and a bigger ring drops it (its
+ *    pony stands idle) and plays on.
  *
  * Shared by the renderer (src/engine/net) and the Node server, so it must
  * only import types.
  */
 import type { RoomSettings, RotationRule, SlotRole } from '../src/engine/net/lobby';
+import type { MatchRules } from '../src/engine/sim/types';
 
-export const PROTOCOL_VERSION = 1;
+export const PROTOCOL_VERSION = 2;
 export const DEFAULT_SERVER_PORT = 7380;
 export const MAX_NAME_LENGTH = 16;
 export const MAX_CHAT_LENGTH = 80;
@@ -51,6 +57,8 @@ export interface PublicMember {
   pingMs: number;
   /** Peer link quality from the member's most recent match. */
   link: LinkStats | null;
+  /** Connection lost mid-match; the server is holding the slot. */
+  away: boolean;
 }
 
 export type PublicRoomSettings = Omit<RoomSettings, 'password'> & { hasPassword: boolean };
@@ -67,7 +75,12 @@ export interface MatchInfo {
   roundsToWin: number;
   roundSeconds: number;
   competitive: boolean;
+  rules: MatchRules;
+  /** Team per fighter slot. */
+  teams: number[];
   phase: 'connecting' | 'running';
+  /** Fighter slots that left for good (their pony stands idle). */
+  dropped: number[];
 }
 
 export interface MatchRecord {
@@ -110,7 +123,7 @@ export type RoomSettingsInput = Partial<Omit<RoomSettings, 'code'>>;
 // ----------------------------------------------------------------- client
 
 export type ClientMessage =
-  | { t: 'hello'; protocol: number; name: string; compat: ClientCompat }
+  | { t: 'hello'; protocol: number; name: string; compat: ClientCompat; resume?: string }
   | { t: 'listRooms' }
   | { t: 'createRoom'; settings: RoomSettingsInput; stagePool: string[] }
   | { t: 'joinRoom'; code: string; password: string | null; spectate: boolean }
@@ -121,18 +134,23 @@ export type ClientMessage =
   | { t: 'ready'; ready: boolean }
   | { t: 'chat'; text: string }
   | { t: 'kick'; id: string }
-  | { t: 'signal'; matchId: number; data: unknown }
-  | { t: 'relay'; matchId: number; data: unknown }
+  /** `to`: the fighter slot this is for. */
+  | { t: 'signal'; matchId: number; to: number; data: unknown }
+  | { t: 'relay'; matchId: number; to: number; data: unknown }
   | { t: 'peerReady'; matchId: number; link: LinkKind }
   | { t: 'spec'; matchId: number; start: number; inputs: number[] }
-  | { t: 'matchResult'; matchId: number; winnerSlot: number; checksum: string; frame: number; reason: MatchEndReason }
+  /** The inputs we hold for `slot` beyond `start - 1` (answering 'collect'). */
+  | { t: 'known'; matchId: number; slot: number; start: number; inputs: number[] }
+  /** winnerTeam: the team that won (-1 draw). */
+  | { t: 'matchResult'; matchId: number; winnerTeam: number; checksum: string; frame: number; reason: MatchEndReason }
   | { t: 'linkStats'; stats: LinkStats }
   | { t: 'pong'; at: number };
 
 // ----------------------------------------------------------------- server
 
 export type ServerMessage =
-  | { t: 'welcome'; id: string; serverName: string; protocol: number }
+  /** `resume`: secret token to reclaim this seat after a dropped connection. */
+  | { t: 'welcome'; id: string; serverName: string; protocol: number; resume: string; resumed: boolean }
   | { t: 'error'; code: ErrorCode; message: string }
   | { t: 'rooms'; rooms: RoomSummary[] }
   | { t: 'room'; state: RoomState }
@@ -140,10 +158,23 @@ export type ServerMessage =
   | { t: 'chat'; from: string | null; name: string; text: string }
   | { t: 'matchStart'; match: MatchInfo; slot: number; spectatorDelay: number }
   | { t: 'matchGo'; matchId: number }
-  | { t: 'signal'; matchId: number; data: unknown }
-  | { t: 'relay'; matchId: number; data: unknown }
+  /** `from`: the fighter slot that sent it. */
+  | { t: 'signal'; matchId: number; from: number; data: unknown }
+  | { t: 'relay'; matchId: number; from: number; data: unknown }
   | { t: 'spec'; matchId: number; start: number; inputs: number[] }
-  | { t: 'matchEnd'; matchId: number; winner: string | null; reason: MatchEndReason }
+  /** A fighter's connection dropped (away) or came back; `graceMs` left to return. */
+  | { t: 'peerAway'; matchId: number; slot: number; away: boolean; graceMs: number }
+  /** Server asks the fighters for the inputs they hold for `slot` from `start`. */
+  | { t: 'collect'; matchId: number; slot: number; start: number }
+  /** `slot` left for good: these are its last inputs (from `start`), then neutral forever. */
+  | { t: 'peerDropped'; matchId: number; slot: number; start: number; inputs: number[] }
+  /**
+   * Back in a running match after reconnecting: the confirmed input log
+   * (flattened per frame from frame 1) and our own inputs the others hold
+   * beyond it.
+   */
+  | { t: 'matchResume'; match: MatchInfo; slot: number; log: number[]; own: { start: number; inputs: number[] } }
+  | { t: 'matchEnd'; matchId: number; winner: string | null; winners: string[]; reason: MatchEndReason }
   | { t: 'ping'; at: number };
 
 export type ErrorCode =

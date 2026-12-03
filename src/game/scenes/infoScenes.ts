@@ -279,6 +279,20 @@ export class AchievementsScene extends ListScreen {
 
 // --------------------------------------------------------------- replays
 
+/** "20261203-142233_a-vs-b_partial.json" -> "12/03 14:22 A VS B *". */
+export function replayLabel(f: string): string {
+  const m = /^(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})\d{2}_(.*?)(_partial)?\.json$/.exec(f);
+  if (!m) return f.replace(/\.json$/, '').slice(0, 34);
+  const who = m[6]!.split('-vs-').map((id) => id.split(/[-_]/)[0]).join(' v ');
+  return `${m[2]}/${m[3]} ${m[4]}:${m[5]} ${who}${m[7] ? ' *' : ''}`.slice(0, 34);
+}
+
+function teamLine(names: string[], teams: readonly number[]): string {
+  const by = new Map<number, string[]>();
+  names.forEach((n, i) => by.set(teams[i] ?? i, [...(by.get(teams[i] ?? i) ?? []), n]));
+  return [...by.values()].map((t) => t.join(' & ')).join(' vs ');
+}
+
 export class ReplaysScene extends ListScreen {
   private files: string[] = [];
   private cache = new Map<string, ReplayFile | null>();
@@ -289,13 +303,17 @@ export class ReplaysScene extends ListScreen {
   }
 
   protected heading(): [string, string] {
-    return ['REPLAYS', 'Deterministic input logs (replays/ folder)'];
+    return ['REPLAYS', 'Matches, online games and spectated matches'];
+  }
+
+  protected override footer(): string {
+    return 'Confirm: watch   Esc: back   (seek inside with </> Q/E)';
   }
 
   private async load(): Promise<void> {
     const host = this.app.svc.host;
     this.files = (await host.listUserFiles('replays')).filter((f) => f.endsWith('.json')).sort().reverse().slice(0, 50);
-    const items: MenuItem[] = this.files.map((f) => ({ label: f.replace(/\.json$/, '').slice(0, 34), onConfirm: () => void this.play(f) }));
+    const items: MenuItem[] = this.files.map((f) => ({ label: replayLabel(f), onConfirm: () => void this.play(f) }));
     if (!items.length) items.push({ label: 'No replays yet - finish a match!', header: true, color: UI.dim });
     items.push({ label: 'Open Replays Folder', onConfirm: () => void host.openFolder('replays') });
     this.list.setItems(items);
@@ -338,8 +356,10 @@ export class ReplaysScene extends ListScreen {
         competitive: c.competitive,
         teams: c.teams,
         introFrames: c.introFrames,
+        rules: c.rules,
+        controls: c.controls,
       },
-      sources: r.meta.characters.map(() => ({ kind: 'cpu', difficulty: 1 })),
+      sources: r.inputs.map(() => ({ kind: 'cpu', difficulty: 1 })),
       label: 'REPLAY',
       modifiers: r.meta.modifiers,
     };
@@ -373,15 +393,23 @@ export class ReplaysScene extends ListScreen {
       drawText(g, 'Unreadable replay', x, y, { color: UI.bad });
       return;
     }
+    const reg = this.app.svc.registry;
+    const c = r.meta.config;
+    const names = r.meta.characters.map((id) => reg.characters.get(id)?.name ?? id);
+    const rules = c.rules ?? 'versus';
+    const secs = Math.round(r.frames / 60);
+    const vs = rules === 'teams' || rules === 'tag' ? teamLine(names, c.teams) : names.join(' vs ');
     const lines: Array<[string, string]> = [
-      [r.meta.characters.join(' vs '), UI.accent],
-      [`Stage: ${r.meta.stage}`, UI.text],
+      [vs, UI.accent],
+      [`Stage: ${reg.stages.get(r.meta.stage)?.name ?? r.meta.stage}`, UI.text],
       [`Mode: ${r.meta.mode}`, UI.text],
-      [`${r.frames} frames (${Math.round(r.frames / 60)}s)`, UI.text],
+      [`Rules: ${rules.toUpperCase()}  FT${c.roundsToWin}`, UI.text],
+      [`Length ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')} (${r.frames} frames)`, UI.text],
       [`Engine ${r.engineVersion}`, UI.dim],
       [`Checksum ${r.finalChecksum}`, UI.dim],
       [new Date(r.createdAt).toLocaleString(), UI.dim],
     ];
+    if (f.includes('_partial')) lines.push(['Partial: match was cut short', UI.bad]);
     if (r.meta.simAddons) lines.push([`Sim add-ons: ${r.meta.simAddons}`, UI.info]);
     let yy = y;
     for (const [t, c] of lines) for (const l of wrapText(t, w)) (drawText(g, l, x, yy, { color: c }), (yy += 9));

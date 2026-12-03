@@ -27,8 +27,9 @@ export function isNetMessage(v: unknown): v is NetMessage {
   const m = v as { t?: unknown };
   switch (m.t) {
     case 'input': {
-      const x = v as { player?: unknown; start?: unknown; inputs?: unknown; ack?: unknown };
-      return Number.isInteger(x.player) && Number.isInteger(x.start) && Number.isInteger(x.ack) && Array.isArray(x.inputs) && x.inputs.length <= 256 && x.inputs.every((i) => Number.isInteger(i));
+      const x = v as { player?: unknown; start?: unknown; inputs?: unknown; ack?: unknown; acks?: unknown };
+      const acksOk = x.acks === undefined || (Array.isArray(x.acks) && x.acks.length <= 8 && x.acks.every((i) => Number.isInteger(i)));
+      return Number.isInteger(x.player) && Number.isInteger(x.start) && Number.isInteger(x.ack) && acksOk && Array.isArray(x.inputs) && x.inputs.length <= 256 && x.inputs.every((i) => Number.isInteger(i));
     }
     case 'checksum':
       return Number.isInteger((v as { frame?: unknown }).frame) && typeof (v as { sum?: unknown }).sum === 'number';
@@ -192,10 +193,16 @@ export class RelayTransport implements Transport {
 
 export class HybridTransport implements Transport {
   constructor(
-    readonly rtc: RtcLinkLike | null,
+    public rtc: RtcLinkLike | null,
     readonly relay: RelayTransport,
     private readonly allowRelay: boolean,
   ) {}
+
+  /** Swap in a freshly negotiated P2P link (after a reconnect); the relay stays. */
+  replaceRtc(rtc: RtcLinkLike | null): void {
+    this.rtc?.close();
+    this.rtc = rtc;
+  }
 
   get kind(): LinkKind {
     return this.rtc?.open ? 'rtc' : 'relay';

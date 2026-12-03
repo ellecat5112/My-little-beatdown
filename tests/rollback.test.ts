@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createWorld, step, worldChecksum } from '../src/engine/sim/simulate';
 import { RollbackSession } from '../src/engine/net/rollback';
-import { SimulatedLink } from '../src/engine/net/transport';
+import { SimulatedLink, simulatedMesh } from '../src/engine/net/transport';
 import { ReplayPlayer, ReplayRecorder, decodeRle, encodeRle } from '../src/engine/net/replay';
 import { loadRegistry, makeCtx, mashInputs } from './helpers';
 
@@ -82,5 +82,73 @@ describe('replays', () => {
     const w2 = createWorld(ctx2);
     while (!player.done) step(ctx2, w2, player.next());
     expect(worldChecksum(w2).toString(16)).toBe(file.finalChecksum);
+  });
+});
+
+describe('rollback mesh (3-4 player rings)', () => {
+  for (const [n, rules, profile] of [
+    [3, 'ffa', { delayMs: 40, jitterMs: 15, lossPercent: 5 }],
+    [4, 'teams', { delayMs: 70, jitterMs: 30, lossPercent: 10 }],
+  ] as const) {
+    it(`${n} peers (${rules}) converge on identical worlds with ${profile.delayMs}ms / ${profile.lossPercent}% loss`, async () => {
+      const reg = await loadRegistry();
+      let now = 0;
+      const meshes = simulatedMesh(n, profile, () => now);
+      const chars = ['twilight', 'dash', 'pinkie', 'applejack'].slice(0, n);
+      const sessions = meshes.map((t, i) => {
+        const ctx = makeCtx(reg, chars, 'ponyville', 77, { rules });
+        return new RollbackSession(ctx, createWorld(ctx), i, t, 2, undefined, () => now);
+      });
+      const confirmed: number[][][] = sessions.map(() => []);
+      sessions.forEach((s, i) => (s.onConfirmed = (_f, inputs) => confirmed[i]!.push(inputs)));
+      const ins = mashInputs(99, 5000, n);
+      const cursor = new Array(n).fill(0);
+      for (let tick = 0; tick < 1800; tick++) {
+        now += 1000 / 60;
+        sessions.forEach((s, i) => {
+          if (s.advance(ins[cursor[i]]![i]!)) cursor[i]++;
+        });
+      }
+      const target = Math.max(...sessions.map((s) => s.world.frame)) + 20;
+      for (let guard = 0; guard < 5000 && sessions.some((s) => s.world.frame < target || s.confirmedFrame < target); guard++) {
+        now += 1000 / 60;
+        for (const s of sessions) (s.world.frame < target ? s.advance(0) : s.pump());
+      }
+      for (const s of sessions) {
+        expect(s.stats.desyncFrame).toBe(-1);
+        expect(s.stats.checksumsCompared).toBeGreaterThan(10);
+        expect(s.world.frame).toBe(target);
+      }
+      const sums = sessions.map((s) => worldChecksum(s.world));
+      expect(new Set(sums).size).toBe(1);
+      // Every peer confirmed the same input history.
+      const len = Math.min(...confirmed.map((c) => c.length));
+      expect(len).toBeGreaterThan(1000);
+      for (let i = 1; i < n; i++) expect(confirmed[i]!.slice(0, len)).toEqual(confirmed[0]!.slice(0, len));
+    });
+  }
+
+  it('tag teams online: two controllers drive four fighters', async () => {
+    const reg = await loadRegistry();
+    let now = 0;
+    const link = new SimulatedLink({ delayMs: 30, jitterMs: 5, lossPercent: 2 }, () => now);
+    const mk = (i: 0 | 1) => {
+      const ctx = makeCtx(reg, ['twilight', 'dash', 'pinkie', 'applejack'], 'ponyville', 5, { rules: 'tag' });
+      return new RollbackSession(ctx, createWorld(ctx), i, link.endpoint(i), 2, undefined, () => now);
+    };
+    const a = mk(0);
+    const b = mk(1);
+    expect(a.playerCount).toBe(2);
+    const ins = mashInputs(5, 3000, 2);
+    let ia = 0;
+    let ib = 0;
+    for (let t = 0; t < 1500; t++) {
+      now += 1000 / 60;
+      if (a.advance(ins[ia]![0]!)) ia++;
+      if (b.advance(ins[ib]![1]!)) ib++;
+    }
+    expect(a.stats.desyncFrame).toBe(-1);
+    expect(b.stats.desyncFrame).toBe(-1);
+    expect(a.stats.checksumsCompared).toBeGreaterThan(10);
   });
 });

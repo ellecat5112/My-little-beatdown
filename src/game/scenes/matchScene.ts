@@ -10,12 +10,16 @@ import { AdvantageMeter } from '../../engine/debug/frameData';
 import { InputHistory } from '../../engine/debug/inputHistory';
 import type { MatchRequest } from '../../engine/modes/gameModeController';
 import { MatchStatsTracker } from '../../engine/modes/gameModeController';
-import { createMatchContext } from '../../engine/modes/matchFactory';
+import { controllerCount, createMatchContext } from '../../engine/modes/matchFactory';
 import { LocalDriver, NetTestDriver, ReplayDriver, type MatchDriver } from '../../engine/modes/matchDriver';
+import { OnlineDriver } from '../../engine/modes/onlineDrivers';
+import { controlledSlot } from '../../engine/ai/cpu';
+import { SimpleInputAssist } from '../../engine/input/simpleInputs';
+import { hudTheme } from '../../engine/render/hudTheme';
 import { LATENCY_PRESETS } from '../../engine/net/transport';
 import type { ReplayFile, ReplayMeta } from '../../engine/net/replay';
 import { EventFilter } from '../../engine/render/eventFilter';
-import { drawText } from '../../engine/render/font';
+import { drawText, textWidth } from '../../engine/render/font';
 import { MatchRenderer } from '../../engine/render/matchRenderer';
 import { VH, VW } from '../../engine/render/screen';
 import { VfxManager } from '../../engine/render/vfx';
@@ -44,6 +48,23 @@ export interface MatchSceneOptions {
   /** Use this driver instead of building one from the request. */
   driver?: MatchDriver;
   online?: OnlineMatchHooks;
+  /** Save the finished match's replay (default true). */
+  saveReplay?: boolean;
+}
+
+/** Write a replay to the user's replays folder; returns its file name or null. */
+export async function saveReplay(app: App, replay: ReplayFile, charIds: readonly string[], suffix = ''): Promise<string | null> {
+  const d = new Date();
+  const p2 = (n: number) => String(n).padStart(2, '0');
+  const stamp = `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`;
+  const name = `${stamp}_${charIds.join('-vs-')}${suffix}.json`;
+  try {
+    await app.svc.host.writeUserJson(`replays/${name}`, replay);
+    return name;
+  } catch (err) {
+    console.warn('[replay] save failed', err);
+    return null;
+  }
 }
 
 export interface MatchSceneHooks {
@@ -57,14 +78,24 @@ export interface MatchSceneHooks {
 const DUMMY_BLOCK = ['none', 'all', 'random', 'after first hit'];
 const DUMMY_STANCE = ['stand', 'crouch', 'jump', 'cpu'];
 
+const REPLAY_SPEEDS = [0.25, 0.5, 1, 2, 4];
+/** Height of the replay timeline strip at the bottom of the screen. */
+const TIMELINE_ZONE = 22;
+const TL_X0 = 10;
+const TL_X1 = VW - 10;
+
 export class MatchScene implements Scene {
   music: TrackId = 'match';
   readonly ctx: MatchContext;
   driver: MatchDriver;
   private readonly vfx = new VfxManager();
   private readonly renderer: MatchRenderer;
-  private readonly filter = new EventFilter();
-  private readonly history = new InputHistory(12);
+  private filter = new EventFilter();
+  private history = new InputHistory(12);
+  /** Replay viewer: ticks the timeline stays visible after the last control input. */
+  private replayUiTimer = 240;
+  private themeKey = '';
+  private readonly assists: Array<{ slot: number; assist: SimpleInputAssist } | null> = [null, null, null, null];
   private readonly advantage = new AdvantageMeter();
   private readonly stats = new MatchStatsTracker();
   private prevStart = [0, 0];
@@ -73,16 +104,18 @@ export class MatchScene implements Scene {
   private latencyIndex = 2;
   private snow: Array<{ x: number; y: number; s: number }> = [];
   private readonly online: OnlineMatchHooks | null;
+  private readonly saveReplay: boolean;
   /** Online "leave match?" prompt (the match keeps running behind it). */
   private leavePrompt = false;
   private promptTick = -1;
 
   constructor(private readonly app: App, readonly request: MatchRequest, private readonly hooks: MatchSceneHooks, replay?: ReplayFile, opts: MatchSceneOptions = {}) {
     this.online = opts.online ?? null;
+    this.saveReplay = opts.saveReplay ?? true;
     const svc = app.svc;
     this.ctx = createMatchContext(svc.registry, svc.hooks, request.setup);
     this.renderer = new MatchRenderer(this.vfx, app.sprites);
-    this.showHistory = request.mode === 'training';
+    this.showHistory = request.mode === 'training' || app.svc.settings.settings.accessibility.inputDisplay;
     const meta: ReplayMeta = {
       mode: request.mode,
       characters: request.setup.characters,
@@ -112,7 +145,7 @@ export class MatchScene implements Scene {
       this.driver = new LocalDriver(this.ctx, request.sources, request.label, meta, svc.engineVersion, request.modifiers, request.mode === 'training');
     }
     for (const c of this.ctx.chars) for (const p of c.palettes) for (const sp of ['idle0', 'idle1', 'walk0']) app.sprites.get(c, sp, { kind: 'palette', id: p.id });
-    this.announcer = new Announcer(app.audio, this.ctx.chars, this.ctx.config.roundsToWin);
+    this.announcer = new Announcer(app.audio, this.ctx.chars, this.ctx.config.roundsToWin, this.ctx.config.rules === 'teams');
   }
 
   private readonly announcer: Announcer;
@@ -215,10 +248,13 @@ export class MatchScene implements Scene {
   }
 
   update(): void {
-    const local: [number, number] = [this.app.input.sample(0), this.app.input.sample(1)];
+    const local = [0, 1, 2, 3].map((d) => this.app.input.sample(d));
+    this.applyAccessibility(local);
     for (const p of [0, 1] as const) {
       const pressed = local[p] & IN_START && !this.prevStart[p];
       this.prevStart[p] = local[p] & IN_START;
+      // Replays have no pause menu: the viewer's own controls handle Start / confirm.
+      if (pressed && this.driver instanceof ReplayDriver) break;
       if (pressed && !this.finished) {
         if (this.online) {
           this.toggleLeavePrompt();
@@ -251,10 +287,7 @@ export class MatchScene implements Scene {
       if (this.leavePrompt) local[0] = local[1] = 0;
       this.online.beforeTick();
     }
-    if (this.driver instanceof ReplayDriver && this.app.actions.some((a) => a.action === 'back')) {
-      this.hooks.onQuit();
-      return;
-    }
+    if (this.driver instanceof ReplayDriver && !this.replayControls(this.driver)) return;
     const fr = this.driver.tick(local);
     const w = this.driver.world;
     const halfW = VW / 2;
@@ -277,19 +310,123 @@ export class MatchScene implements Scene {
     this.vfx.settings = this.app.vfxSettings();
     this.vfx.update();
     this.stats.observe(w, this.ctx.chars.map((c) => c.stats.maxHp));
-    this.renderer.animatedParallax = this.app.svc.settings.settings.graphics.parallax === 'animated';
+    this.renderer.animatedParallax = this.app.svc.settings.settings.graphics.parallax === 'animated' && !this.app.svc.settings.settings.accessibility.reduceMotion;
+    this.announcer.tick();
     this.updateMusic();
 
     if (!this.finished && this.driver.finished() && !(this.local?.training)) {
       this.finished = true;
       if (this.driver instanceof ReplayDriver) {
-        const ok = this.driver.verified;
-        this.app.toast({ kind: ok ? 'info' : 'error', title: ok ? 'Replay verified' : 'Replay checksum mismatch', detail: ok ? 'Deterministic playback OK' : 'Content or engine changed' });
-        this.hooks.onQuit();
+        // Stay on the last frame (the viewer can seek back); exit with Esc.
+        this.driver.paused = true;
+        this.replayUiTimer = 240;
         return;
       }
       void this.finish();
     }
+    if (this.driver instanceof ReplayDriver && this.finished && !this.driver.finished()) this.finished = false;
+  }
+
+  /**
+   * Accessibility: HUD theme, and the simple-inputs assist which turns
+   * Special + direction into real motion inputs before the driver sees them.
+   */
+  private applyAccessibility(local: number[]): void {
+    const acc = this.app.svc.settings.settings.accessibility;
+    const key = `${acc.colorMode}|${acc.highContrastHud}`;
+    if (key !== this.themeKey) {
+      this.themeKey = key;
+      this.renderer.theme = hudTheme(acc.colorMode, acc.highContrastHud);
+    }
+    const d = this.driver;
+    const w = d.world;
+    for (let dev = 0; dev < local.length; dev++) {
+      let slot = -1;
+      if (acc.simpleInputs[dev]) {
+        if (d instanceof OnlineDriver) slot = dev === 0 ? controlledSlot(this.ctx, w, this.ctx.config.controls[d.slot] ?? d.slot) : -1;
+        else if ((d instanceof LocalDriver || d instanceof NetTestDriver) && dev < controllerCount(this.ctx)) slot = controlledSlot(this.ctx, w, dev);
+      }
+      const f = w.fighters[slot];
+      if (!f) {
+        this.assists[dev] = null;
+        continue;
+      }
+      let a = this.assists[dev];
+      if (!a || a.slot !== slot) a = this.assists[dev] = { slot, assist: new SimpleInputAssist(this.ctx.chars[slot]!.commands) };
+      local[dev] = a.assist.apply(local[dev]!, f.facing);
+    }
+  }
+
+  /** Replay viewer input. Returns false when the scene was closed. */
+  private replayControls(d: ReplayDriver): boolean {
+    const ui = this.app.input.pointer;
+    const sec = 60;
+    let seekTo: number | null = null;
+    let touched = false;
+    let toggled = false;
+    for (const { action } of this.app.actions) {
+      touched = true;
+      switch (action) {
+        case 'back':
+          this.hooks.onQuit();
+          return false;
+        case 'confirm':
+        case 'start':
+          // Enter is both a menu key and P1's Start: one toggle per tick.
+          if (toggled) break;
+          toggled = true;
+          d.paused = !d.paused;
+          if (!d.paused && d.finished()) seekTo = 0;
+          break;
+        case 'left':
+          seekTo = (seekTo ?? d.cursor) - 5 * sec;
+          break;
+        case 'right':
+          seekTo = Math.min(d.indexedFrames, (seekTo ?? d.cursor) + 5 * sec);
+          break;
+        case 'up':
+          d.speed = REPLAY_SPEEDS[Math.min(REPLAY_SPEEDS.length - 1, REPLAY_SPEEDS.indexOf(d.speed) + 1)]!;
+          break;
+        case 'down':
+          d.speed = REPLAY_SPEEDS[Math.max(0, REPLAY_SPEEDS.indexOf(d.speed) - 1)]!;
+          break;
+        case 'aux':
+          d.paused = true;
+          d.stepFrame();
+          break;
+        case 'tabL':
+        case 'tabR': {
+          const at: number = seekTo ?? d.cursor;
+          const jumps = d.markers.filter((m) => m.kind === 'round' || m.kind === 'ko').map((m) => m.frame);
+          // A small grace so "previous" from just after a marker goes one further back.
+          const prev: number | undefined = jumps.filter((f) => f < at - 30).pop();
+          const next = jumps.find((f) => f > at);
+          if (action === 'tabL') seekTo = prev ?? 0;
+          else if (next !== undefined) seekTo = next;
+          break;
+        }
+        default:
+          break;
+      }
+    }
+    if (ui.moved && ui.y >= VH - TIMELINE_ZONE) touched = true;
+    if (ui.clicked && ui.y >= VH - TIMELINE_ZONE && ui.x >= TL_X0 && ui.x <= TL_X1) {
+      seekTo = Math.min(d.indexedFrames, Math.round(((ui.x - TL_X0) / (TL_X1 - TL_X0)) * d.frames));
+      touched = true;
+    }
+    if (touched) this.replayUiTimer = 240;
+    else if (!d.paused && this.replayUiTimer > 0) this.replayUiTimer--;
+    if (seekTo !== null) {
+      d.seek(seekTo);
+      // Presentation state belongs to the old position: start it fresh.
+      this.renderer.reset();
+      this.vfx.clear();
+      this.filter = new EventFilter();
+      this.history = new InputHistory(12);
+      this.announcer.clear();
+      this.finished = false;
+    }
+    return true;
   }
 
   private updateMusic(): void {
@@ -312,19 +449,8 @@ export class MatchScene implements Scene {
       characters: this.ctx.chars.map((c) => c.id),
       mode: this.request.mode,
     });
-    let name: string | null = null;
-    const replay = this.driver.replay();
-    if (replay) {
-      const d = new Date();
-      const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}${String(d.getSeconds()).padStart(2, '0')}`;
-      name = `${stamp}_${this.ctx.chars.map((c) => c.id).join('-vs-')}.json`;
-      try {
-        await svc.host.writeUserJson(`replays/${name}`, replay);
-      } catch (err) {
-        console.warn('[replay] save failed', err);
-        name = null;
-      }
-    }
+    const replay = this.saveReplay ? this.driver.replay() : null;
+    const name = replay ? await saveReplay(this.app, replay, this.ctx.chars.map((c) => c.id)) : null;
     this.hooks.onFinished(this.driver, this.stats, name);
   }
 
@@ -467,7 +593,62 @@ export class MatchScene implements Scene {
     }
     if (this.driver instanceof NetTestDriver) this.drawNetPanel(g, this.driver);
     if (this.online) this.drawOnline(g, this.online);
-    if (this.driver instanceof ReplayDriver) drawText(g, `REPLAY  ${this.driver.file.meta.characters.join(' vs ')}  (Esc: exit)`, VW / 2, VH - 20, { color: UI.info, align: 'center' });
+    this.drawCaptions(g);
+    if (this.driver instanceof ReplayDriver) this.drawTimeline(g, this.driver);
+  }
+
+  /** Announcer captions (accessibility), under the big center messages. */
+  private drawCaptions(g: CanvasRenderingContext2D): void {
+    const acc = this.app.svc.settings.settings.accessibility;
+    if (!acc.captions || !this.announcer.captions.length) return;
+    const scale = acc.largeCaptions ? 2 : 1;
+    const lh = 9 * scale + 2;
+    const lines = this.announcer.captions.map((c) => c.text.toUpperCase());
+    const wmax = Math.min(VW - 8, Math.max(...lines.map((l) => textWidth(l, scale))) + 10);
+    const top = 122;
+    g.fillStyle = acc.highContrastHud ? '#000000' : 'rgba(0,0,0,0.7)';
+    g.fillRect(Math.round(VW / 2 - wmax / 2), top, wmax, lines.length * lh + 3);
+    lines.forEach((l, i) => drawText(g, `${l}`, VW / 2, top + 3 + i * lh, { color: i === lines.length - 1 ? '#ffffff' : '#b8b0d8', scale, align: 'center' }));
+  }
+
+  /** Replay viewer: progress bar with round / K.O. markers and transport state. */
+  private drawTimeline(g: CanvasRenderingContext2D, d: ReplayDriver): void {
+    const show = d.paused || this.replayUiTimer > 0;
+    if (!show) {
+      drawText(g, 'REPLAY', VW - 6, VH - 9, { color: UI.info, align: 'right' });
+      return;
+    }
+    const top = VH - TIMELINE_ZONE;
+    g.globalAlpha = 0.82;
+    g.fillStyle = UI.bg0;
+    g.fillRect(0, top, VW, TIMELINE_ZONE);
+    g.globalAlpha = 1;
+    g.fillStyle = UI.line;
+    g.fillRect(0, top, VW, 1);
+    const x = (f: number) => TL_X0 + Math.round(((TL_X1 - TL_X0) * f) / Math.max(1, d.frames));
+    const by = VH - 12;
+    // Track: indexed (seekable) part brighter than the part still being scanned.
+    g.fillStyle = '#2a2450';
+    g.fillRect(TL_X0, by, TL_X1 - TL_X0, 4);
+    g.fillStyle = UI.bg2;
+    g.fillRect(TL_X0, by, x(d.indexedFrames) - TL_X0, 4);
+    g.fillStyle = UI.info;
+    g.fillRect(TL_X0, by + 1, x(d.cursor) - TL_X0, 2);
+    for (const m of d.markers) {
+      const mx = x(m.frame);
+      g.fillStyle = m.kind === 'ko' ? UI.bad : m.kind === 'round' ? UI.accent : m.kind === 'awaken' ? UI.select : UI.dim;
+      g.fillRect(mx, by - (m.kind === 'awaken' ? 2 : 3), 1, m.kind === 'awaken' ? 8 : 10);
+    }
+    g.fillStyle = '#ffffff';
+    g.fillRect(x(d.cursor) - 1, by - 3, 3, 10);
+    const time = (f: number) => `${Math.floor(f / 3600)}:${String(Math.floor(f / 60) % 60).padStart(2, '0')}`;
+    const ty = top + 4;
+    const state = d.finished() ? 'END' : d.paused ? 'PAUSED' : d.speed === 1 ? 'PLAY' : `${d.speed}X`;
+    drawText(g, `${state}  ${time(d.cursor)} / ${time(d.frames)}`, TL_X0, ty, { color: '#ffffff' });
+    const status = d.verified === null ? `SCANNING ${Math.floor(d.indexed * 100)}%` : d.verified ? 'VERIFIED' : 'CHECKSUM MISMATCH';
+    drawText(g, status, TL_X1, ty, { color: d.verified === false ? UI.bad : d.verified ? UI.good : UI.dim, align: 'right' });
+    const hint = 'ENTER PAUSE  </> 5S  UP/DN SPEED  Q/E ROUND  U STEP  ESC EXIT';
+    if (textWidth(hint) < VW - 8) drawText(g, hint, VW / 2, top - 9, { color: UI.dim, align: 'center' });
   }
 
   private trainingLines(): string[] {

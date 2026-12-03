@@ -8,13 +8,16 @@
  *   └──────────────┘ └───────────┘ └─────────────┘
  *
  * When the server starts a match this scene builds the driver and pushes a
- * MatchScene: an OnlineDriver for the two fighters (rollback over WebRTC or
- * the relay), a SpectatorDriver for everyone else (delayed confirmed input
- * stream). Results are reported to the server, which applies the rotation.
+ * MatchScene: an OnlineDriver for each fighter (rollback over WebRTC or the
+ * relay; a full mesh for 3-4 fighters), a SpectatorDriver for everyone else
+ * (delayed confirmed input stream). Results are reported to the server,
+ * which applies the rotation. A fighter that reconnects mid-match resumes
+ * from the server's input log.
  */
 import type { MatchEndReason, PublicMember } from '../../../shared/net-protocol';
 import type { TrackId } from '../../engine/audio/audioManager';
 import type { MatchRequest } from '../../engine/modes/gameModeController';
+import { RULE_LABELS } from '../../engine/modes/gameModeController';
 import { createMatchContext } from '../../engine/modes/matchFactory';
 import { OnlineDriver, SpectatorDriver } from '../../engine/modes/onlineDrivers';
 import type { OnlineMatch } from '../../engine/net/onlineService';
@@ -24,7 +27,7 @@ import { VH, VW } from '../../engine/render/screen';
 import type { App, Scene } from '../app';
 import { backdrop, hint, MenuList, panel, UI, type MenuItem } from '../ui/widgets';
 import { CharacterSelectScene } from './characterSelect';
-import { MatchScene } from './matchScene';
+import { MatchScene, saveReplay } from './matchScene';
 import { MenuScene } from './menuScene';
 import { openRoomSettings, ROTATION_NAMES } from './online';
 import { ResultsScene } from './storyScenes';
@@ -201,18 +204,22 @@ export class RoomScene implements Scene {
       roundsToWin: info.roundsToWin,
       roundSeconds: info.roundSeconds,
       competitive: info.competitive,
+      rules: info.rules,
+      teams: info.teams,
+      // Online, everyone controls their own pony (tag partners take turns).
+      controls: info.fighters.map((_, i) => i),
     };
     let ctx;
     try {
       ctx = createMatchContext(svc.registry, svc.hooks, setup);
     } catch (e) {
       app.toast({ kind: 'error', title: 'Cannot load match', detail: (e as Error).message.slice(0, 48) });
-      if (m.slot >= 0) this.on.reportResult(1 - m.slot, '', 0, 'forfeit');
+      if (m.slot >= 0) this.on.reportResult(-1, '', 0, 'forfeit');
       return;
     }
-    const label = `${info.names[0]} VS ${info.names[1]}`.toUpperCase();
+    const label = (info.fighters.length === 2 ? `${info.names[0]} VS ${info.names[1]}` : `${RULE_LABELS[info.rules]}: ${info.names.join(', ')}`).toUpperCase().slice(0, 60);
     const meta: ReplayMeta = { mode: 'online', characters: setup.characters, palettes: setup.palettes, stage: setup.stage, config: ctx.config, simAddons: svc.hooks.simFingerprint() };
-    const request: MatchRequest = { mode: m.slot >= 0 ? 'online' : 'spectate', setup, sources: [{ kind: 'local', device: 0 }, { kind: 'local', device: 0 }], label };
+    const request: MatchRequest = { mode: m.slot >= 0 ? 'online' : 'spectate', setup, sources: info.fighters.map(() => ({ kind: 'local', device: 0 })), label };
     m.claimed = true;
     if (m.slot >= 0) this.launchFighter(m, ctx, request, meta);
     else this.launchSpectator(m, ctx, request, meta);
@@ -227,26 +234,29 @@ export class RoomScene implements Scene {
     const on = this.on;
     const svc = app.svc;
     const delay = svc.settings.settings.input.inputDelay;
-    const d = new OnlineDriver(ctx, m.slot, m.transport!, delay, request.label, meta, svc.engineVersion, () => m.go, (start, inputs) => on.uploadSpec(start, inputs));
+    const d = new OnlineDriver(ctx, m.slot, m.transport!, delay, request.label, meta, svc.engineVersion, () => m.go, (start, inputs) => on.uploadSpec(start, inputs), m.resume);
+    on.attach(m, d.hooks());
     let closed = false;
     const cleanup = () => {
       if (closed) return;
       closed = true;
       const st = d.session.stats;
-      on.reportLinkStats({ kind: m.transport!.kind, pingMs: st.pingMs, avgRollback: st.avgRollback, maxRollback: st.maxRollbackFrames, stalls: st.stalls + st.syncWaits });
+      on.reportLinkStats({ kind: on.linkKind(m), pingMs: st.pingMs, avgRollback: st.avgRollback, maxRollback: st.maxRollbackFrames, stalls: st.stalls + st.syncWaits });
       on.linger(() => d.pump(), () => d.close());
       if (on.match === m) on.clearMatch();
     };
-    const opponent = request.setup.characters.length > 1 ? m.info.names[1 - m.slot] ?? '?' : '?';
+    const others = m.info.names.filter((_, i) => i !== m.slot);
+    const opponent = others.length === 1 ? others[0]! : `${others.length} rivals`;
+    const nameOf = (slot: number) => (m.info.names[slot] ?? '?').toUpperCase();
     const scene = new MatchScene(
       app,
       request,
       {
         onFinished: (_driver, stats, replayName) => {
-          on.reportResult(d.winnerSlot(), d.finalChecksum(), d.world.frame, 'ko');
+          on.reportResult(d.winnerTeam(), d.finalChecksum(), d.world.frame, 'ko');
           cleanup();
-          const won = d.winnerSlot() === m.slot;
-          const draw = d.winnerSlot() < 0;
+          const won = d.won();
+          const draw = d.winnerTeam() < 0;
           const outcome = stats.outcomeFor(d.world, m.slot);
           const reward = svc.economy.awardMatch({ ...outcome.summary, mode: 'online', won, vsCpu: false, playerCharacter: request.setup.characters[m.slot] ?? null });
           const st = d.session.stats;
@@ -256,7 +266,7 @@ export class RoomScene implements Scene {
               won,
               lines: reward.lines,
               total: reward.total,
-              extra: [`vs ${opponent}`, `${m.transport!.kind.toUpperCase()} ping ${st.pingMs}ms  rollback avg ${st.avgRollback}f max ${st.maxRollbackFrames}f`],
+              extra: [`vs ${opponent}`, `${on.linkKind(m).toUpperCase()} ping ${st.pingMs}ms  rollback avg ${st.avgRollback}f max ${st.maxRollbackFrames}f`],
               replayName,
               items: [{ label: 'Back to Room', onConfirm: () => this.backToRoom() }],
             }),
@@ -276,7 +286,7 @@ export class RoomScene implements Scene {
           abort: () => {
             const end = m.end;
             if (end && end.reason !== 'ko') {
-              const iWon = end.winner === on.myId;
+              const iWon = end.winners.includes(on.myId);
               if (iWon) {
                 // Quitting in the first 20 s pays nothing (no free wins from a friend's instant forfeit).
                 if (d.world.frame < 1200) return { title: `${opponent} left: you win!`, good: true };
@@ -290,15 +300,18 @@ export class RoomScene implements Scene {
               on.reportResult(-1, d.finalChecksum(), d.world.frame, 'desync');
               return { title: 'Desync detected', detail: 'Match cancelled (no contest)' };
             }
-            if (d.started && d.disconnected()) {
-              on.reportResult(m.slot, d.finalChecksum(), d.world.frame, 'disconnect');
+            if (!on.room && !on.reconnecting) return { title: 'Disconnected from server', detail: 'The match could not continue' };
+            // Dropped server connections are the server's call (grace period); this
+            // only catches peers the server still sees but we cannot reach.
+            if (d.started && d.disconnected() && !m.away.size && !on.reconnecting) {
+              on.reportResult(d.world.fighters[m.slot]?.team ?? m.slot, d.finalChecksum(), d.world.frame, 'disconnect');
               return { title: 'Opponent connection lost', detail: 'Result sent to the server' };
             }
             if (!d.started && performance.now() - m.createdAt > 25000) return { title: 'Connection timed out' };
             return null;
           },
           leave: () => {
-            on.reportResult(1 - m.slot, d.finalChecksum(), d.world.frame, 'forfeit');
+            on.reportResult(-1, d.finalChecksum(), d.world.frame, 'forfeit');
             app.toast({ kind: 'info', title: 'You forfeited' });
             cleanup();
             this.backToRoom();
@@ -306,13 +319,21 @@ export class RoomScene implements Scene {
           hud: () => {
             const st = d.session.stats;
             return [
-              `${m.transport!.kind.toUpperCase()}  PING ${st.pingMs}MS  DELAY ${delay}F`,
+              `${on.linkKind(m).toUpperCase()}${m.links.size > 1 ? ` MESH x${m.links.size}` : ''}  PING ${st.pingMs}MS  DELAY ${delay}F`,
               `ROLLBACK ${st.lastRollbackFrames}F (MAX ${st.maxRollbackFrames})  ADV ${st.frameAdvantage}`,
             ];
           },
           banner: () => {
-            if (!d.started) return m.linkState === 'connecting' ? 'CONNECTING TO OPPONENT...' : 'WAITING FOR OPPONENT...';
-            if (d.waiting() && !d.finished()) return `WAITING FOR ${opponent.toUpperCase()}... ${Math.floor(d.session.stats.silentMs / 1000)}S`;
+            if (on.reconnecting) return `CONNECTION LOST - RECONNECTING... ${Math.floor((performance.now() - on.reconnecting.since) / 1000)}S`;
+            if (!d.started) return m.linkState === 'connecting' ? (m.links.size > 1 ? 'CONNECTING TO FIGHTERS...' : 'CONNECTING TO OPPONENT...') : 'WAITING FOR OPPONENT...';
+            const away = [...m.away];
+            if (away.length && !d.finished()) {
+              const [slot, a] = away[0]!;
+              const left = Math.max(0, Math.ceil((a.graceMs - (performance.now() - a.since)) / 1000));
+              return `${nameOf(slot)} LOST CONNECTION - WAITING ${left}S`;
+            }
+            const silent = d.silentPeers();
+            if (d.waiting() && silent.length && !d.finished()) return `WAITING FOR ${nameOf(silent[0]!)}... ${Math.floor(d.session.stats.silentMs / 1000)}S`;
             return null;
           },
         },
@@ -324,19 +345,28 @@ export class RoomScene implements Scene {
   private launchSpectator(m: OnlineMatch, ctx: ReturnType<typeof createMatchContext>, request: MatchRequest, meta: ReplayMeta): void {
     const app = this.app;
     const on = this.on;
-    const d = new SpectatorDriver(ctx, m.spectatorDelay, request.label, meta, app.svc.engineVersion);
+    const keep = app.svc.settings.settings.online.saveSpectatorReplays;
+    const d = new SpectatorDriver(ctx, m.spectatorDelay, request.label, keep ? meta : null, app.svc.engineVersion);
+    let saved = false;
     const done = () => {
       if (on.match === m) on.clearMatch();
+      // Cancelled, forfeited or left early: keep what was watched.
+      const partial = !saved && !d.finished() ? d.partialReplay() : null;
+      if (partial) {
+        saved = true;
+        void saveReplay(app, partial, meta.characters, '_partial').then((n) => n && app.toast({ kind: 'info', title: 'Partial replay saved', detail: n }));
+      }
       this.backToRoom();
     };
     const scene = new MatchScene(
       app,
       request,
       {
-        onFinished: () => {
+        onFinished: (_driver, _stats, replayName) => {
+          saved = replayName !== null;
           const w = d.world;
-          const winner = w.fighters.find((f) => f.team === w.matchWinner);
-          app.toast({ kind: 'info', title: winner ? `${m.info.names[winner.slot]} wins!` : 'Draw!', detail: request.label });
+          const winners = w.fighters.filter((f) => f.team === w.matchWinner).map((f) => m.info.names[f.slot]);
+          app.toast({ kind: 'info', title: winners.length ? `${winners.join(' & ')} ${winners.length > 1 ? 'win' : 'wins'}!` : 'Draw!', detail: request.label });
           done();
         },
         onQuit: done,
@@ -344,6 +374,7 @@ export class RoomScene implements Scene {
       undefined,
       {
         driver: d,
+        saveReplay: keep,
         online: {
           spectating: true,
           beforeTick: () => {
@@ -380,8 +411,14 @@ export class RoomScene implements Scene {
     panel(g, 6, 25, 232, 90);
     drawText(g, 'ACTIVE RING', 12, 28, { color: UI.info });
     const ring = r.active.map((id) => byId.get(id) ?? null);
-    for (let i = 0; i < 2; i++) this.drawCard(g, 10 + i * 116, 38, ring[i] ?? null, i, r.hostId);
-    drawText(g, 'VS', 122, 70, { color: UI.accent, align: 'center', scale: 1 });
+    if (s.ringSize <= 2) {
+      for (let i = 0; i < 2; i++) this.drawCard(g, 10 + i * 116, 38, ring[i] ?? null, i, r.hostId);
+      drawText(g, 'VS', 122, 70, { color: UI.accent, align: 'center', scale: 1 });
+    } else {
+      const rules = s.ringSize === 4 && s.ringRules !== 'ffa' ? s.ringRules : 'ffa';
+      drawText(g, `${RULE_LABELS[rules]} (${s.ringSize})`, 232, 28, { color: UI.accent, align: 'right' });
+      for (let i = 0; i < s.ringSize; i++) this.drawMiniCard(g, 10 + (i % 2) * 116, 38 + Math.floor(i / 2) * 31, ring[i] ?? null, i, r.hostId, rules === 'ffa' ? i : i < 2 ? 0 : 1);
+    }
     if (r.match) {
       g.fillStyle = 'rgba(0,0,0,0.6)';
       g.fillRect(8, 100, 228, 12);
@@ -435,6 +472,25 @@ export class RoomScene implements Scene {
     void VH;
   }
 
+  /** Compact fighter card for 3-4 fighter rings. */
+  private drawMiniCard(g: CanvasRenderingContext2D, x: number, y: number, m: PublicMember | null, slot: number, hostId: string, team: number): void {
+    const w = 108;
+    const tint = ['rgba(255,90,90,0.14)', 'rgba(74,176,255,0.14)', 'rgba(126,224,106,0.14)', 'rgba(255,204,51,0.14)'];
+    g.fillStyle = tint[team % 4]!;
+    g.fillRect(x, y, w, 28);
+    if (!m) {
+      drawText(g, `P${slot + 1}: WAITING...`, x + 3, y + 10, { color: UI.dim });
+      return;
+    }
+    const on = this.on;
+    const c = m.character ? this.app.svc.registry.characters.get(m.character) : null;
+    if (c) this.app.sprites.drawAt(g, c, 'idle0', { kind: 'palette', id: m.palette ?? c.palettes[0]!.id }, x + 12, y + 27, 0.75, { sheetScale: 0.5, flip: slot % 2 === 1 });
+    drawText(g, `${m.id === hostId ? '★' : ''}${m.name}`.toUpperCase().slice(0, 13), x + 26, y + 2, { color: m.id === on.myId ? UI.accent : UI.text });
+    drawText(g, this.charName(m.character).slice(0, 13), x + 26, y + 11, { color: UI.dim });
+    drawText(g, m.away ? 'AWAY' : m.ready ? 'READY' : '...', x + 26, y + 20, { color: m.away ? UI.bad : m.ready ? UI.good : UI.dim });
+    drawText(g, `${m.link?.pingMs ?? m.pingMs}MS`, x + w - 3, y + 20, { color: UI.dim, align: 'right' });
+  }
+
   private drawCard(g: CanvasRenderingContext2D, x: number, y: number, m: PublicMember | null, slot: number, hostId: string): void {
     const w = 108;
     g.fillStyle = slot === 0 ? 'rgba(255,90,90,0.12)' : 'rgba(74,176,255,0.12)';
@@ -454,7 +510,7 @@ export class RoomScene implements Scene {
     }
     const tx = x + 56;
     drawText(g, this.charName(m.character), tx, y + 14, { color: UI.text });
-    drawText(g, m.ready ? 'READY' : 'NOT READY', tx, y + 24, { color: m.ready ? UI.good : UI.dim });
+    drawText(g, m.away ? 'AWAY' : m.ready ? 'READY' : 'NOT READY', tx, y + 24, { color: m.away ? UI.bad : m.ready ? UI.good : UI.dim });
     drawText(g, `W${m.wins} STK${m.streak}`, tx, y + 34, { color: UI.dim });
     // Ping bars (server round trip; link quality after a match)
     const ping = m.link?.pingMs ?? m.pingMs;

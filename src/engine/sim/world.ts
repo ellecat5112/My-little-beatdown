@@ -36,6 +36,13 @@ export function emit(w: WorldState, kind: string, id: string, entity: number, x:
   w.events.push({ frame: w.frame, kind, id, entity, x: fpToPx(x), y: fpToPx(y), param });
 }
 
+/** Mark a fighter as knocked out (once) and tell presentation about it. */
+export function knockOut(w: WorldState, f: FighterState): void {
+  if (f.koFlag) return;
+  f.koFlag = true;
+  emit(w, 'elim', 'ko', f.slot, f.x, f.y, f.lastHitBy);
+}
+
 export function isAirborne(f: FighterState): boolean {
   return !f.grounded;
 }
@@ -69,22 +76,27 @@ export function overlap(a: CBox, b: CBox): boolean {
   return a.w > 0 && b.w > 0 && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }
 
+/** Fighters on screen (everyone except benched tag partners). */
+export function onStage(w: WorldState): FighterState[] {
+  return w.fighters.filter((f) => !f.benched);
+}
+
 export function opponentsOf(w: WorldState, f: FighterState): FighterState[] {
-  return w.fighters.filter((o) => o.team !== f.team);
+  return w.fighters.filter((o) => o.team !== f.team && !o.benched);
 }
 
 export function nearestOpponent(w: WorldState, f: FighterState): FighterState | null {
   let best: FighterState | null = null;
   let bestD = Infinity;
   for (const o of w.fighters) {
-    if (o.team === f.team || o.koFlag) continue;
+    if (o.team === f.team || o.koFlag || o.benched) continue;
     const d = Math.abs(o.x - f.x);
     if (d < bestD) {
       bestD = d;
       best = o;
     }
   }
-  if (!best) for (const o of w.fighters) if (o.team !== f.team) return o;
+  if (!best) for (const o of w.fighters) if (o.team !== f.team && !o.benched) return o;
   return best;
 }
 

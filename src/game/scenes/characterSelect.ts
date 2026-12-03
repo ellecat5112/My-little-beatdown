@@ -499,7 +499,13 @@ export class CharacterSelectScene implements Scene {
     this.cells.forEach((cell, i) => this.drawCell(g, cell, i));
 
     // Player panels
-    this.pickers.slice(0, 2).forEach((p) => this.drawPanel(g, p, p.slot === 0 ? 2 : VW - 120));
+    if (this.pickers.length <= 2) this.pickers.forEach((p) => this.drawPanel(g, p, p.slot === 0 ? 2 : VW - 120));
+    else {
+      // Party battles: the picker whose turn it is, plus the whole lineup.
+      const cur = this.activePickers()[0] ?? this.pickers[this.pickers.length - 1]!;
+      this.drawPanel(g, cur, 2);
+      this.drawLineup(g, VW - 120, cur);
+    }
 
     // Matchup line
     const a = this.pickers[0] && this.cellChar(this.pickers[0]);
@@ -539,6 +545,26 @@ export class CharacterSelectScene implements Scene {
       g.fillRect(0, 90, VW, 28);
       drawText(g, "LET'S BRAWL!", VW / 2, 96, { color: UI.accent, scale: 2, align: 'center' });
     }
+  }
+
+  private drawLineup(g: CanvasRenderingContext2D, x: number, cur: Picker): void {
+    const y = 30;
+    panel(g, x, y, 118, VH - y - 14, UI.line);
+    drawText(g, this.opts.modeLabel, x + 3, y + 3, { color: UI.accent });
+    this.pickers.forEach((p, i) => {
+      const yy = y + 16 + i * 34;
+      const c = this.cellChar(p);
+      if (p === cur) {
+        g.fillStyle = 'rgba(255,255,255,0.08)';
+        g.fillRect(x + 1, yy - 2, 116, 32);
+      }
+      drawText(g, `${p.slot + 1}P ${this.opts.slotLabels[p.slot] ?? ''}`, x + 3, yy, { color: p.color });
+      const img = c ? this.app.sprites.icon(c, { kind: 'palette', id: c.palettes[p.palette]?.id ?? c.palettes[0]!.id }) : null;
+      if (img && p.phase !== 'char') g.drawImage(img, x + 84, yy - 1, 30, 30);
+      const name = p.phase === 'char' ? (p === cur ? 'choosing...' : '-') : c ? c.name : 'RANDOM';
+      drawText(g, name.slice(0, 16), x + 3, yy + 10, { color: p.phase === 'locked' ? '#ffffff' : UI.dim });
+      if (p.phase === 'locked') drawText(g, 'READY', x + 3, yy + 19, { color: UI.good });
+    });
   }
 
   private drawCell(g: CanvasRenderingContext2D, cell: Cell, i: number): void {

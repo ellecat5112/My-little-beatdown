@@ -3,7 +3,7 @@ import { join } from 'path';
 import { ContentRegistry, loadCoreContent } from '../src/engine/data/registry';
 import { createMatchContext } from '../src/engine/modes/matchFactory';
 import { HookRegistry } from '../src/engine/addons/hooks';
-import type { MatchContext } from '../src/engine/sim/types';
+import type { MatchContext, MatchRules } from '../src/engine/sim/types';
 
 export const ROOT = join(__dirname, '..');
 
@@ -18,14 +18,15 @@ export async function loadRegistry(): Promise<ContentRegistry> {
   return reg;
 }
 
-export function makeCtx(reg: ContentRegistry, chars: string[], stage = 'ponyville', seed = 1234, extra: Partial<{ roundSeconds: number; competitive: boolean }> = {}): MatchContext {
+export function makeCtx(reg: ContentRegistry, chars: string[], stage = 'ponyville', seed = 1234, extra: Partial<{ roundSeconds: number; competitive: boolean; rules: MatchRules; roundsToWin: number }> = {}): MatchContext {
   return createMatchContext(reg, new HookRegistry(), {
     characters: chars,
     stage,
     seed,
-    roundsToWin: 2,
+    roundsToWin: extra.roundsToWin ?? 2,
     roundSeconds: extra.roundSeconds ?? 99,
     competitive: extra.competitive ?? false,
+    rules: extra.rules,
   });
 }
 

@@ -20,7 +20,7 @@ community content.
 > Crescent Star are original characters with placeholder names; rename them
 > freely.
 
-This branch contains **Milestone 1** (the engine core), **Milestone 2** (online play) and **Milestone 3** (pony content):
+This branch contains **Milestone 1** (the engine core), **Milestone 2** (online play), **Milestone 3** (pony content) and **Milestone 4** (party rules and polish):
 
 | Area | What is in it |
 | --- | --- |
@@ -30,11 +30,12 @@ This branch contains **Milestone 1** (the engine core), **Milestone 2** (online 
 | Netcode core | Serializable world snapshots, GGPO-style ring-buffer rollback, simulated link with latency/jitter/loss, desync detection by checksum, deterministic replays |
 | Online lobby (logic) | 8-player room model: Active Ring / Waiting Line / Spectators, rotation rules |
 | **Online play (M2)** | WebRTC DataChannel transport with server relay fallback, WebSocket lobby/signaling server (standalone or *Host LAN Server* in the desktop app), room browser, join by code, passwords, chat, ready-up, rotation, delayed spectator streams with late join, GGPO-style time sync, ping/rollback stats in the lobby and an in-match net HUD, cross-checked results |
-| Modes | `GameModeController`: Versus, Training, Arcade ladders, branching Story, CPU vs CPU, Net-test |
+| Modes | `GameModeController`: Versus, Party Battle (FFA / Teams / Tag), Training, Arcade ladders, branching Story, CPU vs CPU, Net-test |
 | Economy & calendar | Currency, locked roster/palettes, sandbox mode, holiday clock with gifts, achievements |
 | Add-ons | `AddonLoader` with semver checks, dependency order and a hook registry (`sim.*`, `hud.draw`, `economy.*`, `match.*`) |
 | Character Select | Category tabs, matchup multipliers (Competitive/Neutral), locked cards with quick-unlock, animated previews, stat radar, Awakening preview, palettes, Strong/Weak-vs, lock-in animation |
 | Presentation | Rollback-safe VFX/SFX (event dedupe), WebAudio synth SFX and chiptune music, F1 debug overlay, F3 Perf HUD |
+| **Party & polish (M4)** | Free-for-all, 2v2 Teams and 2v2 Tag rules for 3–4 fighters (offline *Party Battle* and online rings), a full-mesh rollback session for 3–4 online fighters, mid-match reconnect with a 20 s grace period and resume from a restarted app, clean drops in bigger rings, spectator replay saving, a seekable replay viewer (timeline, round markers, pause, speed, frame step), accessibility options (colorblind HUD palettes, high-contrast HUD, reduced flashing and motion, announcer captions, simple inputs, input display) |
 | **Pony content (M3)** | Sprite-sheet pipeline (atlas JSON, derived poses, colour-swap palettes, `npm run sprites` tool), 15 ponies (9 free, 6 unlocked with bits) built from one template, 7 Equestria stages with critter/apple/lightning/icicle hazards and pony props, a formant-synth announcer in a baby-dragon voice, Equestrian holidays, friendship achievements, arcade ladders and an original story campaign |
 
 ## Quick start
@@ -118,6 +119,16 @@ can be changed under **Settings → Controls**.
 Menus: arrows/WASD to move, Enter/J to confirm, Esc/K to go back, Q/E to switch tabs.
 On Character Select, Tab toggles Competitive/Neutral matchups.
 
+Party Battle: players 3 and 4 use gamepads (3rd and 4th pad). In Tag, press
+Interact + Special together to tag in your partner.
+
+Replay viewer: Enter pause, Left/Right ±5 s, Up/Down speed, Q/E previous/next
+round, U step one frame, click the timeline to seek, Esc exit.
+
+**Settings → Access** has the accessibility options: colorblind HUD palettes,
+a high-contrast HUD, reduced flashing and motion, announcer captions, input
+display, and *Simple Inputs* (Special + direction for special moves).
+
 Hotkeys:
 
 | Key | Action |
@@ -198,9 +209,9 @@ npm run sprites -- preview twilight dash --out preview.png --scale 2      # ever
 
 ## Known limitations
 
-- Online rings are 1v1. Rooms hold 8 players who rotate through the ring, but 3–4 fighter rings need a multi-peer rollback mesh (planned for M4).
-- There is no reconnect in the middle of an online match. A fighter who is silent for 10 s loses by disconnect.
-- Results are reported by the two clients and cross-checked by the server (matching winner and final checksum). The server does not re-simulate matches.
+- Online Teams and Tag need exactly 4 fighters; a 3-fighter ring is always FFA. A fighter who drops out of a 3–4 ring for good leaves an idle pony behind.
+- Results are reported by the fighters and cross-checked by the server (matching winning team and final checksum). The server does not re-simulate matches.
+- Text size is fixed: the game draws a 384x216 pixel font. Large captions are available for the announcer.
 - Browsers throttle timers in hidden tabs. The game keeps itself awake during online matches, but a fully minimised browser window can still stall. The desktop app is not affected.
 - A browser build served over https needs a `wss://` server (a TLS reverse proxy in front of `npm run server`).
 - The sprite sheet has one standing pose and a walk frame per pony. Attacks, jumps, hits and other poses are derived from those frames by data recipes (leg trimming, rotation, shear, glow), so they read as poses rather than hand-drawn animation. Drawing real frames into the sheet and pointing the `cells` entries at them improves every move without code changes.
@@ -215,4 +226,4 @@ npm run sprites -- preview twilight dash --out preview.png --scale 2      # ever
 - ~~**M2 (online):** WebRTC data-channel transport, a signaling service, an online Rooms UI built on the lobby model, spectator input streams, and rollback network stats in the lobby.~~ Done.
 - ~~**M3 (content):** a sprite-sheet pipeline and editor tooling, more fighters and stages, announcer voice and sample packs.~~ Done: pony roster, Equestria stages, announcer, bits economy and a pony sample add-on.
 - **M3.5 (art):** hand-drawn frames for the main attacks, unique sprites for the variant ponies, stage props in the sheet.
-- **M4 (polish):** tag/FFA rules and a rollback mesh for 3–4 fighter rings, mid-match reconnect, spectator replay saving, a replay browser with seek, and accessibility options.
+- ~~**M4 (polish):** tag/FFA rules and a rollback mesh for 3–4 fighter rings, mid-match reconnect, spectator replay saving, a replay browser with seek, and accessibility options.~~ Done.

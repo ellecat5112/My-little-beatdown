@@ -5,6 +5,7 @@
  */
 import { fpToPx } from '../core/fixed';
 import { CS, PHASE, MOVE_BASE, type CompiledCharacter, type FighterState, type MatchContext, type WorldState } from '../sim/types';
+import { DEFAULT_HUD_THEME, type HudTheme } from './hudTheme';
 import { drawText, textWidth } from './font';
 import { VH, VW } from './screen';
 import { SpriteBank } from './sprites';
@@ -49,6 +50,8 @@ export class MatchRenderer {
   private lastLayout = -1;
   private timeSec = 0;
   animatedParallax = true;
+  /** HUD colors (accessibility: colorblind palettes, high contrast). */
+  theme: HudTheme = DEFAULT_HUD_THEME;
 
   constructor(private readonly vfx: VfxManager, readonly sprites: SpriteBank = new SpriteBank()) {}
 
@@ -62,8 +65,9 @@ export class MatchRenderer {
   private updateCamera(ctx: MatchContext, w: WorldState): void {
     const layout = ctx.stage.layouts[w.stage.layout]!;
     this.cam.groundY = layout.groundY;
-    const live = w.fighters.filter((f) => !f.koFlag || w.phase !== PHASE.FIGHT);
-    const xs = (live.length ? live : w.fighters).map((f) => fpToPx(f.x));
+    const shown = w.fighters.filter((f) => !f.benched);
+    const live = shown.filter((f) => !f.koFlag || w.phase !== PHASE.FIGHT);
+    const xs = (live.length ? live : shown).map((f) => fpToPx(f.x));
     const center = (Math.min(...xs) + Math.max(...xs)) / 2;
     const half = layout.width / 2;
     let target = center - VW / 2;
@@ -75,7 +79,7 @@ export class MatchRenderer {
       this.cam.left += (target - this.cam.left) * 0.25;
       if (Math.abs(target - this.cam.left) < 0.5) this.cam.left = target;
     }
-    const top = Math.min(...w.fighters.map((f) => fpToPx(f.y)));
+    const top = Math.min(...shown.map((f) => fpToPx(f.y)));
     const yTarget = Math.min(0, top + 120);
     this.cam.yOff += (yTarget - this.cam.yOff) * 0.2;
   }
@@ -107,7 +111,7 @@ export class MatchRenderer {
 
     this.drawStageObjects(g, ctx, w);
     // Fighters: draw the one currently attacking last so it sits on top.
-    const order = [...w.fighters].sort((a, b) => (a.state >= MOVE_BASE ? 1 : 0) - (b.state >= MOVE_BASE ? 1 : 0));
+    const order = w.fighters.filter((f) => !f.benched).sort((a, b) => (a.state >= MOVE_BASE ? 1 : 0) - (b.state >= MOVE_BASE ? 1 : 0));
     for (const f of order) this.drawFighter(g, ctx, w, f, extras.paletteIds[f.slot] ?? 'default');
     this.drawProjectiles(g, ctx, w, extras.paletteIds);
     this.vfx.draw(g, this.cam.left, this.cam.yOff - this.cam.groundY);
@@ -194,7 +198,7 @@ export class MatchRenderer {
       if (st.thrownBy < 0) {
         const zl = fpToPx(p.x + p.zone.x);
         const zr = zl + fpToPx(p.zone.w);
-        if (w.fighters.some((f) => fpToPx(f.x) >= zl && fpToPx(f.x) <= zr && f.grounded)) {
+        if (w.fighters.some((f) => !f.benched && fpToPx(f.x) >= zl && fpToPx(f.x) <= zr && f.grounded)) {
           drawText(g, p.meterCost > 0 ? `I ${p.meterCost / 1000}B` : 'I', x, by - 10, { color: '#ffe066', align: 'center' });
         }
       }
@@ -339,27 +343,31 @@ export class MatchRenderer {
 
   private drawHud(g: CanvasRenderingContext2D, ctx: MatchContext, w: WorldState, x: HudExtras): void {
     const n = w.fighters.length;
-    if (n === 2) {
-      this.drawPlayerHud(g, ctx, w, w.fighters[0]!, 0, x);
-      this.drawPlayerHud(g, ctx, w, w.fighters[1]!, 1, x);
+    const tag = ctx.config.rules === 'tag';
+    // Two sides: 1v1, or tag teams (each side shows its point fighter + bench).
+    const sides = n === 2 ? [w.fighters[0]!, w.fighters[1]!] : tag ? [0, 1].map((t) => pointOf(w, t)) : null;
+    if (sides) {
+      sides.forEach((f, side) => f && this.drawPlayerHud(g, ctx, w, f, side, x));
+      if (tag) sides.forEach((f, side) => f && this.drawBench(g, ctx, w, f, side, x));
     } else {
-      w.fighters.forEach((f, i) => this.drawCompactHud(g, ctx, f, i, x));
+      w.fighters.forEach((f, i) => this.drawCompactHud(g, ctx, w, f, i, x));
     }
     // Timer
+    const t = this.theme;
     const secs = ctx.config.roundSeconds > 0 && !w.training.enabled ? Math.ceil(w.roundTimer / 60) : -1;
-    g.fillStyle = '#000000';
-    g.fillRect(VW / 2 - 13, 5, 26, 18);
-    g.fillStyle = '#2a2440';
+    g.fillStyle = t.outline;
+    g.fillRect(VW / 2 - 12 - t.border, 6 - t.border, 24 + 2 * t.border, 16 + 2 * t.border);
+    g.fillStyle = t.border > 1 ? '#000000' : '#2a2440';
     g.fillRect(VW / 2 - 12, 6, 24, 16);
-    drawText(g, secs < 0 ? '--' : String(secs).padStart(2, '0'), VW / 2, 8, { color: secs >= 0 && secs <= 10 ? '#ff5050' : '#ffffff', scale: 2, align: 'center' });
+    drawText(g, secs < 0 ? '--' : String(secs).padStart(2, '0'), VW / 2, 8, { color: secs >= 0 && secs <= 10 ? t.warn : t.text, scale: 2, align: 'center' });
     // Round pips
-    for (let i = 0; i < ctx.config.roundsToWin && n === 2; i++) {
+    for (let i = 0; i < ctx.config.roundsToWin && sides; i++) {
       for (const side of [0, 1]) {
-        const won = w.fighters[side]!.roundWins > i;
+        const won = (sides[side]?.roundWins ?? 0) > i;
         const px = side === 0 ? VW / 2 - 20 - i * 7 : VW / 2 + 15 + i * 7;
-        g.fillStyle = '#000';
+        g.fillStyle = t.outline;
         g.fillRect(px - 1, 25, 7, 5);
-        g.fillStyle = won ? '#ffe066' : '#3a3450';
+        g.fillStyle = won ? t.gold : '#3a3450';
         g.fillRect(px, 26, 5, 3);
       }
     }
@@ -386,9 +394,11 @@ export class MatchRenderer {
     const ratio = Math.max(0, f.hp) / maxHp;
     const trail = (this.hpTrail[f.slot] ??= ratio);
     this.hpTrail[f.slot] = trail > ratio ? (f.hitstun > 0 || f.blockstun > 0 ? trail : Math.max(ratio, trail - 0.006)) : ratio;
-    g.fillStyle = '#000000';
-    g.fillRect(bx - 1, by - 1, barW + 2, 9);
-    g.fillStyle = '#3a1020';
+    const t = this.theme;
+    const b = t.border;
+    g.fillStyle = t.outline;
+    g.fillRect(bx - b, by - b, barW + 2 * b, 7 + 2 * b);
+    g.fillStyle = t.hpBack;
     g.fillRect(bx, by, barW, 7);
     const fill = (r: number, color: string) => {
       const wpx = Math.round(barW * r);
@@ -396,18 +406,18 @@ export class MatchRenderer {
       if (side === 0) g.fillRect(bx + barW - wpx, by, wpx, 7);
       else g.fillRect(bx, by, wpx, 7);
     };
-    fill(this.hpTrail[f.slot]!, '#ff3040');
-    fill(ratio, ratio > 0.3 ? '#ffd040' : '#ff8a20');
+    fill(this.hpTrail[f.slot]!, t.hpLost);
+    fill(ratio, ratio > 0.3 ? t.hp : t.hpLow);
     g.fillStyle = 'rgba(255,255,255,0.35)';
     g.fillRect(bx, by, barW, 1);
 
     const nameX = side === 0 ? bx : bx + barW;
-    drawText(g, x.names[f.slot] ?? c.name, nameX, by + 10, { color: '#ffffff', align: side === 0 ? 'left' : 'right' });
+    drawText(g, x.names[f.slot] ?? c.name, nameX, by + 10, { color: t.text, align: side === 0 ? 'left' : 'right' });
     const adv = x.advantageMarks[f.slot] ?? 0;
     if (adv !== 0) {
       const label = adv > 0 ? '↑TYPE' : '↓TYPE';
       const off = textWidth(x.names[f.slot] ?? c.name) + 4;
-      drawText(g, label, side === 0 ? nameX + off : nameX - off, by + 10, { color: adv > 0 ? '#7ee06a' : '#ff7a7a', align: side === 0 ? 'left' : 'right' });
+      drawText(g, label, side === 0 ? nameX + off : nameX - off, by + 10, { color: adv > 0 ? t.good : t.bad, align: side === 0 ? 'left' : 'right' });
     }
     if (f.awakened !== 0 && c.awakening) {
       const label = c.awakening.name.toUpperCase();
@@ -455,24 +465,75 @@ export class MatchRenderer {
     void w;
   }
 
-  private drawCompactHud(g: CanvasRenderingContext2D, ctx: MatchContext, f: FighterState, i: number, x: HudExtras): void {
+  private drawCompactHud(g: CanvasRenderingContext2D, ctx: MatchContext, w: WorldState, f: FighterState, i: number, x: HudExtras): void {
     const c = ctx.chars[f.slot]!;
-    const bw = 86;
+    const n = w.fighters.length;
+    const bw = Math.min(86, Math.floor((VW - 12) / n) - 8);
     const bx = 6 + i * (bw + 8);
-    const ratio = Math.max(0, f.hp) / c.stats.maxHp;
-    g.fillStyle = '#000';
-    g.fillRect(bx - 1, VH - 16, bw + 2, 7);
-    g.fillStyle = '#ffd040';
-    g.fillRect(bx, VH - 15, Math.round(bw * ratio), 5);
-    drawText(g, x.names[f.slot] ?? c.name, bx, VH - 26, { color: '#fff' });
+    const maxHp = (f.awakened !== 0 && c.awakening ? c.awakening.stats.maxHp : c.stats.maxHp) || 1;
+    const ratio = Math.max(0, f.hp) / maxHp;
+    const t = this.theme;
+    const team = t.teams[f.team % t.teams.length]!;
+    g.fillStyle = t.outline;
+    g.fillRect(bx - t.border, VH - 16 - t.border, bw + 2 * t.border, 7 + 2 * t.border);
+    g.fillStyle = t.hpBack;
+    g.fillRect(bx, VH - 16, bw, 7);
+    g.fillStyle = f.koFlag ? '#5a5070' : ratio > 0.3 ? t.hp : t.hpLow;
+    g.fillRect(bx, VH - 16, Math.round(bw * ratio), 7);
+    g.fillStyle = team;
+    g.fillRect(bx, VH - 8, bw, 1);
+    // Meter (first meter-type resource)
+    const mi = c.resources.findIndex((r) => r.kind === 'meter');
+    if (mi >= 0) {
+      const r = c.resources[mi]!;
+      g.fillStyle = r.color;
+      g.fillRect(bx, VH - 6, Math.round((bw * (f.res[mi] ?? 0)) / Math.max(1, r.max)), 2);
+    }
+    // Team number first (a non-color cue), name cut to the bar width ("OUT" takes the right end).
+    let label = `${f.team + 1} ${x.names[f.slot] ?? c.name}`;
+    const room = bw - (f.koFlag ? textWidth('OUT') + 4 : 0);
+    while (label.length > 2 && textWidth(label) > room) label = label.slice(0, -1);
+    drawText(g, label, bx, VH - 27, { color: f.koFlag ? t.dim : team });
+    if (f.koFlag) drawText(g, 'OUT', bx + bw, VH - 27, { color: t.warn, align: 'right' });
+    for (let k = 0; k < ctx.config.roundsToWin; k++) {
+      g.fillStyle = f.roundWins > k ? t.gold : '#3a3450';
+      g.fillRect(bx + bw - 5 - k * 6, VH - 19, 4, 2);
+    }
+  }
+
+  /** Tag partners waiting on the bench: a small bar each, red part = recoverable. */
+  private drawBench(g: CanvasRenderingContext2D, ctx: MatchContext, w: WorldState, point: FighterState, side: number, x: HudExtras): void {
+    const bench = w.fighters.filter((f) => f.team === point.team && f !== point);
+    bench.forEach((f, k) => {
+      const c = ctx.chars[f.slot]!;
+      const bw = 60;
+      const bx = side === 0 ? 8 : VW - 8 - bw;
+      const by = 40 + k * 12;
+      const max = c.stats.maxHp || 1;
+      const t = this.theme;
+      g.fillStyle = t.outline;
+      g.fillRect(bx - t.border, by - t.border, bw + 2 * t.border, 3 + 2 * t.border);
+      g.fillStyle = t.hpBack;
+      g.fillRect(bx, by, bw, 3);
+      g.fillStyle = t.hpRed;
+      g.fillRect(side === 0 ? bx + bw - Math.round((bw * f.redHp) / max) : bx, by, Math.round((bw * Math.max(f.redHp, f.hp)) / max), 3);
+      const wpx = Math.round((bw * Math.max(0, f.hp)) / max);
+      g.fillStyle = f.koFlag ? '#5a5070' : t.benchHp;
+      g.fillRect(side === 0 ? bx + bw - wpx : bx, by, wpx, 3);
+      const label = (x.names[f.slot] ?? c.name) + (f.koFlag ? ' OUT' : '');
+      drawText(g, label, side === 0 ? bx : bx + bw, by + 4, { color: f.koFlag ? t.dim : t.text, align: side === 0 ? 'left' : 'right' });
+    });
+    if (point.tagCooldown === 0 && bench.some((f) => !f.koFlag) && w.phase === PHASE.FIGHT) {
+      drawText(g, 'TAG READY', side === 0 ? 8 : VW - 8, 34 + bench.length * 12 + 6, { color: this.theme.good, align: side === 0 ? 'left' : 'right' });
+    }
   }
 
   private drawAnnouncer(g: CanvasRenderingContext2D, ctx: MatchContext, w: WorldState, x: HudExtras): void {
     // Combo counters
     for (const d of w.fighters) {
       if (d.comboHits >= 2) {
-        const attackerSide = d.lastHitBy >= 0 ? d.lastHitBy : d.slot === 0 ? 1 : 0;
-        const left = attackerSide === 0;
+        const attacker = d.lastHitBy >= 0 ? w.fighters[d.lastHitBy] : null;
+        const left = attacker ? attacker.team % 2 === 0 : d.team % 2 === 1;
         const cx = left ? 10 : VW - 10;
         drawText(g, `${d.comboHits} HITS`, cx, 70, { color: '#ffe066', scale: 2, align: left ? 'left' : 'right' });
         drawText(g, `${d.comboDamage} DMG`, cx, 86, { color: '#ffffff', align: left ? 'left' : 'right' });
@@ -488,16 +549,22 @@ export class MatchRenderer {
       color = '#ff4040';
     } else if (w.phase === PHASE.ROUND_END || w.phase === PHASE.MATCH_END) {
       const team = w.phase === PHASE.MATCH_END ? w.matchWinner : w.roundWinner;
-      const name = team >= 0 ? x.names[w.fighters.find((f) => f.team === team)?.slot ?? 0] ?? 'P?' : null;
+      const members = w.fighters.filter((f) => f.team === team);
+      const name = team >= 0 && members.length ? (members.length > 2 || ctx.config.rules === 'teams' ? `TEAM ${team + 1}` : members.map((f) => x.names[f.slot] ?? 'P?').join(' & ')) : null;
       msg = name ? `${name} WINS` : 'DRAW';
       color = '#ffe066';
     }
     if (msg) {
-      g.fillStyle = 'rgba(0,0,0,0.45)';
+      g.fillStyle = this.theme.panel;
       g.fillRect(0, 92, VW, 26);
       drawText(g, msg, VW / 2, 97, { color, scale: 2, align: 'center' });
     }
   }
+}
+
+/** The on-screen fighter of a team (tag rules), or its first member. */
+function pointOf(w: WorldState, team: number): FighterState | null {
+  return w.fighters.find((f) => f.team === team && !f.benched) ?? w.fighters.find((f) => f.team === team) ?? null;
 }
 
 /** Pony-themed stage props (presentation only; the box is the hit area). */

@@ -4,21 +4,69 @@
  * LoopbackTransport + LatencySimulator let us test netcode entirely offline.
  */
 
-export type NetMessage =
+export type NetMessage = (
   /**
    * `frame`: sender's current frame; `ahead`: how many frames the sender
-   * thinks it runs ahead of us (used for time sync).
+   * thinks it runs ahead of us (used for time sync). In a mesh, `acks`
+   * holds the newest frame the sender knows for every player.
    */
-  | { t: 'input'; player: number; start: number; inputs: number[]; ack: number; frame: number; ahead: number }
+  | { t: 'input'; player: number; start: number; inputs: number[]; ack: number; frame: number; ahead: number; acks?: number[] }
   | { t: 'checksum'; frame: number; sum: number }
   | { t: 'ping'; id: number; sent: number }
-  | { t: 'pong'; id: number; sent: number };
+  | { t: 'pong'; id: number; sent: number }
+) & {
+  /** Sending peer (player index), stamped by a MeshTransport on receipt. */
+  from?: number;
+};
 
 export interface Transport {
+  /** Send to every remote peer. */
   send(msg: NetMessage): void;
+  /** Send to one peer (mesh transports); two-player transports just send. */
+  sendTo?(peer: number, msg: NetMessage): void;
   /** Drain received messages (polled once per frame by the session). */
   receive(): NetMessage[];
   close(): void;
+}
+
+/**
+ * Full mesh for 3-4 player rings: one point-to-point transport per remote
+ * player. Every player sends its own inputs straight to everyone else, so
+ * no peer relays anyone else's inputs and a slow peer only delays itself.
+ */
+export class MeshTransport implements Transport {
+  constructor(readonly links: Map<number, Transport>) {}
+
+  send(msg: NetMessage): void {
+    for (const l of this.links.values()) l.send(msg);
+  }
+
+  sendTo(peer: number, msg: NetMessage): void {
+    this.links.get(peer)?.send(msg);
+  }
+
+  receive(): NetMessage[] {
+    const out: NetMessage[] = [];
+    for (const [peer, l] of this.links) for (const m of l.receive()) out.push({ ...m, from: peer });
+    return out;
+  }
+
+  close(): void {
+    for (const l of this.links.values()) l.close();
+  }
+}
+
+/** In-process mesh of SimulatedLinks between `n` players (tests, local tools). */
+export function simulatedMesh(n: number, profile: LatencyProfile, now?: () => number): MeshTransport[] {
+  const meshes = Array.from({ length: n }, () => new Map<number, Transport>());
+  for (let a = 0; a < n; a++) {
+    for (let b = a + 1; b < n; b++) {
+      const link = new SimulatedLink(profile, now);
+      meshes[a]!.set(b, link.endpoint(0));
+      meshes[b]!.set(a, link.endpoint(1));
+    }
+  }
+  return meshes.map((m) => new MeshTransport(m));
 }
 
 export interface LatencyProfile {

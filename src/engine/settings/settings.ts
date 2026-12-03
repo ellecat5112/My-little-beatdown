@@ -10,6 +10,7 @@
 import { USER_FILES, type MlbHostApi } from '../../../shared/host-api';
 import type { GameAction } from '../core/input';
 import type { SettingsPresetsJson } from '../data/schema';
+import type { ColorMode } from '../render/hudTheme';
 
 export type RenderScale = '1x' | '2x' | '3x' | '4x' | 'auto';
 export type DisplayModeSetting = 'windowed' | 'borderless' | 'fullscreen';
@@ -74,6 +75,27 @@ export interface OnlineSettings {
   lanPort: number;
   /** Small ping / rollback readout during online matches. */
   netHud: boolean;
+  /** Save replays of matches watched as a spectator (also partial ones). */
+  saveSpectatorReplays: boolean;
+}
+
+/** Accessibility options (presentation / local input only, like everything here). */
+export interface AccessibilitySettings {
+  /** HUD palette for color vision deficiencies. */
+  colorMode: ColorMode;
+  /** Bright outlines and solid panels behind HUD text. */
+  highContrastHud: boolean;
+  /** No hit flashes or white screen flashes (overrides Hit Flash). */
+  reduceFlashing: boolean;
+  /** No screen shake, afterimages, animated parallax or scrolling menu backgrounds. */
+  reduceMotion: boolean;
+  /** On-screen text for the announcer's lines (shown even with the voice off). */
+  captions: boolean;
+  largeCaptions: boolean;
+  /** Input history next to the health bars in every mode (not only training). */
+  inputDisplay: boolean;
+  /** One-button specials per local player (P1..P4). */
+  simpleInputs: boolean[];
 }
 
 export interface DebugSettings {
@@ -88,6 +110,7 @@ export interface Settings {
   input: InputSettings;
   gameplay: GameplaySettings;
   online: OnlineSettings;
+  accessibility: AccessibilitySettings;
   debug: DebugSettings;
 }
 
@@ -133,6 +156,17 @@ export function defaultSettings(): Settings {
       relayFallback: true,
       lanPort: 7380,
       netHud: true,
+      saveSpectatorReplays: true,
+    },
+    accessibility: {
+      colorMode: 'default',
+      highContrastHud: false,
+      reduceFlashing: false,
+      reduceMotion: false,
+      captions: false,
+      largeCaptions: false,
+      inputDisplay: false,
+      simpleInputs: [false, false, false, false],
     },
     debug: { sandboxUnlockAll: false, dateOverride: null },
   };
@@ -177,6 +211,9 @@ export class SettingsManager {
     o.lanPort = Math.max(1024, Math.min(65535, o.lanPort | 0)) || 7380;
     if (!Array.isArray(o.iceServers)) o.iceServers = base.online.iceServers;
     o.iceServers = o.iceServers.filter((x) => typeof x === 'string').slice(0, 8);
+    const a = this.settings.accessibility;
+    a.simpleInputs = [0, 1, 2, 3].map((i) => (Array.isArray(a.simpleInputs) ? a.simpleInputs[i] === true : false));
+    if (!['default', 'redGreen', 'blueYellow'].includes(a.colorMode)) a.colorMode = 'default';
     if (!raw) this.save('*');
   }
 

@@ -36,7 +36,14 @@ export function panel(g: CanvasRenderingContext2D, x: number, y: number, w: numb
 }
 
 /** Animated starfield-ish menu backdrop. */
+let stillBackdrops = false;
+/** Reduced motion: menu backgrounds stop scrolling. */
+export function setStillBackdrops(v: boolean): void {
+  stillBackdrops = v;
+}
+
 export function backdrop(g: CanvasRenderingContext2D, t: number, tint = '#2a1f5c'): void {
+  if (stillBackdrops) t = 0;
   g.fillStyle = UI.bg0;
   g.fillRect(0, 0, VW, VH);
   g.fillStyle = tint;

@@ -6,7 +6,8 @@ import { ProfileStore } from '../src/engine/economy/profile';
 import { GameModeController, MatchStatsTracker } from '../src/engine/modes/gameModeController';
 import { LocalDriver, NetTestDriver, ReplayDriver, worldHex } from '../src/engine/modes/matchDriver';
 import { PHASE } from '../src/engine/sim/types';
-import { loadRegistry, makeCtx } from './helpers';
+import { loadRegistry, makeCtx, mashInputs } from './helpers';
+import { SpectatorDriver } from '../src/engine/modes/onlineDrivers';
 
 describe('match drivers', () => {
   it('CPU vs CPU match finishes and its replay re-simulates bit-exactly', async () => {
@@ -25,6 +26,77 @@ describe('match drivers', () => {
     while (!r.finished()) r.tick();
     expect(r.verified).toBe(true);
     expect(worldHex(r.world)).toBe(replay.finalChecksum);
+  });
+
+  it('replay viewer seeks, pauses and changes speed deterministically', async () => {
+    const reg = await loadRegistry();
+    const mk = () => makeCtx(reg, ['dash', 'rarity'], 'ponyville', 31337, { roundSeconds: 15 });
+    const ctx = mk();
+    const meta = { mode: 'versus', characters: ['dash', 'rarity'], palettes: [], stage: 'ponyville', config: ctx.config, simAddons: '' };
+    const d = new LocalDriver(ctx, [{ kind: 'cpu', difficulty: 7 }, { kind: 'cpu', difficulty: 5 }], 'x', meta, '0.1.0');
+    let guard = 0;
+    while (!d.finished() && guard++ < 60 * 200) d.tick([0, 0]);
+    const replay = d.replay()!;
+
+    // Ground truth: checksum after every frame of linear playback.
+    const linear = new ReplayDriver(mk(), replay);
+    const truth = [worldHex(linear.world)];
+    while (!linear.finished()) (linear.tick(), truth.push(worldHex(linear.world)));
+    expect(truth.length).toBe(replay.frames + 1);
+
+    // Round markers count from round 1 (the match starts in round 1, not 2).
+    expect(linear.markers.find((m) => m.kind === 'round')!.label).toBe('R1');
+    expect(new ReplayDriver(mk(), replay).world.round).toBe(1);
+
+    const r = new ReplayDriver(mk(), replay);
+    while (r.verified === null) r.index();
+    expect(r.verified).toBe(true);
+    expect(r.indexedFrames).toBe(replay.frames);
+    expect(r.markers.filter((m) => m.kind === 'round').length).toBeGreaterThanOrEqual(2);
+    expect(r.markers.some((m) => m.kind === 'ko')).toBe(true);
+    expect(r.markers.at(-1)!.kind).toBe('end');
+    // Backwards, forwards, across keyframes and to both ends.
+    for (const t of [replay.frames, 0, 1000, 241, 240, 239, replay.frames - 1, 500, 501, 17]) {
+      r.seek(t);
+      expect(r.cursor).toBe(t);
+      expect(worldHex(r.world)).toBe(truth[t]);
+    }
+    // Speed and pause.
+    r.seek(600);
+    r.speed = 2;
+    r.tick();
+    expect(r.cursor).toBe(602);
+    r.speed = 0.25;
+    for (let i = 0; i < 8; i++) r.tick();
+    expect(r.cursor).toBe(604);
+    r.paused = true;
+    r.tick();
+    expect(r.cursor).toBe(604);
+    r.stepFrame();
+    r.tick();
+    r.tick();
+    expect(r.cursor).toBe(605);
+    expect(worldHex(r.world)).toBe(truth[605]);
+  });
+
+  it('a spectator keeps a partial replay of a match that was cut short', async () => {
+    const reg = await loadRegistry();
+    const mk = () => makeCtx(reg, ['twilight', 'pinkie'], 'ponyville', 99);
+    const ctx = mk();
+    const meta = { mode: 'online', characters: ['twilight', 'pinkie'], palettes: [], stage: 'ponyville', config: ctx.config, simAddons: '' };
+    const spec = new SpectatorDriver(ctx, 0, 'x', meta, '0.1.0');
+    const ins = mashInputs(5, 700, 2);
+    spec.feed(1, ins.flat());
+    spec.ended = true;
+    while (!spec.exhausted()) spec.tick();
+    expect(spec.replay()).toBeNull();
+    const part = spec.partialReplay()!;
+    expect(part.frames).toBe(700);
+    const r = new ReplayDriver(mk(), part);
+    while (r.verified === null) r.index();
+    expect(r.verified).toBe(true);
+    r.seek(700);
+    expect(worldHex(r.world)).toBe(worldHex(spec.world));
   });
 
   it('CPU inputs are reproducible for the same seed', async () => {

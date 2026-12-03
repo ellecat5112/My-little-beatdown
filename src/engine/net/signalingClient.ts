@@ -47,6 +47,10 @@ export class SignalingClient {
   serverName = '';
   url = '';
   lastError: string | null = null;
+  /** Token to reclaim our seat after a dropped connection (from the server's welcome). */
+  resumeToken: string | null = null;
+  /** The last welcome resumed a held seat. */
+  resumed = false;
   private sock: SocketLike | null = null;
   private listeners: Array<(m: ServerMessage) => void> = [];
   private closeListeners: Array<(reason: string) => void> = [];
@@ -63,7 +67,7 @@ export class SignalingClient {
     return () => (this.closeListeners = this.closeListeners.filter((l) => l !== fn));
   }
 
-  connect(url: string, name: string, compat: ClientCompat, timeoutMs = 6000): Promise<void> {
+  connect(url: string, name: string, compat: ClientCompat, timeoutMs = 6000, resume: string | null = null): Promise<void> {
     this.close();
     this.url = url;
     this.status = 'connecting';
@@ -92,7 +96,7 @@ export class SignalingClient {
         return;
       }
       this.sock = sock;
-      sock.onopen = () => this.sendRaw({ t: 'hello', protocol: PROTOCOL_VERSION, name, compat });
+      sock.onopen = () => this.sendRaw({ t: 'hello', protocol: PROTOCOL_VERSION, name, compat, ...(resume ? { resume } : {}) });
       sock.onerror = () => {
         if (!settled) {
           clearTimeout(timer);
@@ -125,6 +129,8 @@ export class SignalingClient {
             clearTimeout(timer);
             this.id = msg.id;
             this.serverName = msg.serverName;
+            this.resumeToken = typeof msg.resume === 'string' ? msg.resume : null;
+            this.resumed = !!msg.resumed;
             this.status = 'online';
             resolve();
           } else if (msg.t === 'error') {

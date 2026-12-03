@@ -108,9 +108,9 @@ describe('lobby server', () => {
   it('agreeing results apply the rotation rule (winner stays, loser to the back of the line)', () => {
     const { a, b, c, matchId } = startPair();
     expect(c.last('matchStart')!.slot).toBe(-1);
-    a.send({ t: 'matchResult', matchId, winnerSlot: 0, checksum: 'deadbeef', frame: 4000, reason: 'ko' });
+    a.send({ t: 'matchResult', matchId, winnerTeam: 0, checksum: 'deadbeef', frame: 4000, reason: 'ko' });
     expect(a.last('matchEnd')).toBeUndefined();
-    b.send({ t: 'matchResult', matchId, winnerSlot: 0, checksum: 'deadbeef', frame: 4000, reason: 'ko' });
+    b.send({ t: 'matchResult', matchId, winnerTeam: 0, checksum: 'deadbeef', frame: 4000, reason: 'ko' });
     expect(c.last('matchEnd')).toMatchObject({ winner: a.id, reason: 'ko' });
     const st = c.last('room')!.state;
     expect(st.active).toEqual([a.id, c.id]);
@@ -121,8 +121,8 @@ describe('lobby server', () => {
 
   it('disagreeing checksums are a desync: no contest, nobody rotates', () => {
     const { a, b, c, matchId } = startPair();
-    a.send({ t: 'matchResult', matchId, winnerSlot: 0, checksum: '11111111', frame: 4000, reason: 'ko' });
-    b.send({ t: 'matchResult', matchId, winnerSlot: 0, checksum: '22222222', frame: 4000, reason: 'ko' });
+    a.send({ t: 'matchResult', matchId, winnerTeam: 0, checksum: '11111111', frame: 4000, reason: 'ko' });
+    b.send({ t: 'matchResult', matchId, winnerTeam: 0, checksum: '22222222', frame: 4000, reason: 'ko' });
     expect(c.last('matchEnd')).toMatchObject({ winner: null, reason: 'desync' });
     expect(c.last('room')!.state.active).toEqual([a.id, b.id]);
   });
@@ -130,12 +130,12 @@ describe('lobby server', () => {
   it('forfeit and mid-match disconnects award the opponent', () => {
     const f = startPair();
     // Claimed winnerSlot is ignored: a forfeit always hands the win to the other fighter.
-    f.b.send({ t: 'matchResult', matchId: f.matchId, winnerSlot: 1, checksum: '', frame: 100, reason: 'forfeit' });
+    f.b.send({ t: 'matchResult', matchId: f.matchId, winnerTeam: 1, checksum: '', frame: 100, reason: 'forfeit' });
     expect(f.a.last('matchEnd')).toMatchObject({ winner: f.a.id, reason: 'forfeit' });
 
     // A "disconnect" claim against a player who is still connected is no contest.
     const g = startPair();
-    g.a.send({ t: 'matchResult', matchId: g.matchId, winnerSlot: 0, checksum: '', frame: 100, reason: 'disconnect' });
+    g.a.send({ t: 'matchResult', matchId: g.matchId, winnerTeam: 0, checksum: '', frame: 100, reason: 'disconnect' });
     // B keeps answering the server's pings like a live client.
     for (let i = 0; i < 3; i++) {
       g.advance(3000);
@@ -144,17 +144,116 @@ describe('lobby server', () => {
     g.advance(10);
     expect(g.c.last('matchEnd')).toMatchObject({ winner: null, reason: 'aborted' });
 
+    // A dropped connection gets a grace period; the seat is lost after it.
     const d = startPair();
     d.b.close();
+    expect(d.a.last('matchEnd')).toBeUndefined();
+    expect(d.a.last('peerAway')).toMatchObject({ slot: 1, away: true });
+    expect(d.a.last('room')!.state.members.find((m) => m.id === d.b.id)!.away).toBe(true);
+    d.advance(21000);
     expect(d.a.last('matchEnd')).toMatchObject({ winner: d.a.id, reason: 'disconnect' });
     const st = d.a.last('room')!.state;
     expect(st.members.map((m) => m.name)).toEqual(['A', 'C']);
     expect(st.active).toEqual([d.a.id, d.c.id]);
   });
 
+  it('a fighter that reconnects within the grace period gets the match back', () => {
+    const f = startPair();
+    const token = f.b.last('welcome')!.resume;
+    // Some confirmed frames reached the server before the drop.
+    f.a.send({ t: 'spec', matchId: f.matchId, start: 1, inputs: [1, 2, 3, 4] });
+    f.b.close();
+    f.advance(5000);
+    const b2 = fakeClient(f.server);
+    b2.send({ t: 'hello', protocol: PROTOCOL_VERSION, name: 'B', compat: COMPAT, resume: token });
+    const w = b2.last('welcome')!;
+    expect(w).toMatchObject({ id: f.b.id, resumed: true });
+    expect(w.resume).not.toBe(token);
+    // The server asks A for B's inputs beyond the log (frame 3 on).
+    expect(f.a.last('collect')).toMatchObject({ slot: 1, start: 3 });
+    expect(b2.last('matchResume')).toBeUndefined();
+    f.a.send({ t: 'known', matchId: f.matchId, slot: 1, start: 3, inputs: [9, 9, 8] });
+    expect(b2.last('matchResume')).toMatchObject({ slot: 1, log: [1, 2, 3, 4], own: { start: 3, inputs: [9, 9, 8] } });
+    expect(f.a.last('peerAway')).toMatchObject({ slot: 1, away: false });
+    // The seat is live again: no forfeit after the old grace window.
+    f.advance(30000);
+    b2.send({ t: 'pong', at: 0 });
+    expect(f.a.last('matchEnd')).toBeUndefined();
+    // A stale token does nothing special.
+    const x = fakeClient(f.server);
+    x.send({ t: 'hello', protocol: PROTOCOL_VERSION, name: 'X', compat: COMPAT, resume: token });
+    expect(x.last('welcome')!.resumed).toBe(false);
+  });
+
+  const startRing = (n: 3 | 4, ringRules: 'ffa' | 'teams' | 'tag' = 'ffa') => {
+    let now = 0;
+    const server = new LobbyServer({ now: () => now });
+    const cs = ['A', 'B', 'C', 'D', 'E'].slice(0, n + 1).map((name) => hello(server, name));
+    cs[0]!.send({ t: 'createRoom', settings: { ringSize: n, ringRules }, stagePool: ['ponyville'] });
+    const code = cs[0]!.last('room')!.state.code;
+    for (const c of cs.slice(1)) c.send({ t: 'joinRoom', code, password: null, spectate: false });
+    for (const c of cs) c.send({ t: 'select', character: 'twilight', palette: 'default' });
+    for (const c of cs.slice(0, n)) c.send({ t: 'ready', ready: true });
+    const info = cs[0]!.last('matchStart')!.match;
+    for (const c of cs.slice(0, n)) c.send({ t: 'peerReady', matchId: info.matchId, link: 'rtc' });
+    return { server, cs, info, advance: (ms: number) => ((now += ms), server.tick()) };
+  };
+
+  it('3-4 fighter rings: rules and teams, mesh signaling between every pair', () => {
+    const r = startRing(4, 'teams');
+    expect(r.info.fighters).toHaveLength(4);
+    expect(r.info).toMatchObject({ rules: 'teams', teams: [0, 0, 1, 1] });
+    expect(r.cs[3]!.last('matchStart')!.slot).toBe(3);
+    expect(r.cs[4]!.last('matchStart')!.slot).toBe(-1);
+    // Signals go to the addressed fighter, tagged with the sender's slot.
+    r.cs[2]!.send({ t: 'signal', matchId: r.info.matchId, to: 0, data: { hi: 1 } });
+    expect(r.cs[0]!.last('signal')).toMatchObject({ from: 2, data: { hi: 1 } });
+    expect(r.cs[1]!.last('signal')).toBeUndefined();
+    r.cs[1]!.send({ t: 'relay', matchId: r.info.matchId, to: 3, data: { t: 'ping', id: 1, sent: 0 } });
+    expect(r.cs[3]!.last('relay')).toMatchObject({ from: 1 });
+    // Everyone agrees team 2 won: both of its members get the win.
+    for (const c of r.cs.slice(0, 4)) c.send({ t: 'matchResult', matchId: r.info.matchId, winnerTeam: 1, checksum: 'abc', frame: 99, reason: 'ko' });
+    const end = r.cs[4]!.last('matchEnd')!;
+    expect(end).toMatchObject({ reason: 'ko' });
+    expect(end.winners).toEqual([r.cs[2]!.id, r.cs[3]!.id]);
+    expect(r.cs[4]!.last('room')!.state.history[0]!.winner).toBe('C & D');
+    expect(startRing(3).info.rules).toBe('ffa');
+    expect(startRing(4, 'tag').info).toMatchObject({ rules: 'tag', teams: [0, 0, 1, 1] });
+  });
+
+  it('a fighter leaving a 3-fighter ring is dropped and the others play on', () => {
+    const r = startRing(3);
+    const [a, b, c] = r.cs as [ReturnType<typeof hello>, ReturnType<typeof hello>, ReturnType<typeof hello>];
+    a.send({ t: 'spec', matchId: r.info.matchId, start: 1, inputs: [5, 6, 7] });
+    // B forfeits: no match end, the server collects B's last inputs from A and C.
+    b.send({ t: 'matchResult', matchId: r.info.matchId, winnerTeam: 0, checksum: '', frame: 10, reason: 'forfeit' });
+    expect(a.last('matchEnd')).toBeUndefined();
+    expect(a.last('collect')).toMatchObject({ slot: 1, start: 2 });
+    expect(b.last('collect')).toBeUndefined();
+    a.send({ t: 'known', matchId: r.info.matchId, slot: 1, start: 2, inputs: [1, 1] });
+    expect(c.last('peerDropped')).toBeUndefined();
+    c.send({ t: 'known', matchId: r.info.matchId, slot: 1, start: 2, inputs: [1, 1, 2] });
+    // Everyone gets the longest view, led by B's confirmed input from the log.
+    expect(a.last('peerDropped')).toMatchObject({ slot: 1, start: 1, inputs: [6, 1, 1, 2] });
+    expect(c.last('peerDropped')).toMatchObject({ slot: 1, start: 1, inputs: [6, 1, 1, 2] });
+    expect(a.last('room')!.state.match!.dropped).toEqual([1]);
+    // The two remaining fighters finish it.
+    a.send({ t: 'matchResult', matchId: r.info.matchId, winnerTeam: 2, checksum: 'z', frame: 999, reason: 'ko' });
+    c.send({ t: 'matchResult', matchId: r.info.matchId, winnerTeam: 2, checksum: 'z', frame: 999, reason: 'ko' });
+    expect(a.last('matchEnd')).toMatchObject({ reason: 'ko', winners: [c.id] });
+
+    // Down to one fighter: that fighter wins without waiting for a result.
+    const q = startRing(3);
+    q.cs[1]!.close();
+    q.cs[2]!.close();
+    q.advance(21000);
+    q.advance(3000);
+    expect(q.cs[0]!.last('matchEnd')).toMatchObject({ reason: 'disconnect', winners: [q.cs[0]!.id] });
+  });
+
   it('a lone result is accepted after the timeout; unconnected matches are cancelled', () => {
     const f = startPair();
-    f.a.send({ t: 'matchResult', matchId: f.matchId, winnerSlot: 1, checksum: 'x', frame: 9, reason: 'ko' });
+    f.a.send({ t: 'matchResult', matchId: f.matchId, winnerTeam: 1, checksum: 'x', frame: 9, reason: 'ko' });
     f.advance(9000);
     expect(f.c.last('matchEnd')).toMatchObject({ winner: f.b.id, reason: 'ko' });
 
@@ -352,11 +451,11 @@ describe('online end to end (real WebSocket server, relay transport)', () => {
     expect(worldHex(spec.world)).toBe(fa.d.finalChecksum());
     expect(fa.d.session.stats.checksumsCompared).toBeGreaterThan(5);
 
-    for (const f of fighters) f.s.reportResult(f.d.winnerSlot(), f.d.finalChecksum(), f.d.world.frame, 'ko');
+    for (const f of fighters) f.s.reportResult(f.d.winnerTeam(), f.d.finalChecksum(), f.d.world.frame, 'ko');
     await until(() => !!sc.match?.end, 'match end');
     expect(sc.match!.end!.reason).toBe('ko');
     await until(() => (sa.room?.history.length ?? 0) === 1 && !sa.room!.match, 'history');
-    const winnerSlot = fa.d.winnerSlot();
+    const winnerSlot = fa.d.winnerTeam();
     const st = sa.room!;
     if (winnerSlot >= 0) {
       const winnerId = info.fighters[winnerSlot]!;
@@ -367,4 +466,104 @@ describe('online end to end (real WebSocket server, relay transport)', () => {
 
     for (const s of [sa, sb, sc]) s.disconnect();
   }, 60000);
+
+  it('a 3-fighter mesh survives a dropped connection and a full restart mid-match', async () => {
+    const reg = await loadRegistry();
+    const hooks = new HookRegistry();
+    const compat = computeCompat(reg, hooks);
+    server = await startLobbyServer({ port: 0, host: '127.0.0.1', name: 'Mesh Server' });
+    const url = `ws://127.0.0.1:${server.port}`;
+    const camStore = { v: null as string | null, get() { return this.v; }, set(v: string | null) { this.v = v; } };
+    const mk = (store?: typeof camStore) =>
+      new OnlineService({ compat, rtcFactory: null, allowRelay: () => true, socketFactory: (u) => new WebSocket(u) as unknown as SocketLike, store });
+    const [sa, sb, sw] = [mk(), mk(), mk()];
+    let sc = mk(camStore);
+    const pause = () => new Promise((r) => setTimeout(r, 2));
+    const until = async (cond: () => boolean, what: string, ms = 8000) => {
+      const end = Date.now() + ms;
+      while (!cond()) {
+        if (Date.now() > end) throw new Error(`timed out waiting for ${what}`);
+        await pause();
+      }
+    };
+    await sa.connect(url, 'Alice');
+    await sb.connect(url, 'Bob');
+    await sc.connect(url, 'Cam');
+    await sw.connect(url, 'Watcher');
+    sa.createRoom({ name: 'Mesh', ringSize: 3, roundsToWin: 1, roundSeconds: 30, spectatorDelayFrames: 0, stage: 'training_grid' }, [...reg.stages.keys()]);
+    await until(() => !!sa.room, 'room');
+    const code = sa.room!.code;
+    sb.joinRoom(code, null);
+    sc.joinRoom(code, null);
+    sw.joinRoom(code, null, true);
+    await until(() => sa.room?.members.length === 4, 'members');
+    sa.select('twilight', 'default');
+    sb.select('applejack', 'default');
+    sc.select('pinkie', 'default');
+    await until(() => sa.room!.members.filter((m) => m.character).length === 3, 'selections');
+    for (const x of [sa, sb, sc]) x.setReady(true);
+    await until(() => [sa, sb, sc, sw].every((x) => !!x.match), 'match start');
+    const info = sa.match!.info;
+    expect(info.rules).toBe('ffa');
+    expect(info.fighters).toHaveLength(3);
+
+    const ctxFor = () =>
+      createMatchContext(reg, hooks, { characters: info.characters, palettes: info.palettes, stage: info.stage, seed: info.seed, roundsToWin: info.roundsToWin, roundSeconds: info.roundSeconds, competitive: info.competitive, rules: info.rules, teams: info.teams, controls: info.fighters.map((_, i) => i) });
+    type F = { s: OnlineService; cpu: CpuController; d: OnlineDriver };
+    const makeFighter = (s: OnlineService): F => {
+      const m = s.match!;
+      m.claimed = true;
+      const d = new OnlineDriver(ctxFor(), m.slot, m.transport!, 1, 'ONLINE', null, '0.1.0', () => !!s.match?.go, (st, inp) => s.uploadSpec(st, inp), m.resume);
+      s.attach(m, d.hooks());
+      return { s, cpu: new CpuController(m.slot, 6, info.seed + m.slot), d };
+    };
+    const fighters = [sa, sb, sc].map(makeFighter);
+    const spec = new SpectatorDriver(ctxFor(), 0, 'SPECTATE');
+    const services = () => [sa, sb, sc, sw];
+    let guard = 0;
+    const run = async (frames: number, stop: () => boolean = () => false) => {
+      for (let i = 0; i < frames && !stop(); i++) {
+        if (guard++ > 300000) throw new Error('match did not finish');
+        for (const s of services()) s.update();
+        for (const f of fighters) f.d.tick([f.d.started ? f.cpu.update(f.d.ctx, f.d.world) : 0]);
+        for (const q of sw.match?.specQueue.splice(0) ?? []) spec.feed(q.start, q.inputs);
+        spec.tick();
+        if (guard % 4 === 0) await pause();
+      }
+    };
+    await run(400);
+    expect(fighters[0]!.d.world.frame).toBeGreaterThan(150);
+
+    // 1) Bob's connection to the server drops: same game, it reconnects by itself.
+    (sb.client as unknown as { sock: { close(): void } }).sock.close();
+    await until(() => !!sb.reconnecting, 'bob reconnecting');
+    await run(100000, () => !sb.reconnecting && sa.match!.away.size === 0);
+    expect(sb.match?.info.matchId).toBe(info.matchId);
+    await run(300);
+
+    // 2) Cam's game "crashes" and restarts: a brand new client resumes from the server's log.
+    const old = fighters.splice(2, 1)[0]!;
+    (old.s.client as unknown as { sock: { close(): void } }).sock.close();
+    const frameAtCrash = old.d.world.frame;
+    await run(30);
+    sc = mk(camStore);
+    await sc.connect(url, 'Cam');
+    expect(sc.client.resumed).toBe(true);
+    await until(() => !!sc.match?.resume, 'match resume');
+    const cam = makeFighter(sc);
+    expect(cam.d.world.frame).toBeGreaterThan(100);
+    // The others hold Cam's inputs up to its input delay past its last frame.
+    expect(cam.d.world.frame).toBeLessThanOrEqual(frameAtCrash + old.d.session.inputDelay);
+    fighters.push(cam);
+
+    await run(300000, () => fighters.every((f) => f.d.finished()) && spec.finished());
+    const sums = fighters.map((f) => f.d.finalChecksum());
+    expect(new Set(sums).size).toBe(1);
+    for (const f of fighters) expect(f.d.session.stats.desyncFrame).toBe(-1);
+    expect(worldHex(spec.world)).toBe(sums[0]);
+    for (const f of fighters) f.s.reportResult(f.d.winnerTeam(), f.d.finalChecksum(), f.d.world.frame, 'ko');
+    await until(() => !!sw.match?.end, 'match end');
+    expect(sw.match!.end!.reason).toBe('ko');
+    for (const s of services()) s.disconnect();
+  }, 90000);
 });

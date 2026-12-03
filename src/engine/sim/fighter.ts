@@ -10,6 +10,7 @@ import {
 } from './commands';
 import { cancelLevelOf } from '../data/characterLoader';
 import { tryInteract } from './stage';
+import { tryTag } from './tag';
 import {
   CANCEL_BIT, CS, MOVE_BASE, MOVE_KIND, POSTURE, type CCommand, type CState, type FighterState, type MatchContext,
   type WorldState,
@@ -290,7 +291,7 @@ export function updateFighter(ctx: MatchContext, w: WorldState, f: FighterState,
         if (f.state !== CS.IDLE) setState(ctx, w, f, CS.IDLE);
         break;
       }
-      if (tryAwaken(ctx, w, f) || tryInteract(ctx, w, f) || tryCommands(ctx, w, f, false, ALL_LEVELS, [], null)) break;
+      if (tryTag(ctx, w, f) || tryAwaken(ctx, w, f) || tryInteract(ctx, w, f) || tryCommands(ctx, w, f, false, ALL_LEVELS, [], null)) break;
       if (matchCommand(f, DASH_CMD) >= 0) {
         consumePress(f, DASH_CMD, 0);
         setState(ctx, w, f, CS.DASH);
@@ -481,6 +482,10 @@ export function updateFighter(ctx: MatchContext, w: WorldState, f: FighterState,
         f.timer = 16;
         f.invuln = 18;
         setState(ctx, w, f, CS.WAKEUP);
+      } else {
+        // Out of the fight while the round goes on (FFA, teams, tag).
+        resetCombo(f);
+        setState(ctx, w, f, CS.KO);
       }
       break;
     case CS.WAKEUP:

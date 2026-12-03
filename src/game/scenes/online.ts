@@ -90,6 +90,7 @@ export class OnlineMenuScene implements Scene {
       { label: 'Relay Fallback', value: () => (this.settings.relayFallback ? 'ON' : 'OFF'), onLeft: () => this.set('relayFallback', !this.settings.relayFallback), onRight: () => this.set('relayFallback', !this.settings.relayFallback), onConfirm: () => this.set('relayFallback', !this.settings.relayFallback), help: 'If peer-to-peer fails (strict NAT), tunnel game packets through the server. Adds latency.' },
       { label: 'ICE Servers', value: () => `${this.settings.iceServers.length}`, onConfirm: () => this.editIce(), help: 'STUN/TURN for NAT traversal: "stun:host:port" or "turn:host:port|user|pass". Several: separate with spaces.' },
       { label: 'Net HUD', value: () => (this.settings.netHud ? 'ON' : 'OFF'), onLeft: () => this.set('netHud', !this.settings.netHud), onRight: () => this.set('netHud', !this.settings.netHud), onConfirm: () => this.set('netHud', !this.settings.netHud), help: 'Ping / rollback readout during online matches.' },
+      { label: 'Save Spectated', value: () => (this.settings.saveSpectatorReplays ? 'ON' : 'OFF'), onLeft: () => this.set('saveSpectatorReplays', !this.settings.saveSpectatorReplays), onRight: () => this.set('saveSpectatorReplays', !this.settings.saveSpectatorReplays), onConfirm: () => this.set('saveSpectatorReplays', !this.settings.saveSpectatorReplays), help: 'Keep replays of matches you watch (partial ones too).' },
       { label: 'Back', onConfirm: () => this.back() },
     );
     return items;
@@ -336,7 +337,9 @@ export function openRoomSettings(app: App, menu: Scene, current: RoomSettingsInp
   const reg = app.svc.registry;
   const gp = app.svc.settings.settings.gameplay;
   const stages = ['random', ...reg.stages.keys()];
-  const d: Required<Omit<RoomSettingsInput, 'ringSize'>> = {
+  const d: Required<RoomSettingsInput> = {
+    ringSize: current?.ringSize ?? 2,
+    ringRules: current?.ringRules ?? 'ffa',
     name: current?.name ?? `${app.svc.settings.settings.online.playerName} Arena`,
     password: current?.password ?? null,
     visibility: current?.visibility ?? 'public',
@@ -364,7 +367,15 @@ export function openRoomSettings(app: App, menu: Scene, current: RoomSettingsInp
       value: () => d.name.slice(0, 18),
       onConfirm: () => app.push(new TextInputScene(app, { title: 'ROOM NAME', initial: d.name, maxLength: 24, onDone: (v) => (d.name = v || d.name) })),
     },
-    { label: 'Players', value: () => `${d.maxPlayers}`, ...toggle('maxPlayers', [2, 3, 4, 5, 6, 7, 8]), help: 'Room size: 2 fighters in the ring, the rest wait in line or watch.' },
+    { label: 'Players', value: () => `${d.maxPlayers}`, ...toggle('maxPlayers', [2, 3, 4, 5, 6, 7, 8]), help: 'Room size: fighters in the ring, the rest wait in line or watch.' },
+    { label: 'Ring Size', value: () => `${d.ringSize} fighters`, ...toggle('ringSize', [2, 3, 4]), help: 'Fighters per match. 3-4 fighter rings connect everyone to everyone (rollback mesh).' },
+    {
+      label: 'Ring Rules',
+      value: () => (d.ringSize === 2 ? 'VERSUS' : d.ringSize === 3 ? 'FREE-FOR-ALL' : { ffa: 'FREE-FOR-ALL', teams: 'TEAMS 2V2', tag: 'TAG 2V2' }[d.ringRules]),
+      ...toggle('ringRules', ['ffa', 'teams', 'tag']),
+      disabled: () => d.ringSize !== 4,
+      help: 'Rings of 4: free-for-all, 2v2 teams, or 2v2 tag (P1+P2 vs P3+P4; each pony is its own player, Interact + Special tags).',
+    },
     { label: 'Rotation', value: () => ROTATION_NAMES[d.rotation], ...toggle('rotation', rotations), help: 'Who leaves the ring after a match.' },
     { label: 'Win Cap', value: () => (d.winCap ? `${d.winCap} wins` : 'NONE'), ...toggle('winCap', caps), help: 'Winner Stays: a champion rotates out after this many wins in a row.' },
     { label: 'Stage', value: () => (d.stage === 'random' ? 'RANDOM' : reg.stages.get(d.stage)?.name ?? d.stage), ...toggle('stage', stages) },

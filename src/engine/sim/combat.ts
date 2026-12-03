@@ -15,7 +15,7 @@ import {
 } from './types';
 import {
   COMBO_SCALE_MIN, COMBO_SCALE_STEP, JUGGLE_LIMIT, MAX_SEPARATION, charOf, emit, frameOf, isBlockState, isHitState,
-  moveDef, overlap, stageHalfWidth, stats, worldBox,
+  knockOut, moveDef, onStage, overlap, stageHalfWidth, stats, worldBox,
 } from './world';
 
 export interface PendingHit {
@@ -57,7 +57,8 @@ export function canBeHit(ctx: MatchContext, d: FighterState, hit: CHit): boolean
 
 export function detectHits(ctx: MatchContext, w: WorldState, out: PendingHit[]): void {
   // Fighter strikes
-  for (const a of w.fighters) {
+  const fs = onStage(w);
+  for (const a of fs) {
     if (a.hitstop > 0) continue;
     const sd = moveDef(ctx, a);
     if (!sd) continue;
@@ -65,7 +66,7 @@ export function detectHits(ctx: MatchContext, w: WorldState, out: PendingHit[]):
     if (fr.hit.length === 0) continue;
     const hit = sd.hits[fr.hitGroup] ?? sd.hits[0]!;
     const bit = 1 << fr.hitGroup;
-    for (const d of w.fighters) {
+    for (const d of fs) {
       if (d.team === a.team || (a.hitMask[d.slot]! & bit)) continue;
       if (!canBeHit(ctx, d, hit)) continue;
       const dfr = frameOf(ctx, d);
@@ -114,7 +115,7 @@ export function detectHits(ctx: MatchContext, w: WorldState, out: PendingHit[]):
     const def = charOf(ctx, w.fighters[p.owner]!).projectiles[p.def]!;
     const pb = projBox(ctx, w, i);
     const ownerTeam = w.fighters[p.owner]!.team;
-    for (const d of w.fighters) {
+    for (const d of fs) {
       if (d.team === ownerTeam || (p.hitMask & (1 << d.slot))) continue;
       if (!canBeHit(ctx, d, def.hit)) continue;
       for (const hu of frameOf(ctx, d).hurt) {
@@ -230,7 +231,7 @@ export function applyHit(ctx: MatchContext, w: WorldState, h: PendingHit): void 
     d.hp -= dmg;
     if (d.hp <= 0) {
       d.hp = w.training.enabled && w.training.infiniteHp ? 1 : 0;
-      if (d.hp === 0) d.koFlag = true;
+      if (d.hp === 0) knockOut(w, d);
     }
     if (d.armor > 0) d.armor--;
     d.hitstop = hit.hitstop;
@@ -291,7 +292,7 @@ export function applyHit(ctx: MatchContext, w: WorldState, h: PendingHit): void 
     if (w.training.enabled && w.training.infiniteHp) d.hp = 1;
     else {
       d.hp = 0;
-      d.koFlag = true;
+      knockOut(w, d);
     }
   }
   releaseVictimsOf(ctx, w, d);
@@ -376,13 +377,14 @@ export function computeDamage(
 
 export function resolveThrows(ctx: MatchContext, w: WorldState): void {
   // New throw attempts
-  for (const a of w.fighters) {
+  const fs = onStage(w);
+  for (const a of fs) {
     if (a.hitstop > 0 || a.landed !== 0) continue;
     const sd = moveDef(ctx, a);
     if (!sd || !sd.throwDef) continue;
     const fr = frameOf(ctx, a);
     if (fr.throwBoxes.length === 0) continue;
-    for (const d of w.fighters) {
+    for (const d of fs) {
       if (d.team === a.team || !d.grounded || d.koFlag) continue;
       if (isInvulnerable(ctx, d) || d.throwInvuln > 0 || d.hitstun > 0 || d.blockstun > 0) continue;
       if (d.state === CS.KNOCKDOWN || d.state === CS.THROWN || isHitState(d.state)) continue;
@@ -456,7 +458,7 @@ export function removeDeadProjectiles(w: WorldState): void {
 // ---------------------------------------------------- pushboxes & walls
 
 export function resolvePushAndBounds(ctx: MatchContext, w: WorldState): void {
-  const fs = w.fighters;
+  const fs = onStage(w);
   const half = stageHalfWidth(ctx, w);
   // Pushbox separation
   for (let i = 0; i < fs.length; i++) {

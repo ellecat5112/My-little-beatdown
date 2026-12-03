@@ -7,10 +7,11 @@
  * Uses its own seeded PRNG so a CPU match is reproducible; its outputs are
  * recorded into replays like any other player's inputs.
  */
-import { IN_AWAKEN, IN_DOWN, IN_LEFT, IN_RIGHT, IN_UP } from '../core/input';
+import { IN_AWAKEN, IN_DOWN, IN_INTERACT, IN_LEFT, IN_RIGHT, IN_SPECIAL, IN_UP } from '../core/input';
 import { fpToPx } from '../core/fixed';
 import { Prng } from '../core/prng';
 import { canAwaken } from '../sim/fighter';
+import { isTag, nextPartner } from '../sim/tag';
 import { CS, GUARD, MOVE_BASE, MOVE_KIND, PHASE, type CCommand, type FighterState, type MatchContext, type WorldState } from '../sim/types';
 import { isActionable, isBlockState, isHitState, nearestOpponent } from '../sim/world';
 
@@ -34,7 +35,7 @@ export class CpuController {
   private blockDir = 4;
 
   /** difficulty 1 (sleepy) .. 8 (sharp). */
-  constructor(readonly slot: number, public difficulty: number, seed: number) {
+  constructor(public slot: number, public difficulty: number, seed: number) {
     this.rng = new Prng(seed ^ (slot * 0x9e3779b1));
   }
 
@@ -116,6 +117,12 @@ export class CpuController {
       return dist > 90 ? dirBits(6, facing) : 0;
     }
 
+    // Tag out when hurt and a fresher partner is waiting.
+    if (isTag(ctx) && f.tagCooldown === 0 && f.hp * 100 < ctx.chars[f.slot]!.stats.maxHp * 35 && this.chance(2 + d)) {
+      const p = nextPartner(w, f);
+      if (p && p.hp > f.hp) return IN_INTERACT | IN_SPECIAL;
+    }
+
     // Awakening when it is available and the CPU is losing.
     if (canAwaken(ctx, f) && d >= 3 && f.hp < o.hp && this.chance(20)) {
       this.plan = [IN_AWAKEN, IN_AWAKEN];
@@ -178,6 +185,17 @@ export class CpuController {
     if (this.chance(3)) return dirBits(4, facing);
     return 0;
   }
+}
+
+/** The fighter a controller is driving right now (its on-screen tag member, or its own fighter). */
+export function controlledSlot(ctx: MatchContext, w: WorldState, controller: number): number {
+  let first = -1;
+  for (const f of w.fighters) {
+    if ((ctx.config.controls[f.slot] ?? f.slot) !== controller) continue;
+    if (!f.benched) return f.slot;
+    if (first < 0) first = f.slot;
+  }
+  return first < 0 ? controller : first;
 }
 
 /** Training-dummy stance inputs (stand / crouch / jump). */

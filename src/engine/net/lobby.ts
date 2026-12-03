@@ -4,7 +4,7 @@
  * same code could run on a player-hosted server for LAN play.
  *
  * Slot states:
- *   - Active Ring: players currently fighting (2, or up to 4 for FFA/Tag)
+ *   - Active Ring: players currently fighting (2, or 3-4 for FFA / Teams / Tag)
  *   - Waiting Line: ordered queue, rotated by the room's rule
  *   - Spectator Stands: watch only; never part of the rollback input exchange
  *
@@ -39,6 +39,8 @@ export interface RoomSettings {
   visibility: 'public' | 'private';
   maxPlayers: number;
   ringSize: 2 | 3 | 4;
+  /** Rules for rings of 3-4 (teams/tag need exactly 4 fighters, else FFA). */
+  ringRules: 'ffa' | 'teams' | 'tag';
   rotation: RotationRule;
   /** Stage id, or "random" (picked per match from the host's stage pool). */
   stage: string;

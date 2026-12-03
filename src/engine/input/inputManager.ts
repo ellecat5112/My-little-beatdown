@@ -38,8 +38,8 @@ export class InputManager {
   /** When set, key presses are typed text instead of game/menu input. */
   private textCb: ((key: string, code: string) => void) | null = null;
   readonly pointer: PointerState = { x: -1, y: -1, moved: false, clicked: false, rightClicked: false, wheel: 0 };
-  /** Which gamepad index each player uses (-1 = none). */
-  padForPlayer: [number, number] = [0, 1];
+  /** Which gamepad index each player uses (-1 = none). Players 3 and 4 are pad-only. */
+  padForPlayer: number[] = [0, 1, 2, 3];
   lastDevice: 'keyboard' | 'gamepad' | 'mouse' = 'keyboard';
 
   constructor(private readonly settings: SettingsManager, target: HTMLElement) {
@@ -194,16 +194,18 @@ export class InputManager {
     return this.keys.has(code);
   }
 
-  /** Current 16-bit gameplay input word for player 0 or 1. */
-  sample(player: 0 | 1): number {
+  /** Current 16-bit gameplay input word for player 0-3 (3 and 4 use pads with P1's pad bindings). */
+  sample(player: number): number {
     const s = this.settings.settings.input;
-    const kb = s.keyboard[player];
-    const pb = s.gamepad[player];
+    const kb = player < 2 ? s.keyboard[player as 0 | 1] : null;
+    const pb = s.gamepad[player === 1 ? 1 : 0];
     let v = 0;
-    for (const action of GAME_ACTIONS) {
-      if (kb[action].some((k) => this.keys.has(k))) v |= ACTION_BITS[action as GameAction];
+    if (kb) {
+      for (const action of GAME_ACTIONS) {
+        if (kb[action].some((k) => this.keys.has(k))) v |= ACTION_BITS[action as GameAction];
+      }
     }
-    const pi = this.padForPlayer[player];
+    const pi = this.padForPlayer[player] ?? -1;
     const pad = pi >= 0 ? this.pads()[pi] : null;
     if (pad) {
       for (const action of GAME_ACTIONS) {

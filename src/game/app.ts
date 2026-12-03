@@ -24,7 +24,7 @@ import { SpriteBank } from '../engine/render/sprites';
 import type { VfxSettings } from '../engine/render/vfx';
 import { densityPermille, intensityPermille, type Settings, type SettingsManager } from '../engine/settings/settings';
 import { GameLoop } from './loop';
-import { UI } from './ui/widgets';
+import { setStillBackdrops, UI } from './ui/widgets';
 
 export interface Scene {
   /** Music track to play while this scene is on top. */
@@ -126,6 +126,25 @@ export class App {
         compat: computeCompat(svc.registry, svc.hooks),
         rtcFactory: rtcAvailable() ? (offerer, send) => new RtcLink(offerer, parseIceServers(svc.settings.settings.online.iceServers), send) : null,
         allowRelay: () => svc.settings.settings.online.relayFallback,
+        // Survives a restart for a minute: lets a crashed game rejoin its match.
+        store: {
+          get: () => {
+            try {
+              const raw = JSON.parse(localStorage.getItem('mlb.resume') ?? 'null') as { token: string; at: number } | null;
+              return raw && Date.now() - raw.at < 60000 ? raw.token : null;
+            } catch {
+              return null;
+            }
+          },
+          set: (token) => {
+            try {
+              if (token) localStorage.setItem('mlb.resume', JSON.stringify({ token, at: Date.now() }));
+              else localStorage.removeItem('mlb.resume');
+            } catch {
+              /* storage unavailable: resume only works within this run */
+            }
+          },
+        },
       });
     }
     return this.onlineSvc;
@@ -144,6 +163,7 @@ export class App {
     }
     if (all || path === 'graphics.displayMode') void this.svc.host.setDisplayMode(s.graphics.displayMode);
     if (all || path.startsWith('audio')) this.audio.setVolumes(s.audio);
+    if (all || path === 'accessibility.reduceMotion') setStillBackdrops(s.accessibility.reduceMotion);
     if (all || path === 'debug.sandboxUnlockAll') this.svc.economy.sandboxUnlockAll = s.debug.sandboxUnlockAll;
     if (all || path === 'debug.dateOverride') {
       try {
@@ -155,12 +175,12 @@ export class App {
   }
 
   vfxSettings(): VfxSettings {
-    const g = this.svc.settings.settings.graphics;
+    const { graphics: g, accessibility: a } = this.svc.settings.settings;
     return {
       density: densityPermille(g.particleDensity),
-      flash: intensityPermille(g.hitFlash),
-      shake: intensityPermille(g.screenShake),
-      afterimages: g.afterimages,
+      flash: a.reduceFlashing ? 0 : intensityPermille(g.hitFlash),
+      shake: a.reduceMotion ? 0 : intensityPermille(g.screenShake),
+      afterimages: g.afterimages && !a.reduceMotion,
     };
   }
 

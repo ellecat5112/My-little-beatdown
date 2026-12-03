@@ -11,16 +11,16 @@
  *
  * All drivers expose the same surface so the match scene doesn't care.
  */
-import { CpuController, dummyStanceInput } from '../ai/cpu';
+import { controlledSlot, CpuController, dummyStanceInput } from '../ai/cpu';
 import type { RollbackStats } from '../net/rollback';
 import { RollbackSession } from '../net/rollback';
-import { ReplayPlayer, ReplayRecorder, type ReplayFile, type ReplayMeta } from '../net/replay';
+import { decodeRle, ReplayPlayer, ReplayRecorder, type ReplayFile, type ReplayMeta } from '../net/replay';
 import { SimulatedLink, type LatencyProfile } from '../net/transport';
-import { createWorld, snapshot, startRound, step, worldChecksum } from '../sim/simulate';
+import { createWorld, snapshot, step, worldChecksum } from '../sim/simulate';
 import { PHASE, type MatchContext, type SimEvent, type WorldState } from '../sim/types';
 
 export type PlayerSource =
-  | { kind: 'local'; device: 0 | 1 }
+  | { kind: 'local'; device: number }
   | { kind: 'cpu'; difficulty: number }
   | { kind: 'dummy' };
 
@@ -45,8 +45,8 @@ export interface MatchDriver {
   readonly world: WorldState;
   readonly rollback: RollbackStats | null;
   readonly label: string;
-  /** `local[0]`/`local[1]` = sampled device inputs for local players 0/1. */
-  tick(local: [number, number]): DriverFrame;
+  /** `local[d]` = sampled input of local device d (keyboard 1/2, then extra pads). */
+  tick(local: readonly number[]): DriverFrame;
   checksum(): string;
   finished(): boolean;
   /** Replay of the match so far (null when not recordable). */
@@ -73,7 +73,7 @@ export function initialWorld(ctx: MatchContext, mods?: MatchModifiers, training 
   if (training) {
     w.training = { enabled: true, infiniteHp: true, infiniteMeter: false, dummyBlock: 0, dummyStance: 0, noTimer: true };
   }
-  startRound(ctx, w);
+  // createWorld() already started round 1.
   applyModifiers(ctx, w, mods);
   return w;
 }
@@ -110,7 +110,8 @@ export class LocalDriver implements MatchDriver {
     readonly training = false,
   ) {
     this.world = initialWorld(ctx, mods, training);
-    this.cpus = sources.map((s, i) => (s.kind === 'cpu' ? new CpuController(i, s.difficulty, ctx.config.seed) : null));
+    // One source per controller (fighters sharing a controller in tag share its source).
+    this.cpus = sources.map((s, i) => (s.kind === 'cpu' ? new CpuController(controlledSlot(ctx, this.world, i), s.difficulty, ctx.config.seed) : null));
     this.recorder = meta && !training ? new ReplayRecorder(meta, engineVersion) : null;
   }
 
@@ -119,10 +120,14 @@ export class LocalDriver implements MatchDriver {
     this.cpus[1] = on ? new CpuController(1, difficulty, this.ctx.config.seed + this.world.frame) : null;
   }
 
-  tick(local: [number, number]): DriverFrame {
+  tick(local: readonly number[]): DriverFrame {
     const inputs = this.sources.map((s, i) => {
-      if (s.kind === 'local') return local[s.device];
-      if (this.cpus[i]) return this.cpus[i]!.update(this.ctx, this.world);
+      if (s.kind === 'local') return local[s.device] ?? 0;
+      const cpu = this.cpus[i];
+      if (cpu) {
+        cpu.slot = controlledSlot(this.ctx, this.world, i);
+        return cpu.update(this.ctx, this.world);
+      }
       if (s.kind === 'dummy') return dummyStanceInput(this.world.training.dummyStance, this.world, i);
       return 0;
     });
@@ -219,11 +224,11 @@ export class NetTestDriver implements MatchDriver {
     this.link.profile = p;
   }
 
-  tick(local: [number, number]): DriverFrame {
+  tick(local: readonly number[]): DriverFrame {
     this.pendingEvents = [];
-    const p2in = this.cpu ? this.cpu.update(this.ctx, this.b.world) : this.p2.kind === 'local' ? local[this.p2.device] : 0;
-    this.lastInputs = [local[0], p2in];
-    const advanced = this.a.advance(local[0]);
+    const p2in = this.cpu ? this.cpu.update(this.ctx, this.b.world) : this.p2.kind === 'local' ? local[this.p2.device] ?? 0 : 0;
+    this.lastInputs = [local[0] ?? 0, p2in];
+    const advanced = this.a.advance(local[0] ?? 0);
     this.b.advance(p2in);
     return { events: this.pendingEvents, inputs: this.lastInputs, advanced };
   }
@@ -241,24 +246,134 @@ export class NetTestDriver implements MatchDriver {
   }
 }
 
+/** A point of interest on the replay timeline. */
+export interface ReplayMarker {
+  /** Replay frame (number of inputs consumed when it happened). */
+  frame: number;
+  kind: 'round' | 'ko' | 'awaken' | 'end';
+  label: string;
+}
+
+/** Snapshot spacing for seeking (a seek re-simulates at most this many frames). */
+export const KEYFRAME_EVERY = 240;
+
+/**
+ * Plays back a ReplayFile with seeking. A background indexer simulates the
+ * whole replay ahead of playback in small slices: it stores a world snapshot
+ * every KEYFRAME_EVERY frames, collects timeline markers (rounds, K.O.s,
+ * Awakenings) and verifies the final checksum. Seeking restores the nearest
+ * snapshot and silently re-simulates up to the target frame. Pause, speed
+ * (1/4x to 4x) and frame stepping are presentation controls on top.
+ */
 export class ReplayDriver implements MatchDriver {
   world: WorldState;
   readonly rollback = null;
-  private player: ReplayPlayer;
+  /** Inputs consumed by `world` (the playhead). */
+  cursor = 0;
+  /** Null until the indexer reaches the end, then whether the final checksum matched. */
   verified: boolean | null = null;
+  paused = false;
+  /** Playback speed multiplier. */
+  speed = 1;
+  readonly markers: ReplayMarker[] = [];
+  private readonly streams: number[][];
+  private readonly keyframes = new Map<number, WorldState>();
+  private idxWorld: WorldState;
+  private idxCursor = 0;
+  private acc = 0;
+  private stepOnce = false;
+  private lastInputs: number[];
 
   constructor(readonly ctx: MatchContext, readonly file: ReplayFile, readonly label = 'REPLAY') {
     this.world = initialWorld(ctx, file.meta.modifiers);
-    this.player = new ReplayPlayer(file);
+    this.streams = file.inputs.map(decodeRle);
+    this.lastInputs = this.streams.map(() => 0);
+    this.keyframes.set(0, snapshot(this.world));
+    this.idxWorld = snapshot(this.world);
+  }
+
+  get frames(): number {
+    return this.file.frames;
+  }
+
+  /** Frames the indexer has scanned (seeking past this is clamped). */
+  get indexedFrames(): number {
+    return this.idxCursor;
+  }
+
+  /** How far the indexer got (0..1). */
+  get indexed(): number {
+    return this.frames ? this.idxCursor / this.frames : 1;
+  }
+
+  private inputsAt(i: number): number[] {
+    return this.streams.map((st) => st[i] ?? 0);
+  }
+
+  /** Advance the background indexer by up to `budget` frames. */
+  index(budget = 600): void {
+    const w = this.idxWorld;
+    for (let n = 0; n < budget && this.idxCursor < this.frames; n++) {
+      step(this.ctx, w, this.inputsAt(this.idxCursor));
+      this.idxCursor++;
+      if (this.idxCursor % KEYFRAME_EVERY === 0) this.keyframes.set(this.idxCursor, snapshot(w));
+      for (const e of w.events) {
+        if (e.kind === 'round' && e.id === 'fight') this.markers.push({ frame: this.idxCursor, kind: 'round', label: `R${e.param}` });
+        else if (e.kind === 'round' && (e.id === 'ko' || e.id === 'timeover')) this.markers.push({ frame: this.idxCursor, kind: 'ko', label: e.id === 'ko' ? 'KO' : 'TIME' });
+        else if (e.kind === 'awaken' && e.id === 'start') this.markers.push({ frame: this.idxCursor, kind: 'awaken', label: 'AWK' });
+      }
+    }
+    if (this.idxCursor >= this.frames && this.verified === null) {
+      this.verified = worldHex(w) === this.file.finalChecksum;
+      this.markers.push({ frame: this.frames, kind: 'end', label: 'END' });
+    }
+  }
+
+  /** Jump to a replay frame (0..frames). */
+  seek(target: number): void {
+    target = Math.max(0, Math.min(this.frames, Math.round(target)));
+    let base = 0;
+    for (const k of this.keyframes.keys()) if (k <= target && k > base) base = k;
+    // Stepping forward from the current playhead is cheaper when it is closer.
+    if (!(target >= this.cursor && this.cursor >= base)) {
+      this.world = snapshot(this.keyframes.get(base)!);
+      this.cursor = base;
+    }
+    while (this.cursor < target) {
+      step(this.ctx, this.world, this.inputsAt(this.cursor));
+      this.cursor++;
+    }
+    this.world.events = [];
+    this.acc = 0;
+  }
+
+  /** While paused: advance exactly one frame on the next tick. */
+  stepFrame(): void {
+    this.stepOnce = true;
   }
 
   tick(): DriverFrame {
-    if (this.player.done) return { events: [], inputs: [0, 0], advanced: false };
-    const inputs = this.player.next();
-    step(this.ctx, this.world, inputs);
-    // Verify as soon as the last recorded frame has been simulated.
-    if (this.player.done) this.verified = worldHex(this.world) === this.file.finalChecksum;
-    return { events: this.world.events.map((e) => ({ e, resim: false })), inputs, advanced: true };
+    this.index();
+    let steps = 0;
+    if (this.stepOnce) {
+      this.stepOnce = false;
+      steps = 1;
+    } else if (!this.paused) {
+      this.acc += this.speed;
+      steps = Math.floor(this.acc);
+      this.acc -= steps;
+    }
+    const events: Array<{ e: SimEvent; resim: boolean }> = [];
+    let advanced = false;
+    for (let k = 0; k < steps && this.cursor < this.frames; k++) {
+      this.lastInputs = this.inputsAt(this.cursor);
+      step(this.ctx, this.world, this.lastInputs);
+      this.cursor++;
+      advanced = true;
+      // At high speed only the last frame's sounds and effects play.
+      for (const e of this.world.events) events.push({ e, resim: k < steps - 1 });
+    }
+    return { events, inputs: this.lastInputs, advanced };
   }
 
   checksum(): string {
@@ -266,7 +381,7 @@ export class ReplayDriver implements MatchDriver {
   }
 
   finished(): boolean {
-    return this.player.done;
+    return this.cursor >= this.frames;
   }
 
   replay(): ReplayFile | null {

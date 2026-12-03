@@ -121,9 +121,39 @@ fighters.
 
 A replay stores the match setup, the add-on sim fingerprint, the modifiers, a
 run-length-encoded input log and the final `worldHex` checksum.
-`ReplayDriver` re-simulates the log and marks the replay verified when the
-last frame lands on the same checksum. Matches are saved automatically to
-`<userData>/replays/`.
+Matches are saved automatically to `<userData>/replays/`, including matches
+watched as a spectator (partial ones too).
+
+`ReplayDriver` is a seekable player. A background indexer simulates the log a
+few hundred frames per tick ahead of playback. It keeps a world snapshot every
+240 frames, collects timeline markers (round starts, K.O.s / time-outs,
+Awakenings) and marks the replay verified when the last frame lands on the
+same checksum. Seeking restores the nearest snapshot and re-simulates silently
+up to the target, so any jump costs at most 240 frames of simulation. Pause,
+1/4x–4x speed and frame stepping sit on top. In the viewer: Enter pauses,
+Left/Right jump 5 s, Up/Down change speed, Q/E jump between rounds, U steps
+one frame, and clicking the timeline seeks.
+
+## Accessibility
+
+Everything under **Settings → Access** is presentation or local input only,
+so it works online and in replays without the other players having the same
+setting:
+
+- **Color Mode** (`render/hudTheme.ts`): red-green or blue-yellow safe HUD
+  palettes for health, recoverable health, teams and warnings. In 3–4 fighter
+  matches the team number is also printed next to each name.
+- **High-Contrast HUD**: white bar outlines and solid panels behind text.
+- **Reduce Flashing** turns off hit flashes and white screen flashes.
+  **Reduce Motion** turns off screen shake, afterimages, animated parallax and
+  scrolling menu backgrounds.
+- **Announcer Captions** (normal or large) show the announcer's calls as text,
+  even with the voice turned off.
+- **Simple Inputs** (`input/simpleInputs.ts`), per local player: Special +
+  direction performs special moves. The assist expands the press into the
+  real motion over 3 frames *before* the simulation, like a macro, so the sim,
+  replays and rollback are unchanged.
+- **Input Display** shows the input history in every match.
 
 ## Rollback-safe presentation
 

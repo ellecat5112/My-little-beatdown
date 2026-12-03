@@ -23,7 +23,7 @@ export interface ReplayFile {
   createdAt: string;
   meta: ReplayMeta;
   frames: number;
-  /** Per player: RLE "value:count" pairs in base36, comma separated. */
+  /** Per controller: RLE "value:count" pairs in base36, comma separated. */
   inputs: string[];
   finalChecksum: string;
 }
@@ -57,7 +57,8 @@ export class ReplayRecorder {
   private readonly streams: number[][];
 
   constructor(private readonly meta: ReplayMeta, private readonly engineVersion: string) {
-    this.streams = meta.characters.map(() => []);
+    const width = meta.config.controls?.length ? Math.max(...meta.config.controls) + 1 : meta.characters.length;
+    this.streams = Array.from({ length: width }, () => []);
   }
 
   /** Record the inputs used for the next frame (frame numbers start at 1). */

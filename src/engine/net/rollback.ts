@@ -13,6 +13,9 @@
  *    side that runs ahead waits a few spread-out frames so rollbacks stay
  *    symmetric and short (GGPO-style frame advantage balancing).
  *  - Checksums of confirmed frames are exchanged to detect desyncs.
+ *  - 3-4 player rings form a full mesh: every peer sends its own inputs to
+ *    every other peer (per-peer acks, pings, time sync and checksums); the
+ *    session waits for the slowest peer.
  */
 import { snapshot, step, worldChecksum } from '../sim/simulate';
 import type { MatchContext, SimEvent, WorldState } from '../sim/types';
@@ -47,11 +50,25 @@ export interface RollbackStats {
   silentMs: number;
 }
 
+/** What we know about one remote player's connection. */
+interface PeerState {
+  /** Newest frame of OUR inputs this peer has acknowledged. */
+  ack: number;
+  frame: number;
+  ahead: number;
+  aheadSamples: number[];
+  lastRecvAt: number;
+  pingMs: number;
+  theirs: Map<number, number>;
+}
+
 interface PlayerInputs {
   values: number[];
   /** Frame number stored at each ring slot (-1 = empty). */
   frameOf: number[];
   lastKnownFrame: number;
+  /** Left the match: neutral input from this frame on (-1 = still playing). */
+  droppedFrom: number;
 }
 
 export class RollbackSession {
@@ -61,15 +78,11 @@ export class RollbackSession {
   /** Inputs actually used when each frame was simulated (to detect mispredictions). */
   private readonly used: number[][];
   private pendingRollback = -1;
-  private remoteAck = 0;
   private readonly mine = new Map<number, number>();
-  private readonly theirs = new Map<number, number>();
+  private readonly peers = new Map<number, PeerState>();
+  private readonly defaultPeer: number;
   private pingId = 0;
   private lastPingAt = -Infinity;
-  private lastRecvAt: number;
-  private remoteFrame = 0;
-  private remoteAhead = 0;
-  private aheadSamples: number[] = [];
   private syncWait = 0;
   private rollbackSamples: number[] = [];
   private emittedConfirmed: number;
@@ -91,21 +104,32 @@ export class RollbackSession {
     /** Called for every simulated frame (including re-simulations) with its events. */
     private readonly onEvents: (frame: number, events: SimEvent[], resim: boolean) => void = () => {},
     private readonly clock: () => number = () => performance.now(),
+    /** Resuming mid-match: our own inputs the other peers already hold beyond `initial`. */
+    own: { start: number; inputs: readonly number[] } | null = null,
   ) {
     this.world = snapshot(initial);
-    this.lastRecvAt = clock();
     const base = this.world.frame;
     this.emittedConfirmed = base;
     this.lastChecked = base;
-    this.players = ctx.chars.map(() => {
-      const p: PlayerInputs = { values: new Array(INPUT_RING).fill(0), frameOf: new Array(INPUT_RING).fill(-1), lastKnownFrame: base };
+    // One input stream per controller (tag teams share theirs).
+    const count = Math.max(...ctx.config.controls) + 1;
+    this.players = Array.from({ length: count }, () => {
+      const p: PlayerInputs = { values: new Array(INPUT_RING).fill(0), frameOf: new Array(INPUT_RING).fill(-1), lastKnownFrame: base, droppedFrom: -1 };
       p.frameOf[base % INPUT_RING] = base;
       return p;
     });
-    this.used = ctx.chars.map(() => new Array(INPUT_RING).fill(0));
-    // The first `inputDelay` frames of the local player are neutral.
+    this.used = this.players.map(() => new Array(INPUT_RING).fill(0));
+    const now = clock();
+    for (let i = 0; i < count; i++) {
+      if (i !== localPlayer) this.peers.set(i, { ack: 0, frame: 0, ahead: 0, aheadSamples: [], lastRecvAt: now, pingMs: 0, theirs: new Map() });
+    }
+    this.defaultPeer = [...this.peers.keys()][0] ?? -1;
     const lp = this.players[localPlayer]!;
-    for (let f = base + 1; f <= base + inputDelay; f++) this.setKnown(lp, f, 0);
+    // Inputs we sent before losing the connection are binding: the others
+    // may already have simulated with them.
+    if (own) own.inputs.forEach((v, k) => own.start + k > base && this.setKnown(lp, own.start + k, v | 0));
+    // The first `inputDelay` frames of the local player are neutral.
+    for (let f = lp.lastKnownFrame + 1; f <= base + inputDelay; f++) this.setKnown(lp, f, 0);
   }
 
   private setKnown(p: PlayerInputs, frame: number, value: number): void {
@@ -121,21 +145,78 @@ export class RollbackSession {
 
   private inputFor(player: number, frame: number): number {
     const p = this.players[player]!;
+    if (p.droppedFrom >= 0 && frame >= p.droppedFrom) return 0;
     if (p.frameOf[frame % INPUT_RING] === frame) return p.values[frame % INPUT_RING]!;
     // Prediction: repeat the last confirmed input.
     return p.values[p.lastKnownFrame % INPUT_RING]!;
   }
 
+  /** Confirmed input of a player at a frame (caller checks it is confirmed). */
+  private valueAt(p: PlayerInputs, frame: number): number {
+    return p.droppedFrom >= 0 && frame >= p.droppedFrom ? 0 : p.values[frame % INPUT_RING]!;
+  }
+
   get confirmedFrame(): number {
     let c = Infinity;
-    for (const p of this.players) c = Math.min(c, p.lastKnownFrame);
-    return c;
+    for (const p of this.players) if (p.droppedFrom < 0) c = Math.min(c, p.lastKnownFrame);
+    return c === Infinity ? this.world.frame : c;
+  }
+
+  /**
+   * A player left for good: apply its last inputs (as the server collected
+   * them from everyone), then it sends neutral input forever. Every peer
+   * gets the same data, so they all agree on the exact frame.
+   */
+  dropPlayer(player: number, start: number, inputs: readonly number[]): void {
+    const p = this.players[player];
+    if (!p || player === this.localPlayer || p.droppedFrom >= 0) return;
+    const peer = this.peers.get(player);
+    if (peer) this.handle({ t: 'input', player, start, inputs: [...inputs], ack: 0, frame: -1, ahead: 0 }, peer);
+    p.droppedFrom = Math.max(p.lastKnownFrame + 1, start + inputs.length);
+    for (let f = p.droppedFrom; f <= this.world.frame; f++) {
+      if (this.used[player]![f % INPUT_RING] !== 0) {
+        if (this.pendingRollback < 0 || f < this.pendingRollback) this.pendingRollback = f;
+        break;
+      }
+    }
+    this.peers.delete(player);
+  }
+
+  /** A peer reconnected with a fresh session: re-send everything it may lack. */
+  resetPeer(player: number): void {
+    const p = this.peers.get(player);
+    if (!p) return;
+    p.ack = 0;
+    p.aheadSamples = [];
+    p.lastRecvAt = this.clock();
+  }
+
+  isDropped(player: number): boolean {
+    return (this.players[player]?.droppedFrom ?? -1) >= 0;
   }
 
   /** Submit this frame's local input. Returns false if the session stalled. */
+  get playerCount(): number {
+    return this.players.length;
+  }
+
+  /** Milliseconds since each remote player was last heard from. */
+  peerSilence(): Map<number, number> {
+    const now = this.clock();
+    const out = new Map<number, number>();
+    for (const [i, p] of this.peers) out.set(i, Math.round(now - p.lastRecvAt));
+    return out;
+  }
+
+  private updateSilence(): void {
+    let worst = 0;
+    for (const v of this.peerSilence().values()) worst = Math.max(worst, v);
+    this.stats.silentMs = worst;
+  }
+
   advance(localInput: number): boolean {
     this.poll();
-    this.stats.silentMs = Math.round(this.clock() - this.lastRecvAt);
+    this.updateSilence();
     const nextFrame = this.world.frame + 1;
     if (nextFrame - this.confirmedFrame > MAX_ROLLBACK) {
       // Wait for the remote rather than exceed the rollback window.
@@ -171,7 +252,7 @@ export class RollbackSession {
    */
   pump(): void {
     this.poll();
-    this.stats.silentMs = Math.round(this.clock() - this.lastRecvAt);
+    this.updateSilence();
     this.sendInputs();
     // Late inputs can still correct frames we already simulated.
     if (this.pendingRollback >= 0) this.rollbackTo(this.pendingRollback);
@@ -180,18 +261,24 @@ export class RollbackSession {
     this.stats.confirmedFrame = this.confirmedFrame;
   }
 
-  /** Our frame advantage estimate: how far ahead of the remote we run. */
-  private localAhead(): number {
-    const pingFrames = this.stats.pingMs / 2 / (1000 / 60);
-    return this.world.frame - (this.remoteFrame + pingFrames);
+  /** Our frame advantage estimate: how far ahead of a remote peer we run. */
+  private localAhead(p: PeerState): number {
+    const pingFrames = p.pingMs / 2 / (1000 / 60);
+    return this.world.frame - (p.frame + pingFrames);
   }
 
   private updateTimeSync(): void {
-    if (this.world.frame % SYNC_EVERY !== 0 || this.aheadSamples.length < 10) return;
-    const avg = this.aheadSamples.reduce((a, b) => a + b, 0) / this.aheadSamples.length;
-    this.stats.frameAdvantage = Math.round(avg * 10) / 10;
+    if (this.world.frame % SYNC_EVERY !== 0) return;
+    // Wait for the peer we are furthest ahead of (the slowest one).
+    let worst = -Infinity;
+    for (const p of this.peers.values()) {
+      if (p.aheadSamples.length < 10) continue;
+      worst = Math.max(worst, p.aheadSamples.reduce((a, b) => a + b, 0) / p.aheadSamples.length);
+    }
+    if (worst === -Infinity) return;
+    this.stats.frameAdvantage = Math.round(worst * 10) / 10;
     // Only the side that is clearly ahead waits; spread over several frames.
-    if (avg >= 1.5) this.syncWait = Math.min(8, Math.round(avg));
+    if (worst >= 1.5) this.syncWait = Math.min(8, Math.round(worst));
   }
 
   private simulateFrame(resim: boolean): void {
@@ -227,7 +314,7 @@ export class RollbackSession {
     const c = this.confirmedFrame;
     while (this.emittedConfirmed < c) {
       const f = ++this.emittedConfirmed;
-      this.onConfirmed?.(f, this.players.map((p) => p.values[f % INPUT_RING]!));
+      this.onConfirmed?.(f, this.players.map((p) => this.valueAt(p, f)));
     }
   }
 
@@ -262,21 +349,30 @@ export class RollbackSession {
 
   private compare(frame: number): void {
     const a = this.mine.get(frame);
-    const b = this.theirs.get(frame);
-    if (a === undefined || b === undefined) return;
-    this.stats.checksumsCompared++;
-    if (a !== b && this.stats.desyncFrame < 0) this.stats.desyncFrame = frame;
-    this.theirs.delete(frame);
+    if (a === undefined) return;
+    for (const p of this.peers.values()) {
+      const b = p.theirs.get(frame);
+      if (b === undefined) continue;
+      this.stats.checksumsCompared++;
+      if (a !== b && this.stats.desyncFrame < 0) this.stats.desyncFrame = frame;
+      p.theirs.delete(frame);
+    }
   }
 
   private sendInputs(): void {
     const lp = this.players[this.localPlayer]!;
     const end = lp.lastKnownFrame;
-    const start = Math.max(1, this.remoteAck + 1, end - MAX_UNACKED);
-    if (end >= start) {
+    const acks = this.players.map((p) => p.lastKnownFrame);
+    // Each peer gets the inputs it has not acknowledged yet, and our frame
+    // advantage over that particular peer.
+    for (const [i, p] of this.peers) {
+      const start = Math.max(1, p.ack + 1, end - MAX_UNACKED);
+      if (end < start) continue;
       const inputs: number[] = [];
       for (let f = start; f <= end; f++) inputs.push(lp.values[f % INPUT_RING]!);
-      this.transport.send({ t: 'input', player: this.localPlayer, start, inputs, ack: this.remoteKnown(), frame: this.world.frame, ahead: Math.round(this.localAhead() * 10) / 10 });
+      const msg: NetMessage = { t: 'input', player: this.localPlayer, start, inputs, ack: this.remoteKnown(), acks, frame: this.world.frame, ahead: Math.round(this.localAhead(p) * 10) / 10 };
+      if (this.transport.sendTo) this.transport.sendTo(i, msg);
+      else this.transport.send(msg);
     }
     const now = this.clock();
     if (now - this.lastPingAt >= PING_INTERVAL_MS) {
@@ -289,28 +385,43 @@ export class RollbackSession {
   private remoteKnown(): number {
     let m = Infinity;
     this.players.forEach((p, i) => {
-      if (i !== this.localPlayer) m = Math.min(m, p.lastKnownFrame);
+      if (i !== this.localPlayer && p.droppedFrom < 0) m = Math.min(m, p.lastKnownFrame);
     });
     return m === Infinity ? 0 : m;
   }
 
   private poll(): void {
     const msgs = this.transport.receive();
-    if (msgs.length) this.lastRecvAt = this.clock();
-    for (const msg of msgs) this.handle(msg);
+    const now = this.clock();
+    for (const msg of msgs) {
+      const peer = this.peers.get(msg.from ?? (msg.t === 'input' ? msg.player : this.defaultPeer));
+      if (!peer) continue;
+      peer.lastRecvAt = now;
+      this.handle(msg, peer);
+    }
   }
 
-  private handle(msg: NetMessage): void {
+  /**
+   * Inputs that arrived some other way (a reconnecting peer catching up
+   * from the server's log, or a spectator feed). Same rules as packets.
+   */
+  injectInputs(player: number, start: number, inputs: readonly number[]): void {
+    const peer = this.peers.get(player);
+    if (!peer) return;
+    this.handle({ t: 'input', player, start, inputs: [...inputs], ack: 0, frame: -1, ahead: 0 }, peer);
+  }
+
+  private handle(msg: NetMessage, peer: PeerState): void {
     switch (msg.t) {
       case 'input': {
         if (msg.player === this.localPlayer) return;
-        this.remoteAck = Math.max(this.remoteAck, msg.ack);
-        if (typeof msg.frame === 'number' && msg.frame >= this.remoteFrame) {
-          this.remoteFrame = msg.frame;
-          this.remoteAhead = typeof msg.ahead === 'number' ? msg.ahead : 0;
+        peer.ack = Math.max(peer.ack, msg.acks?.[this.localPlayer] ?? msg.ack);
+        if (typeof msg.frame === 'number' && msg.frame >= peer.frame) {
+          peer.frame = msg.frame;
+          peer.ahead = typeof msg.ahead === 'number' ? msg.ahead : 0;
           // Symmetric estimate: half the difference between both views.
-          this.aheadSamples.push((this.localAhead() - this.remoteAhead) / 2);
-          if (this.aheadSamples.length > SYNC_WINDOW) this.aheadSamples.shift();
+          peer.aheadSamples.push((this.localAhead(peer) - peer.ahead) / 2);
+          if (peer.aheadSamples.length > SYNC_WINDOW) peer.aheadSamples.shift();
         }
         const p = this.players[msg.player];
         if (!p) return;
@@ -327,14 +438,19 @@ export class RollbackSession {
         break;
       }
       case 'checksum':
-        this.theirs.set(msg.frame, msg.sum);
+        peer.theirs.set(msg.frame, msg.sum);
+        if (peer.theirs.size > 64) peer.theirs.delete(peer.theirs.keys().next().value!);
         this.compare(msg.frame);
         break;
-      case 'ping':
-        this.transport.send({ t: 'pong', id: msg.id, sent: msg.sent });
+      case 'ping': {
+        const pong: NetMessage = { t: 'pong', id: msg.id, sent: msg.sent };
+        if (this.transport.sendTo && msg.from !== undefined) this.transport.sendTo(msg.from, pong);
+        else this.transport.send(pong);
         break;
+      }
       case 'pong':
-        this.stats.pingMs = Math.round(this.clock() - msg.sent);
+        peer.pingMs = Math.round(this.clock() - msg.sent);
+        this.stats.pingMs = Math.max(...[...this.peers.values()].map((p) => p.pingMs));
         break;
     }
   }
@@ -342,6 +458,19 @@ export class RollbackSession {
   /** Inputs for a recent frame if confirmed for every player, else null. */
   confirmedInputs(frame: number): number[] | null {
     if (frame > this.confirmedFrame || frame <= this.confirmedFrame - INPUT_RING + 1) return null;
-    return this.players.map((p) => p.values[frame % INPUT_RING]!);
+    return this.players.map((p) => this.valueAt(p, frame));
+  }
+
+  /** Inputs we hold for a player from `start` on (answering the server's 'collect'). */
+  knownInputs(player: number, start: number): number[] {
+    const p = this.players[player];
+    const out: number[] = [];
+    if (!p) return out;
+    for (let f = Math.max(start, p.lastKnownFrame - INPUT_RING + 2); f <= p.lastKnownFrame; f++) {
+      if (p.frameOf[f % INPUT_RING] !== f) break;
+      out.push(p.values[f % INPUT_RING]!);
+    }
+    // Only a contiguous run from `start` is useful.
+    return start >= p.lastKnownFrame - INPUT_RING + 2 ? out : [];
   }
 }

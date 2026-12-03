@@ -95,6 +95,110 @@ export function launchVersus(app: App, kind: VersusKind, net?: NetOptions): void
   app.push(css);
 }
 
+type PartyRules = 'ffa' | 'teams' | 'tag';
+const PARTY_RULES: Array<{ id: PartyRules; label: string; help: string }> = [
+  { id: 'ffa', label: 'FREE-FOR-ALL', help: 'Everypony for themselves. Last pony standing takes the round.' },
+  { id: 'teams', label: 'TEAMS 2V2', help: 'Two teams of two, all on screen at once. No friendly fire.' },
+  { id: 'tag', label: 'TAG 2V2', help: 'One pony per team on screen. Interact + Special together tags your partner in. Benched ponies recover some health.' },
+];
+
+/** Party battles: rules + who controls each fighter (or team, in tag), then pick, stage, fight. */
+export function launchParty(app: App): void {
+  const diff = app.svc.settings.settings.gameplay.cpuDifficulty;
+  const o = { rule: 0, fighters: 4, humans: [true, false, false, false] };
+  const controllers = () => (PARTY_RULES[o.rule]!.id === 'tag' ? 2 : PARTY_RULES[o.rule]!.id === 'teams' ? 4 : o.fighters);
+  const who = (i: number) => (i === 0 ? 'P1 (KEYS 1 / PAD 1)' : o.humans[i] ? (i === 1 ? 'P2 (KEYS 2 / PAD 2)' : `P${i + 1} (PAD ${i + 1})`) : 'CPU');
+  const items: MenuItem[] = [
+    {
+      label: 'Rules',
+      value: () => PARTY_RULES[o.rule]!.label,
+      help: () => PARTY_RULES[o.rule]!.help,
+      onLeft: () => (o.rule = (o.rule + PARTY_RULES.length - 1) % PARTY_RULES.length),
+      onRight: () => (o.rule = (o.rule + 1) % PARTY_RULES.length),
+    },
+    {
+      label: 'Ponies',
+      value: () => (PARTY_RULES[o.rule]!.id === 'ffa' ? String(o.fighters) : '4'),
+      disabled: () => PARTY_RULES[o.rule]!.id !== 'ffa',
+      onLeft: () => (o.fighters = o.fighters === 3 ? 4 : 3),
+      onRight: () => (o.fighters = o.fighters === 3 ? 4 : 3),
+    },
+    ...[1, 2, 3].map((i): MenuItem => ({
+      label: `Player ${i + 1}`,
+      value: () => (i < controllers() ? who(i) : '-'),
+      disabled: () => i >= controllers(),
+      onLeft: () => (o.humans[i] = !o.humans[i]),
+      onRight: () => (o.humans[i] = !o.humans[i]),
+      help: 'Human players 3 and 4 use gamepads 3 and 4 (assign pads in Settings > Controls).',
+    })),
+    {
+      label: 'Choose Ponies',
+      color: UI.accent,
+      onConfirm: () => {
+        const rules = PARTY_RULES[o.rule]!.id;
+        const n = rules === 'ffa' ? o.fighters : 4;
+        const ctrl = controllers();
+        const sources: PlayerSource[] = Array.from({ length: ctrl }, (_, i) => (i === 0 || o.humans[i] ? { kind: 'local', device: i } : { kind: 'cpu', difficulty: diff }));
+        // Tag teams: fighters 1+2 are team 1 (controller 0), 3+4 team 2 (controller 1).
+        const ctrlOf = (slot: number) => (rules === 'tag' ? (slot < 2 ? 0 : 1) : slot);
+        const labels = Array.from({ length: n }, (_, s) => {
+          const team = rules === 'ffa' ? '' : `T${s < 2 ? 1 : 2} `;
+          const src = sources[ctrlOf(s)]!;
+          return team + (src.kind === 'cpu' ? 'CPU' : `P${ctrlOf(s) + 1}`);
+        });
+        launchPartySelect(app, rules, n, sources, labels);
+      },
+    },
+  ];
+  app.push(new MenuScene(app, { title: 'PARTY BATTLE', subtitle: '3-4 ponies, teams and tag', items, music: 'menu' }));
+}
+
+function launchPartySelect(app: App, rules: PartyRules, n: number, sources: PlayerSource[], labels: string[]): void {
+  let css: CharacterSelectScene;
+  const makeCss = (): CharacterSelectScene =>
+    new CharacterSelectScene(app, {
+      slots: n,
+      controllers: Array.from({ length: n }, () => 0),
+      simultaneous: false,
+      slotLabels: labels,
+      modeLabel: PARTY_RULES.find((r) => r.id === rules)!.label,
+      onDone: (pick) => pickStage(pick),
+      onCancel: () => app.pop(),
+    });
+  const reselect = () => {
+    if (app.contains(css)) app.popTo((s) => s === css);
+    css = makeCss();
+    app.replace(css);
+  };
+  const flow = new FlowRunner(app, { home: reselect, reselect });
+  const pickStage = (pick: PickResult) => {
+    app.push(
+      new StageSelectScene(
+        app,
+        (stageId) => {
+          const gp = app.svc.settings.settings.gameplay;
+          flow.run(
+            app.modes.startVersus({
+              characters: pick.characters,
+              palettes: pick.palettes,
+              stage: stageId,
+              sources,
+              rules,
+              roundsToWin: gp.roundsToWin,
+              roundSeconds: gp.roundSeconds,
+              competitive: gp.competitive,
+              seed: (Date.now() ^ 0x2545f491) & 0x7fffffff,
+            }),
+          );
+        },
+        () => app.pop(),
+      ),
+    );
+  };
+  css = makeCss();
+  app.push(css);
+}
+
 function launchArcade(app: App): void {
   const ladders = [...app.svc.registry.arcadeLadders.values()];
   const items: MenuItem[] = ladders.map((l) => ({
@@ -232,6 +336,7 @@ export class MainMenuScene implements Scene {
                 { label: 'P1 vs P2', onConfirm: () => launchVersus(app, 'pvp'), help: 'Both players pick at once with their own bindings (P2: arrows + numpad / pad 2).' },
                 { label: 'P1 vs CPU', onConfirm: () => launchVersus(app, 'pvc') },
                 { label: 'CPU vs CPU', onConfirm: () => launchVersus(app, 'cvc'), help: 'Watch mode. Great for testing new fighters.' },
+                { label: 'Party Battle', onConfirm: () => launchParty(app), help: 'Free-for-all with 3-4 ponies, 2v2 team battles, or 2v2 tag battles. P3/P4 play on gamepads 3/4.' },
               ],
             }),
           ),

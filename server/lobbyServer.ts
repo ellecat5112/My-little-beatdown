@@ -3,15 +3,19 @@
  *
  * One authoritative BattleRoom (src/engine/net/lobby.ts) per room. The server:
  *   - keeps the room browser, waiting line, ready states and chat,
- *   - starts matches (seed, stage) when both Active Ring fighters are ready,
- *   - relays WebRTC signaling between the two fighters (and game packets
- *     when P2P fails: the "relay" fallback transport),
+ *   - starts matches (seed, stage, rules) when all Active Ring fighters are
+ *     ready (2 for versus, 3-4 for free-for-all / teams / tag),
+ *   - relays WebRTC signaling between each pair of fighters (a full mesh),
+ *     and game packets when P2P fails (the "relay" fallback transport),
  *   - fans the fighters' confirmed inputs out to spectators,
- *   - reconciles both fighters' results (winner + final checksum) and applies
- *     the room's rotation rule.
+ *   - holds a fighter's seat for a grace period when its connection drops
+ *     mid-match, then resumes it (confirmed input log + its own inputs the
+ *     others hold) or drops it for good,
+ *   - reconciles every fighter's result (winner + final checksum) and
+ *     applies the room's rotation rule.
  *
  * The server never simulates a match: it only routes inputs and compares the
- * results the two deterministic peers report.
+ * results the deterministic peers report.
  */
 import {
   DEFAULT_SERVER_PORT,
@@ -52,6 +56,10 @@ export interface LobbyServerOptions {
   resultTimeoutMs?: number;
   /** Clients must say hello within this time. */
   helloTimeoutMs?: number;
+  /** A fighter that loses its connection mid-match may return within this time. */
+  reconnectGraceMs?: number;
+  /** How long to wait for fighters to answer a 'collect' request. */
+  collectTimeoutMs?: number;
   now?: () => number;
   random?: () => number;
   log?: (msg: string) => void;
@@ -68,10 +76,15 @@ interface Client {
   connectedAt: number;
   lastSeen: number;
   chatTimes: number[];
+  /** Secret that lets a new connection reclaim this seat. */
+  resume: string;
+  /** Lost connection mid-match; seat held until awayAt + grace. */
+  away: boolean;
+  awayAt: number;
 }
 
 interface MatchReport {
-  winnerSlot: number;
+  winnerTeam: number;
   checksum: string;
   frame: number;
   reason: MatchEndReason;
@@ -86,6 +99,17 @@ interface ActiveMatch {
   firstReportAt: number | null;
   /** Confirmed inputs, flattened [p0, p1, p0, p1, ...] starting at frame 1. */
   log: number[];
+  /** Outstanding 'collect' requests (resume or drop of a fighter slot). */
+  collects: Collect[];
+}
+
+interface Collect {
+  slot: number;
+  purpose: 'resume' | 'drop';
+  start: number;
+  waiting: Set<string>;
+  got: number[][];
+  deadline: number;
 }
 
 interface RoomEntry {
@@ -120,6 +144,8 @@ export class LobbyServer {
       connectTimeoutMs: options.connectTimeoutMs ?? 15000,
       resultTimeoutMs: options.resultTimeoutMs ?? 8000,
       helloTimeoutMs: options.helloTimeoutMs ?? 10000,
+      reconnectGraceMs: options.reconnectGraceMs ?? 20000,
+      collectTimeoutMs: options.collectTimeoutMs ?? 2000,
       now: options.now ?? (() => Date.now()),
       random: options.random ?? Math.random,
       log: options.log ?? (() => {}),
@@ -153,21 +179,66 @@ export class LobbyServer {
       connectedAt: now,
       lastSeen: now,
       chatTimes: [],
+      resume: this.token(),
+      away: false,
+      awayAt: 0,
     };
     this.clients.set(c.id, c);
+    // The socket handlers follow the seat: a resumed connection takes over
+    // an away client's identity, so look it up through this indirection.
+    let me = c;
     return {
-      message: (text) => this.onMessage(c, text),
-      close: () => this.disconnect(c),
+      message: (text) => {
+        me = this.onMessage(me, text);
+      },
+      close: () => this.disconnect(me),
     };
   }
 
+  private token(): string {
+    let t = '';
+    for (let i = 0; i < 24; i++) t += 'abcdefghijklmnopqrstuvwxyz0123456789'[Math.floor(this.opts.random() * 36)];
+    return t;
+  }
+
   private disconnect(c: Client): void {
-    if (!this.clients.has(c.id)) return;
+    if (this.clients.get(c.id) !== c) return;
+    // A fighter in a running match keeps its seat for the grace period.
+    const m = c.room?.match;
+    const slot = m ? m.info.fighters.indexOf(c.id) : -1;
+    if (m && slot >= 0 && m.info.phase === 'running' && !m.info.dropped.includes(slot) && this.opts.reconnectGraceMs > 0) {
+      c.away = true;
+      c.awayAt = this.opts.now();
+      this.system(c.room!, `${c.name} lost connection. Waiting ${Math.round(this.opts.reconnectGraceMs / 1000)}s for them to return...`);
+      this.toFighters(c.room!, { t: 'peerAway', matchId: m.info.matchId, slot, away: true, graceMs: this.opts.reconnectGraceMs }, c.id);
+      this.broadcast(c.room!);
+      return;
+    }
     this.leaveRoom(c, 'disconnect');
     this.clients.delete(c.id);
   }
 
+  /** Away seat expired: the fighter is gone for good. */
+  private expire(c: Client): void {
+    c.away = false;
+    this.leaveRoom(c, 'disconnect');
+    this.clients.delete(c.id);
+  }
+
+  /** Take over an away seat with a fresh connection. */
+  private resumeSeat(fresh: Client, token: string): Client | null {
+    const old = [...this.clients.values()].find((x) => x.away && x.resume === token);
+    if (!old) return null;
+    this.clients.delete(fresh.id);
+    old.sock = fresh.sock;
+    old.away = false;
+    old.lastSeen = this.opts.now();
+    old.resume = this.token();
+    return old;
+  }
+
   private send(c: Client, msg: ServerMessage): void {
+    if (c.away) return;
     try {
       c.sock.send(JSON.stringify(msg));
     } catch {
@@ -179,23 +250,43 @@ export class LobbyServer {
     this.send(c, { t: 'error', code, message });
   }
 
-  private onMessage(c: Client, text: string): void {
+  /** Returns the client that owns the socket from now on (changes on resume). */
+  private onMessage(c: Client, text: string): Client {
     c.lastSeen = this.opts.now();
-    if (text.length > MAX_MESSAGE_BYTES) return this.error(c, 'bad_request', 'message too large');
+    if (text.length > MAX_MESSAGE_BYTES) {
+      this.error(c, 'bad_request', 'message too large');
+      return c;
+    }
     let msg: ClientMessage;
     try {
       msg = JSON.parse(text) as ClientMessage;
     } catch {
-      return this.error(c, 'bad_request', 'invalid JSON');
+      this.error(c, 'bad_request', 'invalid JSON');
+      return c;
     }
-    if (!msg || typeof msg !== 'object' || typeof msg.t !== 'string') return this.error(c, 'bad_request', 'missing type');
-    if (msg.t !== 'hello' && !c.compat) return this.error(c, 'protocol', 'say hello first');
+    if (!msg || typeof msg !== 'object' || typeof msg.t !== 'string') {
+      this.error(c, 'bad_request', 'missing type');
+      return c;
+    }
+    if (msg.t !== 'hello' && !c.compat) {
+      this.error(c, 'protocol', 'say hello first');
+      return c;
+    }
+    if (msg.t === 'hello' && typeof msg.resume === 'string' && !c.compat && msg.protocol === PROTOCOL_VERSION) {
+      const back = this.resumeSeat(c, msg.resume);
+      if (back) {
+        this.send(back, { t: 'welcome', id: back.id, serverName: this.name, protocol: PROTOCOL_VERSION, resume: back.resume, resumed: true });
+        this.afterResume(back);
+        return back;
+      }
+    }
     try {
       this.handle(c, msg);
     } catch (e) {
       this.opts.log(`[server] ${c.id} ${msg.t}: ${(e as Error).message}`);
       this.error(c, 'bad_request', 'malformed message');
     }
+    return c;
   }
 
   private handle(c: Client, msg: ClientMessage): void {
@@ -212,7 +303,7 @@ export class LobbyServer {
         }
         c.name = sanitizeName(msg.name);
         c.compat = { engineVersion: compat.engineVersion.slice(0, 32), contentHash: compat.contentHash.slice(0, 32), simAddons: compat.simAddons.slice(0, 512) };
-        this.send(c, { t: 'welcome', id: c.id, serverName: this.name, protocol: PROTOCOL_VERSION });
+        this.send(c, { t: 'welcome', id: c.id, serverName: this.name, protocol: PROTOCOL_VERSION, resume: c.resume, resumed: false });
         return;
       }
       case 'listRooms':
@@ -291,8 +382,19 @@ export class LobbyServer {
       }
       case 'signal':
       case 'relay': {
-        const other = this.opponent(c, msg.matchId);
-        if (other) this.send(other, { t: msg.t, matchId: msg.matchId, data: msg.data });
+        const route = this.route(c, msg.matchId, msg.to);
+        if (route) this.send(route.to, { t: msg.t, matchId: msg.matchId, from: route.from, data: msg.data });
+        return;
+      }
+      case 'known': {
+        const m = c.room?.match;
+        if (!m || m.info.matchId !== msg.matchId || !Array.isArray(msg.inputs)) return;
+        const col = m.collects.find((x) => x.slot === msg.slot && x.waiting.has(c.id));
+        if (!col) return;
+        col.waiting.delete(c.id);
+        const skip = col.start - (msg.start | 0);
+        if (skip >= 0) col.got.push(msg.inputs.slice(skip, skip + 600).map((v) => Number(v) & 0xffff));
+        if (col.waiting.size === 0) this.finishCollect(c.room!, col);
         return;
       }
       case 'peerReady': {
@@ -318,19 +420,27 @@ export class LobbyServer {
         const m = e?.match;
         if (!e || !m || m.info.matchId !== msg.matchId) return;
         const slot = m.info.fighters.indexOf(c.id);
-        if (slot < 0 || m.reports.has(slot)) return;
+        if (slot < 0 || m.reports.has(slot) || m.info.dropped.includes(slot)) return;
         const reasons: MatchEndReason[] = ['ko', 'forfeit', 'disconnect', 'desync', 'timeout'];
         const reason = reasons.includes(msg.reason) ? msg.reason : 'ko';
-        // You can only concede for yourself, or claim the win when the opponent vanished.
-        const winnerSlot = reason === 'forfeit' ? 1 - slot : reason === 'disconnect' ? slot : Number.isInteger(msg.winnerSlot) ? msg.winnerSlot : -1;
+        if (reason === 'forfeit' && this.liveSlots(m).length > 2) {
+          // Conceding a bigger ring: you drop out, everyone else plays on.
+          this.system(e, `${c.name} forfeited`);
+          this.dropSlot(e, slot);
+          return;
+        }
+        // You can only concede for yourself, or claim the win when the others vanished.
+        const myTeam = m.info.teams[slot] ?? slot;
+        const otherTeam = m.info.teams.find((t, i) => t !== myTeam && !m.info.dropped.includes(i)) ?? -1;
+        const winnerTeam = reason === 'forfeit' ? otherTeam : reason === 'disconnect' ? myTeam : Number.isInteger(msg.winnerTeam) ? msg.winnerTeam : -1;
         m.reports.set(slot, {
-          winnerSlot,
+          winnerTeam,
           checksum: String(msg.checksum ?? '').slice(0, 16),
           frame: msg.frame | 0,
           reason,
         });
         if (m.firstReportAt === null) m.firstReportAt = this.opts.now();
-        if (m.reports.size >= m.info.fighters.length || msg.reason === 'forfeit') this.resolve(e);
+        if (m.reports.size >= this.liveSlots(m).length || msg.reason === 'forfeit') this.resolve(e);
         return;
       }
       case 'linkStats': {
@@ -382,8 +492,9 @@ export class LobbyServer {
     if (input.password !== undefined) s.password = typeof input.password === 'string' && input.password.length ? input.password.slice(0, 16) : null;
     if (input.visibility === 'public' || input.visibility === 'private') s.visibility = input.visibility;
     if (input.maxPlayers !== undefined) s.maxPlayers = clampInt(input.maxPlayers, 2, 8);
-    // 1v1 rings for now; 3-4 fighter rings need the multi-peer rollback mesh.
-    s.ringSize = 2;
+    if (input.ringSize !== undefined) s.ringSize = clampInt(input.ringSize, 2, 4) as 2 | 3 | 4;
+    if (input.ringRules === 'ffa' || input.ringRules === 'teams' || input.ringRules === 'tag') s.ringRules = input.ringRules;
+    s.maxPlayers = Math.max(s.maxPlayers, s.ringSize);
     if (input.rotation !== undefined && ROTATIONS.includes(input.rotation)) s.rotation = input.rotation;
     if (input.stage !== undefined && (input.stage === 'random' || stagePool.includes(input.stage))) s.stage = input.stage;
     if (input.roundsToWin !== undefined) s.roundsToWin = clampInt(input.roundsToWin, 1, 5);
@@ -409,6 +520,7 @@ export class LobbyServer {
       visibility: 'public',
       maxPlayers: 8,
       ringSize: 2,
+      ringRules: 'ffa',
       rotation: 'winnerStays',
       stage: 'random',
       roundsToWin: 2,
@@ -455,10 +567,15 @@ export class LobbyServer {
     if (!e) return;
     c.room = null;
     const m = e.match;
-    if (m && m.info.fighters.includes(c.id)) {
-      const other = m.info.fighters.find((id) => id !== c.id) ?? null;
-      // Leaving mid-match hands the win to the opponent.
-      this.endMatch(e, m.info.phase === 'running' ? other : null, m.info.phase === 'running' ? (why === 'disconnect' ? 'disconnect' : 'forfeit') : 'aborted', c.id);
+    const slot = m ? m.info.fighters.indexOf(c.id) : -1;
+    if (m && slot >= 0 && !m.info.dropped.includes(slot)) {
+      if (m.info.phase !== 'running') this.endMatch(e, [], 'aborted', c.id);
+      else if (this.liveSlots(m).length > 2) this.dropSlot(e, slot);
+      else {
+        // Leaving a 1v1 mid-match hands the win to the opponent.
+        const other = m.info.fighters.filter((id, i) => id !== c.id && !m.info.dropped.includes(i));
+        this.endMatch(e, other, why === 'disconnect' ? 'disconnect' : 'forfeit', c.id);
+      }
     }
     e.room.leave(c.id);
     if (e.room.members.length === 0) {
@@ -498,11 +615,12 @@ export class LobbyServer {
           streak: m.streak,
           pingMs: c?.pingMs ?? 0,
           link: c?.link ?? null,
+          away: c?.away ?? false,
         };
       }),
       active: [...e.room.active],
       queue: [...e.room.queue],
-      match: e.match ? { ...e.match.info } : null,
+      match: e.match ? { ...e.match.info, dropped: [...e.match.info.dropped] } : null,
       history: e.history.slice(-10),
     };
   }
@@ -530,6 +648,8 @@ export class LobbyServer {
     const s = e.room.settings;
     const stage = s.stage === 'random' ? e.stagePool[Math.floor(this.opts.random() * e.stagePool.length)]! : s.stage;
     const members = fighters.map((id) => e.room.get(id)!);
+    const n = fighters.length;
+    const rules = n === 2 ? 'versus' : n === 4 && s.ringRules !== 'ffa' ? s.ringRules : 'ffa';
     const info: MatchInfo = {
       matchId: e.nextMatchId++,
       fighters,
@@ -541,10 +661,14 @@ export class LobbyServer {
       roundsToWin: s.roundsToWin,
       roundSeconds: s.roundSeconds,
       competitive: s.competitive,
+      rules,
+      // Teams / tag: fighters 1+2 against 3+4.
+      teams: fighters.map((_, i) => (rules === 'teams' || rules === 'tag' ? (i < 2 ? 0 : 1) : i)),
       phase: 'connecting',
+      dropped: [],
     };
-    e.match = { info, createdAt: this.opts.now(), peersReady: new Set(), reports: new Map(), firstReportAt: null, log: [] };
-    this.opts.log(`[server] room ${s.code} match ${info.matchId}: ${info.names.join(' vs ')} on ${stage}`);
+    e.match = { info, createdAt: this.opts.now(), peersReady: new Set(), reports: new Map(), firstReportAt: null, log: [], collects: [] };
+    this.opts.log(`[server] room ${s.code} match ${info.matchId}: ${info.names.join(' vs ')} on ${stage} (${rules})`);
     for (const m of e.room.members) {
       const c = this.clients.get(m.id);
       if (c) this.send(c, { t: 'matchStart', match: info, slot: fighters.indexOf(m.id), spectatorDelay: s.spectatorDelayFrames });
@@ -552,11 +676,110 @@ export class LobbyServer {
     this.broadcast(e);
   }
 
-  private opponent(c: Client, matchId: number): Client | null {
+  /** Signal / relay routing between two fighters of the same match. */
+  private route(c: Client, matchId: number, to: unknown): { to: Client; from: number } | null {
     const m = c.room?.match;
-    if (!m || m.info.matchId !== matchId || !m.info.fighters.includes(c.id)) return null;
-    const id = m.info.fighters.find((f) => f !== c.id);
-    return id ? this.clients.get(id) ?? null : null;
+    if (!m || m.info.matchId !== matchId) return null;
+    const from = m.info.fighters.indexOf(c.id);
+    if (from < 0 || !Number.isInteger(to) || to === from) return null;
+    const id = m.info.fighters[to as number];
+    const dest = id ? this.clients.get(id) : undefined;
+    return dest ? { to: dest, from } : null;
+  }
+
+  /** Fighter slots still in the match (not dropped). */
+  private liveSlots(m: ActiveMatch): number[] {
+    return m.info.fighters.map((_, i) => i).filter((i) => !m.info.dropped.includes(i));
+  }
+
+  private toFighters(e: RoomEntry, msg: ServerMessage, except?: string): void {
+    const m = e.match;
+    if (!m) return;
+    m.info.fighters.forEach((id, i) => {
+      if (id === except || m.info.dropped.includes(i)) return;
+      const fc = this.clients.get(id);
+      if (fc) this.send(fc, msg);
+    });
+  }
+
+  /**
+   * Ask the other connected fighters for the inputs they hold for `slot`
+   * beyond the confirmed log, then resume or drop that slot with them.
+   */
+  private startCollect(e: RoomEntry, slot: number, purpose: Collect['purpose']): void {
+    const m = e.match!;
+    const width = m.info.fighters.length;
+    const start = m.log.length / width + 1;
+    const waiting = new Set<string>();
+    m.info.fighters.forEach((id, i) => {
+      const fc = this.clients.get(id);
+      if (i === slot || m.info.dropped.includes(i) || !fc || fc.away) return;
+      waiting.add(id);
+    });
+    const col: Collect = { slot, purpose, start, waiting, got: [], deadline: this.opts.now() + this.opts.collectTimeoutMs };
+    m.collects = m.collects.filter((x) => x.slot !== slot);
+    m.collects.push(col);
+    if (!waiting.size) return this.finishCollect(e, col);
+    for (const id of waiting) this.send(this.clients.get(id)!, { t: 'collect', matchId: m.info.matchId, slot, start });
+  }
+
+  private finishCollect(e: RoomEntry, col: Collect): void {
+    const m = e.match;
+    if (!m) return;
+    m.collects = m.collects.filter((x) => x !== col);
+    // Every fighter got the same inputs from the source: take the longest view.
+    const len = Math.max(0, ...col.got.map((g) => g.length));
+    const merged: number[] = [];
+    for (let k = 0; k < len; k++) merged.push(col.got.find((g) => k < g.length)![k]!);
+    if (col.purpose === 'drop') {
+      if (!m.info.dropped.includes(col.slot)) m.info.dropped.push(col.slot);
+      // Lead with the slot's last confirmed inputs from the log too, for a
+      // fighter that lost some of those packets before the source vanished.
+      const width = m.info.fighters.length;
+      const from = Math.max(1, col.start - 240);
+      const tail: number[] = [];
+      for (let f = from; f < col.start; f++) tail.push(m.log[(f - 1) * width + col.slot] ?? 0);
+      this.toFighters(e, { t: 'peerDropped', matchId: m.info.matchId, slot: col.slot, start: from, inputs: tail.concat(merged) });
+      this.afterDrop(e);
+      return;
+    }
+    const c = this.clients.get(m.info.fighters[col.slot]!);
+    if (!c || c.away) return;
+    this.toFighters(e, { t: 'peerAway', matchId: m.info.matchId, slot: col.slot, away: false, graceMs: 0 }, c.id);
+    this.send(c, { t: 'matchResume', match: { ...m.info, dropped: [...m.info.dropped] }, slot: col.slot, log: m.log, own: { start: col.start, inputs: merged } });
+    this.system(e, `${c.name} is back!`);
+    this.broadcast(e);
+  }
+
+  /** A fighter slot leaves a running 3-4 fighter match for good. */
+  private dropSlot(e: RoomEntry, slot: number): void {
+    const m = e.match!;
+    if (m.info.dropped.includes(slot) || m.collects.some((x) => x.slot === slot && x.purpose === 'drop')) return;
+    m.reports.delete(slot);
+    this.startCollect(e, slot, 'drop');
+  }
+
+  /** When only one team is left standing, it wins without a fight. */
+  private afterDrop(e: RoomEntry): void {
+    const m = e.match!;
+    const live = this.liveSlots(m);
+    const teams = new Set(live.map((i) => m.info.teams[i]));
+    if (teams.size <= 1) return this.endMatch(e, live.map((i) => m.info.fighters[i]!), 'disconnect');
+    this.broadcast(e);
+    if (m.reports.size >= live.length) this.resolve(e);
+  }
+
+  /** A fighter reclaimed its seat: hand it the match back (or the stands). */
+  private afterResume(c: Client): void {
+    const e = c.room;
+    if (!e) return;
+    const m = e.match;
+    const slot = m ? m.info.fighters.indexOf(c.id) : -1;
+    this.broadcast(e);
+    if (!m) return;
+    if (slot >= 0 && !m.info.dropped.includes(slot)) return this.startCollect(e, slot, 'resume');
+    this.send(c, { t: 'matchStart', match: m.info, slot: -1, spectatorDelay: e.room.settings.spectatorDelayFrames });
+    if (m.log.length) this.send(c, { t: 'spec', matchId: m.info.matchId, start: 1, inputs: m.log });
   }
 
   private onSpec(c: Client, matchId: number, start: number, inputs: number[]): void {
@@ -584,54 +807,64 @@ export class LobbyServer {
     const m = e.match;
     if (!m) return;
     const reps = [...m.reports.values()];
-    if (!reps.length) return this.endMatch(e, null, 'timeout');
-    const slotWinner = (r: MatchReport) => (r.winnerSlot >= 0 ? m.info.fighters[r.winnerSlot] ?? null : null);
-    // A fighter conceding ends the match at once.
+    if (!reps.length) return this.endMatch(e, [], 'timeout');
+    const teamWinners = (team: number) => m.info.fighters.filter((_, i) => team >= 0 && m.info.teams[i] === team && !m.info.dropped.includes(i));
+    // A fighter conceding a 1v1 ends the match at once.
     const forfeit = reps.find((r) => r.reason === 'forfeit');
-    if (forfeit) return this.endMatch(e, slotWinner(forfeit), 'forfeit');
-    if (reps.some((r) => r.reason === 'desync')) return this.endMatch(e, null, 'desync');
+    if (forfeit) return this.endMatch(e, teamWinners(forfeit.winnerTeam), 'forfeit');
+    if (reps.some((r) => r.reason === 'desync')) return this.endMatch(e, [], 'desync');
     const kos = reps.filter((r) => r.reason === 'ko');
-    if (kos.length === 2) {
-      const [a, b] = kos as [MatchReport, MatchReport];
-      // Both peers simulated the same match: same winner AND same final state.
-      if (a.checksum !== b.checksum || a.winnerSlot !== b.winnerSlot) return this.endMatch(e, null, 'desync');
-      return this.endMatch(e, slotWinner(a), 'ko');
+    if (kos.length) {
+      // Every peer simulated the same match: same winner AND same final state.
+      const a = kos[0]!;
+      if (kos.some((b) => b.checksum !== a.checksum || b.winnerTeam !== a.winnerTeam)) return this.endMatch(e, [], 'desync');
+      return this.endMatch(e, teamWinners(a.winnerTeam), 'ko');
     }
-    if (kos.length === 1) return this.endMatch(e, slotWinner(kos[0]!), 'ko');
-    // Only "opponent went silent" claims. Both claiming = they lost each
-    // other (no contest); one claim stands only if the accused is really gone.
-    if (reps.length > 1) return this.endMatch(e, null, 'aborted');
-    const claimant = slotWinner(reps[0]!);
-    const accused = m.info.fighters.find((id) => id !== claimant);
-    const ac = accused ? this.clients.get(accused) : undefined;
-    if (ac && this.opts.now() - ac.lastSeen < 5000) return this.endMatch(e, null, 'aborted');
-    this.endMatch(e, claimant, 'disconnect');
+    // Only "the others went silent" claims: the server already holds seats
+    // for dropped connections, so silent peers that are still connected
+    // mean the fighters lost each other (no contest).
+    if (reps.length > 1) return this.endMatch(e, [], 'aborted');
+    const claimTeam = reps[0]!.winnerTeam;
+    const accused = m.info.fighters.filter((id, i) => m.info.teams[i] !== claimTeam && !m.info.dropped.includes(i));
+    if (accused.some((id) => {
+      const ac = this.clients.get(id);
+      return ac && !ac.away && this.opts.now() - ac.lastSeen < 5000;
+    })) return this.endMatch(e, [], 'aborted');
+    this.endMatch(e, teamWinners(claimTeam), 'disconnect');
   }
 
-  private endMatch(e: RoomEntry, winner: string | null, reason: MatchEndReason, leaver?: string): void {
+  private endMatch(e: RoomEntry, winners: string[], reason: MatchEndReason, leaver?: string): void {
     const m = e.match;
     if (!m) return;
     e.match = null;
     if (reason === 'desync' || reason === 'aborted') e.room.abortMatch();
-    else e.room.finishMatch(winner ? [winner] : []);
+    else e.room.finishMatch(winners);
+    const winnerNames = winners.map((w) => m.info.names[m.info.fighters.indexOf(w)] ?? '?');
     e.history.push({
       matchId: m.info.matchId,
       names: m.info.names,
       characters: m.info.characters,
-      winner: winner ? m.info.names[m.info.fighters.indexOf(winner)] ?? null : null,
+      winner: winnerNames.length ? winnerNames.join(' & ') : null,
       reason,
     });
     if (e.history.length > 20) e.history.shift();
-    const msg: ServerMessage = { t: 'matchEnd', matchId: m.info.matchId, winner, reason };
+    const winner = winners[0] ?? null;
+    const msg: ServerMessage = { t: 'matchEnd', matchId: m.info.matchId, winner, winners, reason };
+
     for (const mem of e.room.members) {
       if (mem.id === leaver) continue;
       const c = this.clients.get(mem.id);
       if (c) this.send(c, msg);
     }
-    this.opts.log(`[server] room ${e.room.settings.code} match ${m.info.matchId} ended: ${reason}${winner ? ` (${winner})` : ''}`);
+    this.opts.log(`[server] room ${e.room.settings.code} match ${m.info.matchId} ended: ${reason}${winners.length ? ` (${winners.join(', ')})` : ''}`);
     if (leaver === undefined) {
       this.broadcast(e);
       this.maybeStart(e);
+    }
+    // Seats held for away fighters are released with the match.
+    for (const id of m.info.fighters) {
+      const ac = this.clients.get(id);
+      if (ac?.away) this.expire(ac);
     }
   }
 
@@ -645,12 +878,21 @@ export class LobbyServer {
       if (!m) continue;
       if (m.info.phase === 'connecting' && now - m.createdAt > this.opts.connectTimeoutMs) {
         this.system(e, 'Fighters could not connect; match cancelled');
-        this.endMatch(e, null, 'aborted');
-      } else if (m.firstReportAt !== null && now - m.firstReportAt > this.opts.resultTimeoutMs) {
-        this.resolve(e);
+        this.endMatch(e, [], 'aborted');
+        continue;
       }
+      for (const col of [...m.collects]) if (now >= col.deadline) this.finishCollect(e, col);
+      if (e.match === m && m.firstReportAt !== null && now - m.firstReportAt > this.opts.resultTimeoutMs) this.resolve(e);
     }
     for (const c of [...this.clients.values()]) {
+      if (c.away) {
+        if (now - c.awayAt > this.opts.reconnectGraceMs) {
+          const e = c.room;
+          if (e) this.system(e, `${c.name} did not come back`);
+          this.expire(c);
+        }
+        continue;
+      }
       if (!c.compat && now - c.connectedAt > this.opts.helloTimeoutMs) {
         c.sock.close(1008, 'no hello');
         this.disconnect(c);

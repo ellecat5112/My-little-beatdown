@@ -431,6 +431,12 @@ export interface FighterState {
   damageDealt: number;
   lastHitBy: number;
   koFlag: boolean;
+  /** Tag rules: waiting off-screen for a tag (skipped by the sim and renderer). */
+  benched: boolean;
+  /** Frames until this fighter may tag out again. */
+  tagCooldown: number;
+  /** Tag rules: HP a benched fighter can recover up to. */
+  redHp: number;
 }
 
 export interface ProjectileState {
@@ -525,7 +531,16 @@ export interface AdvantageMods {
   chip: number;
 }
 
+/**
+ * versus: 1v1. ffa: everyone for themselves (3-4 fighters). teams: 2v2 all
+ * on screen. tag: one fighter per team on screen, the rest tag in.
+ */
+export type MatchRules = 'versus' | 'ffa' | 'teams' | 'tag';
+
 export interface MatchConfig {
+  rules: MatchRules;
+  /** Fighter slot -> controller (input index). Tag teams share one controller. */
+  controls: number[];
   seed: number;
   roundsToWin: number;
   /** Round time in seconds; 0 = infinite. */

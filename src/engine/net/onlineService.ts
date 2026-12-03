@@ -3,10 +3,14 @@
  *
  *   - connection to a lobby server (SignalingClient)
  *   - room browser list, current room state, chat log
- *   - match setup: when the server starts a match, the two fighters try a
- *     WebRTC DataChannel (with the server relaying offer/answer/ICE) and fall
- *     back to relaying game packets through the server; then they report
- *     "peerReady" and wait for "matchGo"
+ *   - match setup: when the server starts a match, every pair of fighters
+ *     tries a WebRTC DataChannel (with the server relaying offer/answer/ICE)
+ *     and falls back to relaying game packets through the server; then they
+ *     report "peerReady" and wait for "matchGo". 3-4 fighter rings form a
+ *     full mesh (MeshTransport of one HybridTransport per other fighter)
+ *   - reconnect: if the server connection drops mid-match, reconnect with
+ *     the resume token while the match waits; the server hands the match
+ *     back (or drops us), and the other fighters re-link to us
  *   - spectators collect the confirmed input stream for a SpectatorDriver
  *   - results / link stats reporting, post-match "linger" pumping
  *
@@ -26,6 +30,7 @@ import type {
 } from '../../../shared/net-protocol';
 import { HybridTransport, RelayTransport, type RtcLinkLike, type RtcSignal } from './rtcLink';
 import { SignalingClient, type ConnectionStatus, type SocketFactory } from './signalingClient';
+import { MeshTransport, type Transport } from './transport';
 
 export type RtcFactory = (offerer: boolean, sendSignal: (s: RtcSignal) => void) => RtcLinkLike;
 
@@ -37,7 +42,11 @@ export interface OnlineDeps {
   allowRelay: () => boolean;
   /** How long fighters try P2P before falling back to the relay. */
   rtcTimeoutMs?: number;
+  /** How long to keep trying to get back into a running match after losing the server. */
+  reconnectMs?: number;
   now?: () => number;
+  /** Remember the resume token across restarts (e.g. localStorage); optional. */
+  store?: { get(): string | null; set(v: string | null): void };
 }
 
 export interface ChatLine {
@@ -48,16 +57,36 @@ export interface ChatLine {
 
 export type LinkState = 'connecting' | 'ready' | 'failed';
 
+/** Hooks a running match driver registers so the service can reach its rollback session. */
+export interface MatchSessionHooks {
+  /** Inputs we hold for `slot` from `start` (server 'collect'). */
+  known(slot: number, start: number): number[];
+  dropped(slot: number, start: number, inputs: number[]): void;
+  /** The fighter in `slot` came back with a fresh session. */
+  back(slot: number): void;
+}
+
 export interface OnlineMatch {
   info: MatchInfo;
-  /** Our slot (0/1) or -1 when spectating. */
+  /** Our fighter slot, or -1 when spectating. */
   slot: number;
   spectatorDelay: number;
   linkState: LinkState;
-  transport: HybridTransport | null;
+  /** Everyone else (2 fighters: the one HybridTransport; more: a mesh). */
+  transport: Transport | null;
+  /** Per other fighter slot. */
+  links: Map<number, HybridTransport>;
+  /** Fighter slots whose connection dropped (server is holding their seat). */
+  away: Map<number, { since: number; graceMs: number }>;
+  /** Set when we come back into this match after a reconnect with a fresh session. */
+  resume: { log: number[]; own: { start: number; inputs: number[] } } | null;
+  /** Registered by the driver that runs this match. */
+  hooks: MatchSessionHooks | null;
+  /** Drops that arrived before the driver registered. */
+  pendingDrops: Array<{ slot: number; start: number; inputs: number[] }>;
   go: boolean;
   /** Set when the server reports the end (or cancellation) of the match. */
-  end: { winner: string | null; reason: MatchEndReason } | null;
+  end: { winner: string | null; winners: string[]; reason: MatchEndReason } | null;
   /** Spectators: received confirmed inputs not yet handed to the driver. */
   specQueue: Array<{ start: number; inputs: number[] }>;
   reported: boolean;
@@ -81,12 +110,24 @@ export class OnlineService {
   version = 0;
   private lingering: Array<{ pump: () => void; until: number; close: () => void }> = [];
   private readonly now: () => number;
+  private resumeToken: string | null = null;
+  private lastName = '';
+  /** Trying to get back to the server mid-match. */
+  reconnecting: { since: number; nextTry: number; attempts: number } | null = null;
 
   constructor(private readonly deps: OnlineDeps) {
     this.client = new SignalingClient(deps.socketFactory);
     this.now = deps.now ?? (() => performance.now());
     this.client.on((m) => this.onMessage(m));
     this.client.onClose((reason) => {
+      const m = this.match;
+      if (m && m.slot >= 0 && m.go && !m.end && this.resumeToken) {
+        // Keep the match: the server holds our seat for a while.
+        this.reconnecting = { since: this.now(), nextTry: this.now() + 500, attempts: 0 };
+        this.notices.push({ kind: 'error', title: 'Connection lost', detail: 'Reconnecting...' });
+        this.version++;
+        return;
+      }
       this.notices.push({ kind: 'error', title: 'Disconnected from server', detail: reason });
       this.resetRoom();
       this.version++;
@@ -121,12 +162,40 @@ export class OnlineService {
 
   async connect(url: string, name: string): Promise<void> {
     this.resetRoom();
-    await this.client.connect(url, name, this.deps.compat);
+    this.lastName = name;
+    // A token saved by a previous run lets us back into a match we dropped out of.
+    const saved = this.deps.store?.get() ?? null;
+    await this.client.connect(url, name, this.deps.compat, 6000, saved);
+    this.resumeToken = this.client.resumeToken;
+    this.deps.store?.set(this.resumeToken);
     this.version++;
     this.listRooms();
   }
 
+  private async tryReconnect(): Promise<void> {
+    const r = this.reconnecting;
+    if (!r) return;
+    r.attempts++;
+    try {
+      await this.client.connect(this.client.url, this.lastName, this.deps.compat, 4000, this.resumeToken);
+    } catch {
+      if (this.reconnecting === r) r.nextTry = this.now() + 1500;
+      return;
+    }
+    this.reconnecting = null;
+    this.resumeToken = this.client.resumeToken;
+    this.deps.store?.set(this.resumeToken);
+    if (!this.client.resumed) {
+      // Too late: the server gave our seat away.
+      this.notices.push({ kind: 'error', title: 'Could not return to the match', detail: 'Your seat was released' });
+      this.resetRoom();
+    } else this.notices.push({ kind: 'info', title: 'Reconnected' });
+    this.version++;
+  }
+
   disconnect(): void {
+    this.reconnecting = null;
+    this.deps.store?.set(null);
     this.endMatchLocal();
     this.client.close();
     this.resetRoom();
@@ -191,11 +260,17 @@ export class OnlineService {
     if (m && m.slot >= 0) this.client.send({ t: 'spec', matchId: m.info.matchId, start, inputs });
   }
 
-  reportResult(winnerSlot: number, checksum: string, frame: number, reason: MatchEndReason): void {
+  reportResult(winnerTeam: number, checksum: string, frame: number, reason: MatchEndReason): void {
     const m = this.match;
     if (!m || m.slot < 0 || m.reported) return;
     m.reported = true;
-    this.client.send({ t: 'matchResult', matchId: m.info.matchId, winnerSlot, checksum, frame, reason });
+    this.client.send({ t: 'matchResult', matchId: m.info.matchId, winnerTeam, checksum, frame, reason });
+  }
+
+  /** The driver running the current match registers here (collect / drop / back). */
+  attach(m: OnlineMatch, hooks: MatchSessionHooks): void {
+    m.hooks = hooks;
+    for (const d of m.pendingDrops.splice(0)) hooks.dropped(d.slot, d.start, d.inputs);
   }
 
   reportLinkStats(stats: LinkStats): void {
@@ -226,6 +301,18 @@ export class OnlineService {
 
   /** Call once per tick. */
   update(): void {
+    const rc = this.reconnecting;
+    if (rc) {
+      if (this.now() - rc.since > (this.deps.reconnectMs ?? 20000)) {
+        this.reconnecting = null;
+        this.notices.push({ kind: 'error', title: 'Disconnected from server', detail: 'Could not reconnect' });
+        this.resetRoom();
+        this.version++;
+      } else if (this.now() >= rc.nextTry && this.client.status !== 'connecting') {
+        rc.nextTry = Infinity;
+        void this.tryReconnect();
+      }
+    }
     if (this.lingering.length) {
       const now = this.now();
       for (const l of this.lingering) l.pump();
@@ -235,13 +322,14 @@ export class OnlineService {
     }
     const m = this.match;
     if (m && m.slot >= 0 && m.linkState === 'connecting' && m.transport) {
-      const t = m.transport;
       const waited = this.now() - m.createdAt;
-      const rtcDone = !t.rtc || t.rtc.open || t.rtc.failed || waited > (this.deps.rtcTimeoutMs ?? 5000);
+      const links = [...m.links.values()];
+      const rtcDone = links.every((t) => !t.rtc || t.rtc.open || t.rtc.failed) || waited > (this.deps.rtcTimeoutMs ?? 5000);
       if (rtcDone) {
-        if (t.rtc?.open || this.deps.allowRelay()) {
+        const allRtc = links.every((t) => t.rtc?.open);
+        if (allRtc || this.deps.allowRelay()) {
           m.linkState = 'ready';
-          const link: LinkKind = t.rtc?.open ? 'rtc' : 'relay';
+          const link: LinkKind = allRtc ? 'rtc' : 'relay';
           this.client.send({ t: 'peerReady', matchId: m.info.matchId, link });
         } else {
           m.linkState = 'failed';
@@ -251,26 +339,70 @@ export class OnlineService {
     }
   }
 
+  /** P2P link to another fighter: the lower slot makes the offer. */
+  private makeRtc(m: OnlineMatch, peer: number): RtcLinkLike | null {
+    if (!this.deps.rtcFactory) return null;
+    try {
+      const rtc = this.deps.rtcFactory(m.slot < peer, (s) => this.client.send({ t: 'signal', matchId: m.info.matchId, to: peer, data: s }));
+      void rtc.start();
+      return rtc;
+    } catch {
+      return null;
+    }
+  }
+
+  private buildLinks(m: OnlineMatch): void {
+    for (let peer = 0; peer < m.info.fighters.length; peer++) {
+      if (peer === m.slot || m.info.dropped.includes(peer)) continue;
+      const relay = new RelayTransport((data) => this.client.send({ t: 'relay', matchId: m.info.matchId, to: peer, data }));
+      m.links.set(peer, new HybridTransport(this.makeRtc(m, peer), relay, this.deps.allowRelay()));
+    }
+    // A 1v1 keeps the plain two-party transport; bigger rings use the mesh.
+    m.transport = m.info.fighters.length === 2 && m.links.size === 1 ? [...m.links.values()][0]! : new MeshTransport(new Map(m.links));
+  }
+
+  /** Re-negotiate P2P with a fighter (after it or we reconnected); relay covers the gap. */
+  private relink(m: OnlineMatch, peer: number): void {
+    m.links.get(peer)?.replaceRtc(this.makeRtc(m, peer));
+  }
+
+  /** Link kind for the HUD: relay if any link is relayed. */
+  linkKind(m: OnlineMatch): LinkKind {
+    return [...m.links.values()].every((t) => t.kind === 'rtc') ? 'rtc' : 'relay';
+  }
+
+  private newMatch(info: MatchInfo, slot: number, spectatorDelay: number): OnlineMatch {
+    return {
+      info, slot, spectatorDelay, linkState: slot >= 0 ? 'connecting' : 'ready', transport: null, links: new Map(),
+      away: new Map(), resume: null, hooks: null, pendingDrops: [],
+      go: false, end: null, specQueue: [], reported: false, createdAt: this.now(), claimed: false,
+    };
+  }
+
   private startMatch(info: MatchInfo, slot: number, spectatorDelay: number): void {
     // A previous match's transport is either lingering (owned by its scene) or unused.
     if (this.match && !this.match.claimed) this.match.transport?.close();
-    const m: OnlineMatch = {
-      info, slot, spectatorDelay, linkState: slot >= 0 ? 'connecting' : 'ready', transport: null,
-      go: false, end: null, specQueue: [], reported: false, createdAt: this.now(), claimed: false,
-    };
-    if (slot >= 0) {
-      const relay = new RelayTransport((data) => this.client.send({ t: 'relay', matchId: info.matchId, data }));
-      let rtc: RtcLinkLike | null = null;
-      if (this.deps.rtcFactory) {
-        try {
-          rtc = this.deps.rtcFactory(slot === 0, (s) => this.client.send({ t: 'signal', matchId: info.matchId, data: s }));
-          void rtc.start();
-        } catch {
-          rtc = null;
-        }
-      }
-      m.transport = new HybridTransport(rtc, relay, this.deps.allowRelay());
+    const m = this.newMatch(info, slot, spectatorDelay);
+    if (slot >= 0) this.buildLinks(m);
+    this.match = m;
+  }
+
+  /** Back in a running match after a reconnect. */
+  private resumeMatch(info: MatchInfo, slot: number, log: number[], own: { start: number; inputs: number[] }): void {
+    const cur = this.match;
+    if (cur && cur.info.matchId === info.matchId && cur.slot === slot) {
+      // Same game session: our rollback state is intact, only re-link.
+      cur.info = info;
+      cur.away.clear();
+      for (const peer of cur.links.keys()) this.relink(cur, peer);
+      return;
     }
+    if (cur && !cur.claimed) cur.transport?.close();
+    const m = this.newMatch(info, slot, 0);
+    m.resume = { log, own };
+    m.go = true;
+    m.linkState = 'ready';
+    this.buildLinks(m);
     this.match = m;
   }
 
@@ -303,24 +435,58 @@ export class OnlineService {
       case 'matchStart':
         this.startMatch(msg.match, msg.slot, msg.spectatorDelay);
         return;
+      case 'matchResume':
+        this.resumeMatch(msg.match, msg.slot, msg.log, msg.own);
+        return;
       case 'matchGo':
-        if (this.match?.info.matchId === msg.matchId) this.match.go = true;
+        if (this.match?.info.matchId === msg.matchId) {
+          this.match.go = true;
+          this.match.info.phase = 'running';
+        }
         return;
       case 'signal': {
-        const t = this.match?.transport;
-        if (this.match?.info.matchId === msg.matchId && t?.rtc) void t.rtc.handleSignal(msg.data as RtcSignal);
+        const t = this.match?.info.matchId === msg.matchId ? this.match.links.get(msg.from) : undefined;
+        if (t?.rtc) void t.rtc.handleSignal(msg.data as RtcSignal);
         return;
       }
       case 'relay': {
-        const t = this.match?.transport;
-        if (this.match?.info.matchId === msg.matchId && t) t.relay.push(msg.data);
+        const t = this.match?.info.matchId === msg.matchId ? this.match.links.get(msg.from) : undefined;
+        if (t) t.relay.push(msg.data);
+        return;
+      }
+      case 'peerAway': {
+        const m = this.match;
+        if (m?.info.matchId !== msg.matchId) return;
+        if (msg.away) m.away.set(msg.slot, { since: this.now(), graceMs: msg.graceMs });
+        else {
+          m.away.delete(msg.slot);
+          // It may be a brand-new session: re-send everything, re-link P2P.
+          m.hooks?.back(msg.slot);
+          if (m.links.has(msg.slot)) this.relink(m, msg.slot);
+        }
+        return;
+      }
+      case 'collect': {
+        const m = this.match;
+        if (m?.info.matchId !== msg.matchId || m.slot < 0) return;
+        const inputs = m.hooks ? m.hooks.known(msg.slot, msg.start) : [];
+        this.client.send({ t: 'known', matchId: msg.matchId, slot: msg.slot, start: msg.start, inputs });
+        return;
+      }
+      case 'peerDropped': {
+        const m = this.match;
+        if (m?.info.matchId !== msg.matchId) return;
+        m.away.delete(msg.slot);
+        if (!m.info.dropped.includes(msg.slot)) m.info.dropped.push(msg.slot);
+        if (m.hooks) m.hooks.dropped(msg.slot, msg.start, msg.inputs);
+        else m.pendingDrops.push({ slot: msg.slot, start: msg.start, inputs: msg.inputs });
         return;
       }
       case 'spec':
         if (this.match?.info.matchId === msg.matchId && this.match.slot < 0) this.match.specQueue.push({ start: msg.start, inputs: msg.inputs });
         return;
       case 'matchEnd':
-        if (this.match?.info.matchId === msg.matchId) this.match.end = { winner: msg.winner, reason: msg.reason };
+        if (this.match?.info.matchId === msg.matchId) this.match.end = { winner: msg.winner, winners: msg.winners ?? (msg.winner ? [msg.winner] : []), reason: msg.reason };
         return;
       default:
         return;

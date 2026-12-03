@@ -8,7 +8,7 @@ import { bufAt, bufPressed, packButtons } from './commands';
 import { applyHit, canBeHit, type PendingHit } from './combat';
 import { setState } from './fighter';
 import { CS, type FighterState, type HazardState, type MatchContext, type PropState, type StageState, type WorldState } from './types';
-import { charOf, emit, frameOf, moveDef, overlap, worldBox } from './world';
+import { charOf, emit, frameOf, knockOut, moveDef, onStage, overlap, worldBox } from './world';
 
 export function createStageState(ctx: MatchContext, layout: number): StageState {
   const l = ctx.stage.layouts[layout]!;
@@ -69,7 +69,7 @@ export function tryInteract(ctx: MatchContext, w: WorldState, f: FighterState): 
       st.hp = 0;
       st.respawn = def.respawn;
       emit(w, 'vfx', 'debris', f.slot, def.x, def.y - (10 << 8));
-      for (const d of w.fighters) {
+      for (const d of onStage(w)) {
         if (d.team === f.team || !canBeHit(ctx, d, def.hit)) continue;
         if (!overlap(zone, worldBox(d, frameOf(ctx, d).push))) continue;
         applyHit(ctx, w, { src: 'prop', attacker: f.slot, defender: d.slot, hit: def.hit, x: d.x, y: d.y - (16 << 8), dir: d.x >= def.x ? 1 : -1, group: 0, proj: -1 });
@@ -100,7 +100,7 @@ export function updateStage(ctx: MatchContext, w: WorldState, out: PendingHit[])
     } else {
       if (st.cooldown > 0) st.cooldown--;
       if (st.phase === 0 && st.cooldown === 0) {
-        if (w.fighters.some((f) => Math.abs(f.x - def.x) <= def.radius)) {
+        if (onStage(w).some((f) => Math.abs(f.x - def.x) <= def.radius)) {
           st.phase = 1;
           st.timer = def.telegraph;
         }
@@ -129,7 +129,7 @@ export function updateStage(ctx: MatchContext, w: WorldState, out: PendingHit[])
     }
     if (st.phase === 2 && fighting) {
       const hb = { x: def.x + def.box.x, y: def.box.y, w: def.box.w, h: def.box.h };
-      for (const d of w.fighters) {
+      for (const d of onStage(w)) {
         if (st.hitMask & (1 << d.slot) || !canBeHit(ctx, d, def.hit)) continue;
         if (frameOf(ctx, d).hurt.some((hu) => overlap(hb, worldBox(d, hu)))) {
           st.hitMask |= 1 << d.slot;
@@ -162,7 +162,7 @@ export function updateStage(ctx: MatchContext, w: WorldState, out: PendingHit[])
       const pb = { x: st.x + def.box.x, y: st.y + def.box.y, w: def.box.w, h: def.box.h };
       const owner = w.fighters[st.thrownBy]!;
       let done = st.y >= 0 || Math.abs(st.x) > ctx.stage.layouts[w.stage.layout]!.halfWidth;
-      for (const d of w.fighters) {
+      for (const d of onStage(w)) {
         if (done) break;
         if (d.team === owner.team || !canBeHit(ctx, d, def.hit)) continue;
         if (frameOf(ctx, d).hurt.some((hu) => overlap(pb, worldBox(d, hu)))) {
@@ -180,7 +180,7 @@ export function updateStage(ctx: MatchContext, w: WorldState, out: PendingHit[])
       continue;
     }
     // Attacks damage destructible props
-    for (const a of w.fighters) {
+    for (const a of onStage(w)) {
       const sd = moveDef(ctx, a);
       if (!sd || a.hitstop > 0) continue;
       const fr = frameOf(ctx, a);
@@ -217,7 +217,7 @@ export function startTransition(ctx: MatchContext, w: WorldState, f: FighterStat
   w.stage.transitionVictim = f.slot;
   w.stage.transitionTarget = t.toLayout;
   f.hp = Math.max(w.training.enabled && w.training.infiniteHp ? 1 : 0, f.hp - t.damage);
-  if (f.hp === 0) f.koFlag = true;
+  if (f.hp === 0) knockOut(w, f);
   f.vx = 0;
   f.vy = 0;
   setState(ctx, w, f, CS.TRANSITION);
@@ -241,7 +241,7 @@ export function updateTransition(ctx: MatchContext, w: WorldState): boolean {
   w.projectiles = [];
   const dist = ctx.stage.startDistance;
   let i = 0;
-  for (const f of w.fighters) {
+  for (const f of onStage(w)) {
     const isVictim = f.slot === victim.slot;
     f.x = isVictim ? dist >> 1 : -(dist >> 1) + (i++ << 12);
     f.y = 0;
