@@ -25,15 +25,17 @@ win:
   target:
     - target: nsis
       arch: [x64]
-  artifactName: ${productName}-Setup-${version}.${ext}
+  artifactName: ${productName} Setup ${version}.${ext}
 # Windows: `nsis` is the offline installer; with MLB_UPDATE_URL, scripts/dist.ts
 # builds `nsis-web` instead: a small "Web Setup" .exe that downloads the game
 # from your private server while installing (same options). Both register an
 # uninstaller in Windows Settings > Apps; the game can also start it (Settings > Data).
 nsis:
-  oneClick: false
+  # One click: double-click the .exe and it installs (to the user's Programs
+  # folder, no admin prompt), adds shortcuts and starts the game.
+  oneClick: true
   perMachine: false
-  allowToChangeInstallationDirectory: true
+  runAfterFinish: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
   shortcutName: My Little Beatdown
@@ -41,9 +43,11 @@ nsis:
   # Never wipe saves/addons on uninstall: they live in the user data folder.
   deleteAppDataOnUninstall: false
 nsisWeb:
-  oneClick: false
+  # One click: double-click the .exe and it installs (to the user's Programs
+  # folder, no admin prompt), adds shortcuts and starts the game.
+  oneClick: true
   perMachine: false
-  allowToChangeInstallationDirectory: true
+  runAfterFinish: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
   shortcutName: My Little Beatdown

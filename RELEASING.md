@@ -47,12 +47,13 @@ npm run dist:linux   # on Linux
 
 | OS | What friends get | Updates |
 | --- | --- | --- |
-| Windows | `My Little Beatdown Web Setup <version>.exe`: a small installer that downloads the game from your server while installing, lets them choose the folder, adds Start menu and desktop shortcuts and registers an uninstaller | install themselves |
+| Windows | `My Little Beatdown Web Setup <version>.exe`: a small one-click installer: double-click, it downloads the game from your server, installs it, adds Start menu and desktop shortcuts, registers an uninstaller and starts the game | install themselves |
 | macOS | `.dmg` (drag to Applications) | the game says a new version is out and opens the download page (macOS blocks in-place updates of unsigned apps) |
 | Linux | `.AppImage` (runs as-is) and `.deb` | install themselves |
 
-Without `MLB_UPDATE_URL` you get offline installers (the full Windows
-installer instead of the web one) that never check for updates.
+Without `MLB_UPDATE_URL` you get offline installers that never check for
+updates: on Windows a single self-contained one-click
+`My Little Beatdown Setup <version>.exe` (about 100 MB) that needs no server.
 
 ## 3. Publish a version
 

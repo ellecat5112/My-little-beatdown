@@ -118,7 +118,7 @@ h1{color:#ffb0e0;margin:0 0 4px}h2{margin:24px 0 8px;font-size:18px}small{color:
 p,li{color:#d8c8f0}code{background:#2a1848;padding:1px 4px;border-radius:4px}</style></head><body><main>
 <h1>${esc(title)}</h1><p>Private download page. Please don't share this link.</p>${rows}
 <h2>Installing</h2><ul>
-<li><b>Windows:</b> run the Setup .exe. It downloads and installs the game, and adds Start menu and desktop shortcuts. If SmartScreen warns, choose <i>More info</i> → <i>Run anyway</i>. Uninstall from the game (Settings → Data) or Windows Settings → Apps.</li>
+<li><b>Windows:</b> double-click the Setup .exe. It downloads and installs the game in one go, adds Start menu and desktop shortcuts and starts it. If SmartScreen warns, choose <i>More info</i> → <i>Run anyway</i>. Uninstall from the game (Settings → Data) or Windows Settings → Apps.</li>
 <li><b>macOS:</b> open the .dmg and drag the game to Applications. The first time, right-click it → <i>Open</i>. New versions are announced in the game; download them here.</li>
 <li><b>Linux:</b> the .AppImage runs as-is (<code>chmod +x</code> it first), or install the .deb.</li>
 </ul><p>The game updates itself on Windows and Linux (Settings → Data → Updates).</p></main></body></html>`;

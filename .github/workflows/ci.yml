@@ -20,10 +20,13 @@ jobs:
       - run: npm run validate:data
       - run: npm run build
 
-  # Builds the Windows web installer with a dummy update link to check the
-  # packaging config. Nothing is uploaded.
-  windows-installer:
+  # Builds the one-click Windows installer (self-contained, no server needed)
+  # and keeps the newest one in a private DRAFT release named "windows-exe"
+  # (only the repo owner sees drafts; it is never published).
+  windows-exe:
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,13 +37,17 @@ jobs:
       - run: npm run build
       - run: npx vite-node scripts/dist.ts -- win
         env:
-          MLB_UPDATE_URL: http://example.invalid:7380/get/ci-check-only
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - name: Check the installer files
+      - name: Check the installer
         shell: bash
         run: |
           ls -la release
-          ls release/*Web\ Setup*.exe release/*.7z
-          cat release/latest.yml
-          grep -q "example.invalid" release/win-unpacked/resources/app-update.yml
-          test -n "$(ls release/win-unpacked/*.exe)"
+          ls release/*Setup*.exe
+      - name: Keep it in the private draft release
+        if: github.event_name == 'push'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view windows-exe >/dev/null 2>&1 || gh release create windows-exe --draft --title "Windows installer (latest build)" --notes "One-click installer built from ${GITHUB_SHA::7}. Private draft: do not publish."
+          gh release upload windows-exe release/*Setup*.exe --clobber
