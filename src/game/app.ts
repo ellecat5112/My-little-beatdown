@@ -11,6 +11,7 @@ import type { ContentRegistry } from '../engine/data/registry';
 import { DebugOverlay } from '../engine/debug/debugOverlay';
 import { developerMode } from '../engine/debug/devMode';
 import { CrashCounter, crashReport, drawFatal, saveCrashReport } from './crash';
+import { UpdateClient } from './updates';
 import { drawPerfHud, PerfMeter } from '../engine/debug/perfHud';
 import type { EconomyManager, Toast } from '../engine/economy/economy';
 import type { ProfileStore } from '../engine/economy/profile';
@@ -89,6 +90,8 @@ export class App {
   };
   private onlineSvc: OnlineService | null = null;
   private readonly crashes = new CrashCounter();
+  /** Desktop self-updates (inert in the browser build). */
+  readonly updates: UpdateClient;
   private fatal = false;
 
   constructor(readonly svc: Services) {
@@ -107,6 +110,7 @@ export class App {
       cycleHoliday: (back) => this.cycleHoliday(back),
     });
     svc.economy.onToast((t) => this.toast(t));
+    this.updates = new UpdateClient(svc.host.updates, (t) => this.toast(t));
     svc.settings.onChange((s, path) => this.applySettings(s, path));
     this.applySettings(svc.settings.settings, '*');
     this.loop = new GameLoop(

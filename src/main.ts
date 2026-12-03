@@ -79,6 +79,7 @@ async function boot(): Promise<void> {
   window.addEventListener('beforeunload', () => void profile.saveNow());
   canvas.focus();
   app.start();
+  void app.updates.init(settings.settings.updates.autoCheck).catch((e) => console.warn('[updates]', e));
   (window as unknown as { mlbApp?: App }).mlbApp = app;
   window.addEventListener('error', (e) => app.crashed(e.error ?? e.message, 'window', false));
   window.addEventListener('unhandledrejection', (e) => app.crashed(e.reason, 'promise', false));

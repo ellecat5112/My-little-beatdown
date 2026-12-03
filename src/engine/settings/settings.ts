@@ -98,6 +98,11 @@ export interface AccessibilitySettings {
   simpleInputs: boolean[];
 }
 
+export interface UpdateSettings {
+  /** Desktop app: look for a new version on the download server at start-up. */
+  autoCheck: boolean;
+}
+
 export interface DebugSettings {
   sandboxUnlockAll: boolean;
   dateOverride: string | null;
@@ -111,6 +116,7 @@ export interface Settings {
   gameplay: GameplaySettings;
   online: OnlineSettings;
   accessibility: AccessibilitySettings;
+  updates: UpdateSettings;
   debug: DebugSettings;
 }
 
@@ -168,6 +174,7 @@ export function defaultSettings(): Settings {
       inputDisplay: false,
       simpleInputs: [false, false, false, false],
     },
+    updates: { autoCheck: true },
     debug: { sandboxUnlockAll: false, dateOverride: null },
   };
 }

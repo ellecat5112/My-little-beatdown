@@ -59,6 +59,50 @@ export interface LanServerApi {
   status(): Promise<LanServerStatus>;
 }
 
+export type UpdateState = 'unsupported' | 'idle' | 'checking' | 'none' | 'available' | 'downloading' | 'ready' | 'error';
+
+/** Where the desktop app's self-updater is (electron/updater.ts). */
+export interface UpdateStatus {
+  state: UpdateState;
+  /** Installed version. */
+  current: string;
+  /** Newer version on the download server, once known. */
+  version?: string;
+  /** Download progress 0-100 while `downloading`. */
+  percent?: number;
+  error?: string;
+  /**
+   * True when the update can be installed in place. False on macOS without
+   * code signing: the player downloads the new version from the page instead.
+   */
+  inPlace: boolean;
+  /** The download page for this build (null when the build has no update server). */
+  page: string | null;
+}
+
+export interface UpdateApi {
+  status(): Promise<UpdateStatus>;
+  check(): Promise<UpdateStatus>;
+  download(): Promise<UpdateStatus>;
+  /** Quit, install the downloaded update and start the new version. */
+  install(): void;
+  openDownloadPage(): Promise<void>;
+  onStatus(cb: (s: UpdateStatus) => void): void;
+}
+
+export interface UninstallInfo {
+  /** True when the app can start its own uninstaller (Windows). */
+  canRun: boolean;
+  /** What to tell the player (how to uninstall on this OS). */
+  howTo: string;
+}
+
+export interface UninstallApi {
+  info(): Promise<UninstallInfo>;
+  /** Start the uninstaller and quit (Windows). */
+  run(): Promise<boolean>;
+}
+
 export interface MlbHostApi {
   readonly kind: 'electron' | 'web';
   getPaths(): Promise<HostPaths>;
@@ -74,6 +118,10 @@ export interface MlbHostApi {
   quit(): void;
   /** Present in the desktop app only. */
   readonly lanServer?: LanServerApi;
+  /** Desktop app only: self-updates from the download server. */
+  readonly updates?: UpdateApi;
+  /** Desktop app only. */
+  readonly uninstall?: UninstallApi;
 }
 
 /** Relative user-data paths used by the engine. */

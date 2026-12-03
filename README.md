@@ -20,7 +20,7 @@ community content.
 > Crescent Star are original characters with placeholder names; rename them
 > freely.
 
-**Version 1.0.0** contains **Milestone 1** (the engine core), **Milestone 2** (online play), **Milestone 3** (pony content), **Milestone 3.5** (art) and **Milestone 4** (party rules and polish). See [RELEASING.md](RELEASING.md) for how to cut a release and [NOTICE.md](NOTICE.md) for the fan-game notice and credits.
+**Version 1.0.0** contains **Milestone 1** (the engine core), **Milestone 2** (online play), **Milestone 3** (pony content), **Milestone 3.5** (art) and **Milestone 4** (party rules and polish). See [RELEASING.md](RELEASING.md) for sharing it privately with friends (web installer, self-hosted download page and auto-updates) and [NOTICE.md](NOTICE.md) for the fan-game notice and credits.
 
 | Area | What is in it |
 | --- | --- |
@@ -36,7 +36,7 @@ community content.
 | Character Select | Category tabs, matchup multipliers (Competitive/Neutral), locked cards with quick-unlock, animated previews, stat radar, Awakening preview, palettes, Strong/Weak-vs, lock-in animation |
 | Presentation | Rollback-safe VFX/SFX (event dedupe), WebAudio synth SFX and chiptune music, F1 debug overlay, F3 Perf HUD |
 | **Art (M3.5)** | A pose rig that splits each pony into body and legs and bakes 39 limb-posed fighting frames per pony (jabs, bucks, kicks, sweeps, hits, knockdowns, jumps, casts), unique sprites for the six variant ponies (Trixie's hat and cape, Starlight's star mark, Lightning Dust's goggles, Derpy's mail bag, Pipp's tiara, Izzy's flower, new cutie marks and emblems), and stage props drawn as sheet art. `npm run sprites -- bake` regenerates all of it |
-| **Release (1.0)** | App icon, NOTICE/disclaimer in the app and installers, developer-only cheats, crash recovery with crash reports in `logs/`, CI and tag-triggered release workflows, a Docker image for the lobby server |
+| **Release (1.0)** | Windows web installer (downloads the game from your server, shortcuts, uninstaller), self-updates on Windows/Linux and update notices on macOS, a private download page with a secret link hosted by the lobby server, uninstall from the game, app icon, crash recovery with crash reports in `logs/`, developer-only cheats, CI and a private tag-triggered release workflow, a Docker image for the server |
 | **Party & polish (M4)** | Free-for-all, 2v2 Teams and 2v2 Tag rules for 3–4 fighters (offline *Party Battle* and online rings), a full-mesh rollback session for 3–4 online fighters, mid-match reconnect with a 20 s grace period and resume from a restarted app, clean drops in bigger rings, spectator replay saving, a seekable replay viewer (timeline, round markers, pause, speed, frame step), accessibility options (colorblind HUD palettes, high-contrast HUD, reduced flashing and motion, announcer captions, simple inputs, input display) |
 | **Pony content (M3)** | Sprite-sheet pipeline (atlas JSON, derived poses, colour-swap palettes, `npm run sprites` tool), 15 ponies (9 free, 6 unlocked with bits) built from one template, 7 Equestria stages with critter/apple/lightning/icicle hazards and pony props, a formant-synth announcer in a baby-dragon voice, Equestrian holidays, friendship achievements, arcade ladders and an original story campaign |
 
@@ -53,10 +53,14 @@ Build and package:
 
 ```bash
 npm run build          # typecheck + web bundle (dist/) + electron main (dist-electron/)
-npm run dist:win       # NSIS installer  -> release/
-npm run dist:mac       # DMG             -> release/
+export MLB_UPDATE_URL=http://your.host:7380/get/<key>   # your private download link (see RELEASING.md)
+npm run dist:win       # Web Setup .exe (downloads the game while installing) -> release/
+npm run dist:mac       # DMG + update zip -> release/
 npm run dist:linux     # AppImage + deb  -> release/
 ```
+
+Without `MLB_UPDATE_URL` the same commands build offline installers that
+never check for updates.
 
 Developer mode (testing cheats: F7 bits, F8 forced dates, sandbox unlock-all,
 the Rollback Test bench) is on in `npm run dev`, in source builds started with
@@ -67,7 +71,8 @@ Play online (details in [docs/NETWORKING.md](docs/NETWORKING.md)):
 
 ```bash
 npm run server         # lobby/signaling server on 0.0.0.0:7380
-docker build -t mlb-server . && docker run -p 7380:7380 mlb-server   # same, as a container
+npm run server -- --releases ./releases   # also host the private download page + updates
+docker build -t mlb-server . && docker run -p 7380:7380 -v mlb-data:/data mlb-server   # as a container (download page on)
 npm run server:dev -- --port 7380 --name "Friday Night"   # same, without building
 ```
 

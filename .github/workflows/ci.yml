@@ -19,3 +19,27 @@ jobs:
       - run: npm test
       - run: npm run validate:data
       - run: npm run build
+
+  # Builds the Windows web installer with a dummy update link to check the
+  # packaging config. Nothing is uploaded.
+  windows-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx vite-node scripts/dist.ts -- win
+        env:
+          MLB_UPDATE_URL: http://example.invalid:7380/get/ci-check-only
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Check the installer files
+        shell: bash
+        run: |
+          ls -la release
+          ls release/*Web\ Setup*.exe release/*.7z release/latest.yml
+          grep -q "example.invalid" release/win-unpacked/resources/app-update.yml
+          test -n "$(ls release/win-unpacked/*.exe)"

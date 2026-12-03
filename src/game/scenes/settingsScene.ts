@@ -9,7 +9,8 @@
  *   CONTROLS  keyboard + gamepad rebinding per player, pad assignment,
  *             deadzone, rollback input delay
  *   GAMEPLAY  competitive mode, rounds, timer, CPU difficulty
- *   DATA      folders, runtime info; developer mode adds sandbox unlock-all and forced date
+ *   DATA      updates, folders, runtime info, uninstall; developer mode adds
+ *             sandbox unlock-all and forced date
  *
  * Every option is presentation-only; none of it is read by the simulation.
  */
@@ -20,6 +21,7 @@ import { VH, VW } from '../../engine/render/screen';
 import { autoDetectPreset } from '../../engine/settings/autodetect';
 import { PRESET_KEYS, type AccessibilitySettings, type Density, type DisplayModeSetting, type GraphicsSettings, type Intensity, type RenderScale } from '../../engine/settings/settings';
 import type { ColorMode } from '../../engine/render/hudTheme';
+import type { UninstallInfo } from '../../../shared/host-api';
 import type { App, Scene } from '../app';
 import { backdrop, cycle, drawTabs, hint, MenuList, panel, UI, type MenuItem } from '../ui/widgets';
 import { developerMode } from '../../engine/debug/devMode';
@@ -61,10 +63,17 @@ export class SettingsScene implements Scene {
   private capturing: GameAction | null = null;
   private detectText: string[] = [];
   private tabRects: Array<[number, number]> = [];
+  private uninstall: UninstallInfo | null = null;
+  /** Uninstall needs a second press within this time (ms timestamp). */
+  private uninstallArmed = 0;
 
   constructor(private readonly app: App) {
     this.list = new MenuList([], 12, 34, 250, 13, app.menuSounds, 11);
     this.rebuild();
+    void app.svc.host.uninstall?.info().then((i) => {
+      this.uninstall = i;
+      this.rebuild();
+    });
   }
 
   private get s() {
@@ -312,7 +321,35 @@ export class SettingsScene implements Scene {
         },
       },
     ];
+    const up = this.app.updates;
+    const updates: MenuItem[] = !up.supported
+      ? []
+      : [
+          { label: 'UPDATES', header: true },
+          this.toggle('Automatic Updates', () => this.s.updates.autoCheck, (v) => sm.set('updates', 'autoCheck', v), 'Check the download server at start-up and download new versions in the background.'),
+          { label: 'Check for Updates', value: () => up.label(), onConfirm: () => void up.act(), help: () => up.help() },
+          ...(up.status?.page ? [{ label: 'Open Download Page', onConfirm: () => void this.app.svc.host.updates?.openDownloadPage(), help: 'The page your friends download the installer from.' }] : []),
+        ];
+    const un = this.uninstall;
+    const uninstall: MenuItem[] = !un
+      ? []
+      : [
+          { label: 'UNINSTALL', header: true },
+          un.canRun
+            ? {
+                label: 'Uninstall Game',
+                color: UI.bad,
+                value: () => (performance.now() < this.uninstallArmed ? 'PRESS AGAIN' : ''),
+                onConfirm: () => {
+                  if (performance.now() < this.uninstallArmed) void this.app.svc.host.uninstall?.run();
+                  else this.uninstallArmed = performance.now() + 3000;
+                },
+                help: un.howTo,
+              }
+            : { label: 'How to Uninstall', value: () => '', help: un.howTo },
+        ];
     return [
+      ...updates,
       ...(developerMode() ? testing : []),
       { label: 'FOLDERS', header: true },
       { label: 'Open User Data Folder', onConfirm: () => void this.app.svc.host.openFolder('userData'), help: () => this.app.svc.paths.userData },
@@ -329,6 +366,7 @@ export class SettingsScene implements Scene {
         value: () => `v${this.app.svc.info.appVersion}`,
         help: 'Unofficial, non-commercial fan game, not affiliated with Hasbro. My Little Pony belongs to Hasbro. Credits: NOTICE.md.',
       },
+      ...uninstall,
     ];
   }
 

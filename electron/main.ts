@@ -10,6 +10,7 @@ import { pathToFileURL } from 'url';
 import { isSafeRelativePath, type AddonListing, type DisplayMode, type HostInfo, type LanServerStatus, type UserFolder } from '../shared/host-api';
 import { startLobbyServer, type RunningServer } from '../server/wsServer';
 import { ADDONS_README, copyTree, ensureUserDirs, folderPath, resolvePaths, type ResolvedPaths } from './paths';
+import { setupUpdater } from './updater';
 
 const VIRTUAL_W = 384;
 const VIRTUAL_H = 216;
@@ -294,6 +295,7 @@ process.on('unhandledRejection', (reason) => logMain(`unhandledRejection: ${reas
 app.whenReady().then(() => {
   registerProtocols();
   registerIpc();
+  setupUpdater(() => mainWindow, logMain);
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

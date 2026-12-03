@@ -29,6 +29,7 @@ together, how to host it and what the server trusts.
 | `shared/net-protocol.ts` | Wire protocol: JSON messages between clients and the server, limits, name sanitising, compatibility check |
 | `server/lobbyServer.ts` | Authoritative lobby logic. It doesn't depend on any socket library, so it's unit-testable |
 | `server/wsServer.ts` | HTTP + WebSocket listener (`ws` package) and `/health` endpoint |
+| `server/downloads.ts` | optional private download page and update files under `/get/<key>/` (`--releases <dir>`, see RELEASING.md) |
 | `server/main.ts` | Standalone server CLI |
 | `src/engine/net/lobby.ts` | `BattleRoom`: Active Ring, Waiting Line, Stands and rotation rules. The server runs one per room |
 | `src/engine/net/signalingClient.ts` | Client WebSocket: hello/welcome handshake, automatic ping replies |

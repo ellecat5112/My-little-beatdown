@@ -352,7 +352,7 @@ export class MainMenuScene implements Scene {
       { label: 'EVENTS & GIFTS', value: () => (giftsReady() ? 'GIFT!' : ''), onConfirm: () => app.push(new EventsScene(app)), help: 'Holiday calendar and claimable gifts.' },
       { label: 'ACHIEVEMENTS', onConfirm: () => app.push(new AchievementsScene(app)) },
       { label: 'ADD-ONS', onConfirm: () => app.push(new AddonsScene(app)), help: 'Manage content from your add-ons folder.' },
-      { label: 'SETTINGS', onConfirm: () => app.push(app.makeSettings()), help: 'Graphics presets, device optimization, audio, controls.' },
+      { label: 'SETTINGS', value: () => app.updates.badge(), onConfirm: () => app.push(app.makeSettings()), help: () => (app.updates.badge() ? `${app.updates.help()} (Settings > Data)` : 'Graphics presets, device optimization, audio, controls, updates.') },
     ];
     if (app.svc.info.kind === 'electron') items.push({ label: 'QUIT', onConfirm: () => app.svc.host.quit(), color: UI.bad });
     this.list = new MenuList(items, 24, 70, 140, 12, app.menuSounds, 10);

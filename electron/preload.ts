@@ -3,7 +3,7 @@
  * renderer. No Node APIs leak into the game code.
  */
 import { contextBridge, ipcRenderer } from 'electron';
-import type { DisplayMode, MlbHostApi, UserFolder } from '../shared/host-api';
+import type { DisplayMode, MlbHostApi, UpdateStatus, UserFolder } from '../shared/host-api';
 
 const api: MlbHostApi = {
   kind: 'electron',
@@ -20,6 +20,20 @@ const api: MlbHostApi = {
     start: (port: number, name: string) => ipcRenderer.invoke('mlb:lan:start', port, name),
     stop: () => ipcRenderer.invoke('mlb:lan:stop'),
     status: () => ipcRenderer.invoke('mlb:lan:status'),
+  },
+  updates: {
+    status: () => ipcRenderer.invoke('mlb:update:status'),
+    check: () => ipcRenderer.invoke('mlb:update:check'),
+    download: () => ipcRenderer.invoke('mlb:update:download'),
+    install: () => ipcRenderer.send('mlb:update:install'),
+    openDownloadPage: () => ipcRenderer.invoke('mlb:update:page'),
+    onStatus: (cb: (s: UpdateStatus) => void) => {
+      ipcRenderer.on('mlb:update:status', (_e, s: UpdateStatus) => cb(s));
+    },
+  },
+  uninstall: {
+    info: () => ipcRenderer.invoke('mlb:uninstall:info'),
+    run: () => ipcRenderer.invoke('mlb:uninstall:run'),
   },
 };
 

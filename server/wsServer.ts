@@ -4,12 +4,14 @@
  * desktop app's "Host LAN Server" option (electron/main.ts).
  *
  *   GET /health  -> { ok, name, protocol, clients, rooms, matches }
+ *   GET /get/<key>/... -> private downloads and game updates (downloads.ts, optional)
  *   WS  /        -> lobby + signaling protocol (shared/net-protocol.ts)
  */
 import * as http from 'http';
 import * as os from 'os';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { MAX_MESSAGE_BYTES, PROTOCOL_VERSION } from '../shared/net-protocol';
+import type { Downloads } from './downloads';
 import { LobbyServer, type LobbyServerOptions } from './lobbyServer';
 
 export interface RunningServer {
@@ -25,6 +27,8 @@ export interface StartOptions extends LobbyServerOptions {
   port: number;
   /** Interface to bind; "0.0.0.0" for LAN/online, "127.0.0.1" for local only. */
   host?: string;
+  /** Serve installers and updates under /get/<key>/. */
+  downloads?: Downloads;
 }
 
 export function lanAddresses(): string[] {
@@ -39,6 +43,7 @@ export function startLobbyServer(opts: StartOptions): Promise<RunningServer> {
   const lobby = new LobbyServer(opts);
   const host = opts.host ?? '0.0.0.0';
   const httpServer = http.createServer((req, res) => {
+    if (opts.downloads?.handle(req, res)) return;
     if (req.url === '/health' || req.url === '/') {
       res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });
       res.end(JSON.stringify({ ok: true, name: lobby.name, protocol: PROTOCOL_VERSION, ...lobby.stats }));
