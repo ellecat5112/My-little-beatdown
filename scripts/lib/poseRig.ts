@@ -43,6 +43,12 @@ export interface PoseSpec {
   ground?: boolean;
   /** Mirror around the pivot (turned around, e.g. bucks). */
   flip?: boolean;
+  /**
+   * Motion smear: earlier upper-leg angles of the swinging near leg, drawn
+   * as dithered, shaded ghost legs behind the body (cartoon "multiple
+   * limbs"), so a strike reads as a fast swing rather than a still pose.
+   */
+  smear?: { front?: number[]; rear?: number[] };
 }
 
 export interface RigAnchors {
@@ -110,7 +116,7 @@ function scale2x(p: Pix): Pix {
  * float) lands on `dx,dy` of `dst` (image coords). Only opaque pixels are drawn.
  * `shade` maps colours (far legs).
  */
-function blit(dst: Pix, src4: Pix, sx: number, sy: number, dx: number, dy: number, deg: number, shade: Map<number, number> | null): number {
+function blit(dst: Pix, src4: Pix, sx: number, sy: number, dx: number, dy: number, deg: number, shade: Map<number, number> | null, dither = false): number {
   let lowest = -1;
   const t = (deg * Math.PI) / 180;
   const cos = Math.cos(t);
@@ -138,6 +144,7 @@ function blit(dst: Pix, src4: Pix, sx: number, sy: number, dx: number, dy: numbe
       const qy = Math.floor((sy + uy) * 4);
       const c = get(src4, qx, qy);
       if (!OPAQUE(c)) continue;
+      if (dither && ((x + y) & 1)) continue;
       dst.data[y * dst.w + x] = shade?.get(c) ?? c;
       if (y > lowest) lowest = y;
     }
@@ -275,20 +282,23 @@ export function renderPose(rig: Rig, spec: PoseSpec, w = 96, h = 80, px = 48, py
     return [rx + pivotRel[0] + dx, ry + pivotRel[1] + dy];
   };
   let hoofY = -1;
-  const drawLeg = (l: Limb, pose: LegPose, shade: Map<number, number> | null) => {
+  const drawLeg = (l: Limb, pose: LegPose, shade: Map<number, number> | null, dither = false) => {
     const hip = xf(l.hip);
     const k = pose.k ?? 0;
     // Knee position: the knee offset rotated by the upper-leg angle.
     const [kx, ky] = rotPt(l.knee[0], l.knee[1], pose.a);
     // Lower first (the upper leg's joint covers the seam).
-    const a = blit(out, l.lower, l.lowerOrigin[0], l.lowerOrigin[1], px + hip[0] + kx, py + hip[1] + ky, pose.a + k, shade);
-    const b = blit(out, l.upper, l.upperOrigin[0], l.upperOrigin[1], px + hip[0], py + hip[1], pose.a, shade);
-    hoofY = Math.max(hoofY, a, b);
+    const a = blit(out, l.lower, l.lowerOrigin[0], l.lowerOrigin[1], px + hip[0] + kx, py + hip[1] + ky, pose.a + k, shade, dither);
+    const b = blit(out, l.upper, l.upperOrigin[0], l.upperOrigin[1], px + hip[0], py + hip[1], pose.a, shade, dither);
+    if (!dither) hoofY = Math.max(hoofY, a, b);
   };
   const stand: LegPose = { a: 0 };
   // Far legs behind the body.
   drawLeg(rear, spec.farRear ?? stand, rig.shade);
   drawLeg(front, spec.farFront ?? stand, rig.shade);
+  // Smear ghosts of the swinging near legs (same knee bend as the final pose).
+  for (const a of spec.smear?.rear ?? []) drawLeg(rear, { a, k: spec.rear?.k ?? 0 }, rig.shade, true);
+  for (const a of spec.smear?.front ?? []) drawLeg(front, { a, k: spec.front?.k ?? 0 }, rig.shade, true);
   // Body.
   const body4 = scale2x(scale2x(rig.body));
   const bp = xf(pivotRel);
