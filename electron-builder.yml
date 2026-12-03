@@ -18,8 +18,8 @@ extraResources:
     to: NOTICE.md
   - from: README.md
     to: README.md
-# The sample addon pack ships read-only inside dist/addons-sample. On first
-# launch it is copied into the *writable* user addons folder, never the install dir.
+# The bundled addon packs ship read-only inside dist/addons-sample. Each one is
+# copied once into the *writable* user addons folder, never the install dir.
 asar: true
 win:
   target:

@@ -1,0 +1,828 @@
+{
+  "schema": "mlb.character/1",
+  "id": "majesty",
+  "name": "Majesty",
+  "title": "Queen of Dream Castle",
+  "description": "Rules Dream Castle with grace. Bow.",
+  "extends": "base_pony",
+  "groups": [
+    "g1",
+    "unicorn"
+  ],
+  "lockedByDefault": false,
+  "unlockCost": 0,
+  "radar": {
+    "power": 5,
+    "speed": 2,
+    "range": 4,
+    "defense": 4,
+    "technique": 3
+  },
+  "stats": {
+    "maxHp": 1040,
+    "walkSpeed": 1.35,
+    "jumpVelocity": 5.6
+  },
+  "sprite": {
+    "type": "sheet",
+    "atlas": "g1pack",
+    "prefix": "g1_majesty.",
+    "emblem": "g1_majesty.mark",
+    "anchors": {
+      "legLine": -12,
+      "front": 6,
+      "rear": -6,
+      "head": [
+        12,
+        -37
+      ],
+      "horn": [
+        18,
+        -52
+      ],
+      "magic": "#ffd020"
+    },
+    "derive": {
+      "charged": {
+        "from": "cast1",
+        "ops": [
+          {
+            "op": "glow",
+            "at": "horn",
+            "r": 3,
+            "color": "#ffd020"
+          }
+        ]
+      }
+    }
+  },
+  "resources": [
+    {
+      "id": "meter",
+      "name": "Magic",
+      "kind": "meter",
+      "max": 3000,
+      "start": 0,
+      "segments": 3,
+      "color": "#ffd020"
+    }
+  ],
+  "palettes": [
+    {
+      "id": "default",
+      "name": "Classic",
+      "accent": "#9030b8",
+      "map": {}
+    },
+    {
+      "id": "alt",
+      "name": "Amethyst",
+      "accent": "#30b8a7",
+      "lockedByDefault": true,
+      "unlockCost": 200,
+      "map": {
+        "#ecdcff": "#ddfef2",
+        "#4e1068": "#13655a",
+        "#9030b8": "#36b2a2",
+        "#ae6bff": "#6ffbc6",
+        "#a748cf": "#4ec9b9",
+        "#7e2aa1": "#2f9c8e",
+        "#9431be": "#37b8a7",
+        "#601890": "#1c8c72",
+        "#d5b1ff": "#b3fde2"
+      }
+    },
+    {
+      "id": "awake",
+      "name": "Queen of Dream Castle (Awakened)",
+      "accent": "#ffd020",
+      "map": {
+        "#ecdcff": "#ffffff",
+        "#4e1068": "#a98602",
+        "#9030b8": "#f1c72a",
+        "#ae6bff": "#ffeb9e",
+        "#a748cf": "#f4d356",
+        "#7e2aa1": "#efc00f",
+        "#9431be": "#f2c930",
+        "#601890": "#d7ab04",
+        "#d5b1ff": "#fff9e4"
+      }
+    }
+  ],
+  "animations": {
+    "a_g1_tc1": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 4
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 3,
+          "hit": [
+            [
+              10,
+              -38,
+              24,
+              18
+            ]
+          ],
+          "sfx": "hit_magic",
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 11
+        }
+      ]
+    },
+    "a_g1_tc2": {
+      "frames": [
+        {
+          "sprite": "buckW",
+          "ticks": 8
+        },
+        {
+          "sprite": "buck1",
+          "ticks": 4,
+          "hit": [
+            [
+              6,
+              -38,
+              32,
+              26
+            ]
+          ],
+          "sfx": "whoosh",
+          "vfx": "shockwave"
+        },
+        {
+          "sprite": "buck3",
+          "ticks": 4
+        },
+        {
+          "sprite": "buck2",
+          "ticks": 14
+        }
+      ]
+    },
+    "a_g1_sp1": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "g1_sp1_p",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 18
+        }
+      ]
+    },
+    "a_g1_sp2": {
+      "frames": [
+        {
+          "sprite": "block",
+          "ticks": 4
+        },
+        {
+          "sprite": "block",
+          "ticks": 22,
+          "guardPoint": true
+        },
+        {
+          "sprite": "crouch",
+          "ticks": 14
+        }
+      ]
+    },
+    "a_g1_sp2_hit": {
+      "frames": [
+        {
+          "sprite": "buckW",
+          "ticks": 3
+        },
+        {
+          "sprite": "buck1",
+          "ticks": 4,
+          "hit": [
+            [
+              6,
+              -40,
+              30,
+              28
+            ]
+          ],
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "buck2",
+          "ticks": 14
+        }
+      ]
+    },
+    "a_g1_sp3": {
+      "frames": [
+        {
+          "sprite": "riseM",
+          "ticks": 3
+        },
+        {
+          "sprite": "rise1",
+          "ticks": 5,
+          "velocity": [
+            1,
+            5
+          ],
+          "hit": [
+            [
+              -6,
+              -48,
+              30,
+              40
+            ]
+          ],
+          "hitGroup": 0,
+          "sfx": "whoosh",
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "airbuck",
+          "ticks": 5,
+          "hit": [
+            [
+              -6,
+              -52,
+              30,
+              34
+            ]
+          ],
+          "hitGroup": 1
+        },
+        {
+          "sprite": "fall",
+          "ticks": 18
+        }
+      ]
+    },
+    "a_g1_superb": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g1_superb_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 18,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 45,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 45
+        },
+        {
+          "sprite": "stand",
+          "ticks": 45,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 39
+        }
+      ]
+    },
+    "a_g1_supera": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g1_supera_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 17,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 42,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 42
+        },
+        {
+          "sprite": "stand",
+          "ticks": 42,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 39
+        }
+      ]
+    },
+    "p_g1": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "proj",
+          "ticks": 60
+        }
+      ]
+    }
+  },
+  "projectiles": {
+    "g1_sp1_p": {
+      "speed": [
+        4.6,
+        0
+      ],
+      "life": 90,
+      "durability": 1,
+      "spawnOffset": [
+        20,
+        -30
+      ],
+      "hitbox": [
+        -7,
+        -7,
+        14,
+        14
+      ],
+      "hit": {
+        "damage": 46,
+        "hitstun": 15,
+        "blockstun": 10,
+        "hitstop": 4,
+        "guard": "mid",
+        "pushback": 1.4,
+        "spark": "special",
+        "sfx": "hit_magic"
+      },
+      "anim": "p_g1"
+    }
+  },
+  "states": {
+    "g1_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g1_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "g1_tc2"
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1,
+        "spark": "medium"
+      }
+    },
+    "g1_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g1_tc2",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 95,
+        "hitstun": 26,
+        "blockstun": 16,
+        "hitstop": 12,
+        "guard": "mid",
+        "pushback": 3,
+        "launch": [
+          4.5,
+          2.5
+        ],
+        "wallBounce": true,
+        "knockdown": "soft",
+        "shake": 5,
+        "spark": "heavy"
+      }
+    },
+    "5L": {
+      "kind": "normal",
+      "posture": "stand",
+      "anim": "a_5L",
+      "chain": [
+        "g1_tc1",
+        "5L",
+        "5M",
+        "2L",
+        "2M"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 30,
+        "hitstun": 12,
+        "blockstun": 8,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1.6,
+        "spark": "light"
+      }
+    },
+    "g1_sp1": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g1_sp1",
+      "cancels": [
+        "super"
+      ]
+    },
+    "g1_sp2": {
+      "kind": "parry",
+      "posture": "stand",
+      "anim": "a_g1_sp2",
+      "onGuardPoint": "g1_sp2_hit"
+    },
+    "g1_sp2_hit": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g1_sp2_hit",
+      "invuln": [
+        0,
+        4
+      ],
+      "cancels": [
+        "super"
+      ],
+      "hit": {
+        "damage": 105,
+        "hitstun": 24,
+        "blockstun": 14,
+        "hitstop": 12,
+        "guard": "mid",
+        "launch": [
+          3,
+          3
+        ],
+        "knockdown": "soft",
+        "spark": "heavy",
+        "sfx": "counter"
+      }
+    },
+    "g1_sp3": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g1_sp3",
+      "invuln": [
+        0,
+        5
+      ],
+      "physics": "keep",
+      "next": "fall",
+      "hits": [
+        {
+          "damage": 36,
+          "hitstun": 20,
+          "blockstun": 10,
+          "hitstop": 5,
+          "guard": "mid",
+          "launch": [
+            0.5,
+            5
+          ],
+          "airLaunch": [
+            0.5,
+            4
+          ],
+          "juggleCost": 0,
+          "spark": "light"
+        },
+        {
+          "damage": 45,
+          "hitstun": 24,
+          "blockstun": 12,
+          "hitstop": 8,
+          "guard": "mid",
+          "airLaunch": [
+            1.6,
+            4
+          ],
+          "knockdown": "soft",
+          "spark": "medium"
+        }
+      ]
+    },
+    "g1_superb": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g1_superb",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g1_superb_cine"
+      },
+      "requiresAwakening": true
+    },
+    "g1_superb_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g1_superb_cine",
+      "invuln": [
+        0,
+        202
+      ],
+      "cinematic": "kit.transform",
+      "cineParams": {
+        "into": "stone",
+        "colors": [
+          "#ffd020",
+          "#8a8a90"
+        ],
+        "say": "You are dismissed.",
+        "words": [
+          "Statuesque."
+        ],
+        "end": "SHATTERED!"
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 400,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 180,
+        "hold": "inPlace"
+      }
+    },
+    "g1_supera": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g1_supera",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g1_supera_cine"
+      }
+    },
+    "g1_supera_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g1_supera_cine",
+      "invuln": [
+        0,
+        192
+      ],
+      "cinematic": "kit.beam",
+      "cineParams": {
+        "colors": [
+          "#ffd020",
+          "#ff60c0",
+          "#ffffff"
+        ],
+        "prop": [
+          "crown",
+          "gem"
+        ],
+        "say": "Bow to your queen!",
+        "width": 32,
+        "end": "DETHRONED!"
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 330,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 170,
+        "hold": "inPlace"
+      }
+    }
+  },
+  "commands": [
+    {
+      "name": "Royal Touch",
+      "input": "M",
+      "state": "g1_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Throne Buck",
+      "input": "H",
+      "state": "g1_tc2",
+      "chainOnly": true
+    },
+    {
+      "name": "Royal Bolt",
+      "input": "236L",
+      "state": "g1_sp1"
+    },
+    {
+      "name": "Royal Guard",
+      "input": "214M",
+      "state": "g1_sp2"
+    },
+    {
+      "name": "Ascension",
+      "input": "623M",
+      "state": "g1_sp3"
+    },
+    {
+      "name": "Decree of Stone",
+      "input": "236S",
+      "state": "g1_superb",
+      "requiresAwakening": true
+    },
+    {
+      "name": "Crown Jewel",
+      "input": "236S",
+      "state": "g1_supera"
+    }
+  ],
+  "cpu": {
+    "pokes": [
+      "5M"
+    ],
+    "antiAir": [
+      "g1_sp3"
+    ],
+    "zoning": [
+      "g1_sp1"
+    ],
+    "combos": [
+      [
+        "5L",
+        "g1_tc1",
+        "g1_tc2"
+      ],
+      [
+        "2L",
+        "2M",
+        "g1_sp3"
+      ]
+    ]
+  },
+  "awakening": {
+    "name": "Queen of Dream Castle",
+    "description": "Spend 1 bar: All bow before her: +25% damage, 15% less taken, larger than life. Her Super becomes Decree of Stone.",
+    "mode": "install",
+    "trigger": {
+      "type": "meter",
+      "resource": "meter",
+      "cost": 1000
+    },
+    "durationFrames": 600,
+    "palette": "awake",
+    "auraColor": "#ffd020",
+    "statOverrides": {
+      "defense": 0.85,
+      "walkSpeed": 1.25
+    },
+    "damageMultiplier": 1.25,
+    "bodyScale": [
+      1.15,
+      1.2
+    ],
+    "look": {
+      "text": "*regal*",
+      "textColor": "#ffd020"
+    }
+  }
+}

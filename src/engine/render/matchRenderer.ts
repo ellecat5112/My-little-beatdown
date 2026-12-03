@@ -114,7 +114,7 @@ export class MatchRenderer {
   }
 
   /** Active cutscenes this frame. */
-  private cinematics(ctx: MatchContext, w: WorldState, timeSec: number, g: CanvasRenderingContext2D): Array<{ cine: Cinematic; env: CineEnv }> {
+  private cinematics(ctx: MatchContext, w: WorldState, timeSec: number, g: CanvasRenderingContext2D, paletteIds: string[] = []): Array<{ cine: Cinematic; env: CineEnv }> {
     const out: Array<{ cine: Cinematic; env: CineEnv }> = [];
     for (const f of w.fighters) {
       if (f.benched || f.state < MOVE_BASE) {
@@ -153,6 +153,9 @@ export class MatchRenderer {
         time: timeSec,
         frameIndex: f.animFrame,
         at: (n) => last < n && t >= n,
+        params: sd.cineParams ?? {},
+        hold: sd.throwDef?.holdFrames || 120,
+        palette: f.awakened !== 0 && c.awakening ? c.awakening.palette : paletteIds[f.slot] ?? 'default',
         horn: () => [fpToPx(f.x) + f.facing * horn[0]!, fpToPx(f.y) + horn[1]!],
         hitBoxes: () => fr.hit.map(box),
       };
@@ -232,7 +235,7 @@ export class MatchRenderer {
       g.scale(this.zoom, this.zoom);
       g.translate(-fx, -fy);
     }
-    const cines = this.cinematics(ctx, w, this.timeSec, g);
+    const cines = this.cinematics(ctx, w, this.timeSec, g, extras.paletteIds);
     this.fighterFx.clear();
     for (const { cine, env } of cines) {
       safeCine(() => {

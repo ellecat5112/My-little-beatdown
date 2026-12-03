@@ -13,10 +13,14 @@ Add-ons **supplement** the engine. They add content and register hooks
 through documented extension points, and they never patch engine files.
 Bundled assets stay read-only.
 
-The sample pack in `public/addons-sample/winter-frost-pack/` is copied into
-the folder on first run. It contributes these:
+The packs in `public/addons-sample/` ship with the game. The desktop app
+hands each one out once: new packs from an update are copied in on the next
+launch, a newer version of a pack replaces the old copy, and a pack you
+delete stays deleted (`addons/.seeded.json` remembers what was handed out).
 
-- a pony (Frostbite, an original pegasus that `extends` Honeybolt)
+**Winter Frost Pack** (`winter-frost-pack/`) contributes these:
+
+- a pony (Frostbite, an original pegasus that `extends` Derpy)
 - a frosty Fluttershy palette
 - a stage (the Frozen North) with its own small sprite sheet for icicles
 - a Frost matchup group
@@ -25,6 +29,15 @@ the folder on first run. It contributes these:
 - a story chapter
 - a holiday
 - three hooks
+
+**G1 Pack** (`g1-pack/`) adds 32 classic Dream Valley ponies (13 earth
+ponies, 10 pegasi, 9 unicorns) on one sprite sheet, a G1 matchup group and
+the Dream Valley Gauntlet ladder. Each pony has a personal combo, three
+specials, an awakening and two cinematic supers built from the cutscene
+templates (see `kit.*` in `DATA_LAYOUT.md`), so add-on characters get full
+cutscenes without any code. The pack is generated: `scripts/g1/roster.py`
+(names, colours, marks), `npx vite-node scripts/g1-bake.ts` (sprites) and
+`python3 scripts/g1/kits.py` (move sets).
 
 ## Folder layout
 

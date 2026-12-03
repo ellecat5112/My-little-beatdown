@@ -1,0 +1,786 @@
+{
+  "schema": "mlb.character/1",
+  "id": "rosedust",
+  "name": "Rosedust",
+  "title": "Queen of the Flutter Ponies",
+  "description": "Queen of Flutter Valley. Every rose has its thorns.",
+  "extends": "base_pony",
+  "groups": [
+    "g1",
+    "pegasus"
+  ],
+  "lockedByDefault": false,
+  "unlockCost": 0,
+  "radar": {
+    "power": 4,
+    "speed": 3,
+    "range": 3,
+    "defense": 3,
+    "technique": 4
+  },
+  "stats": {
+    "maxHp": 960,
+    "walkSpeed": 1.6,
+    "dashSpeed": 4.5,
+    "jumpVelocity": 5.8,
+    "airJumps": 1,
+    "flight": {
+      "mode": "hover",
+      "speed": 1.5,
+      "maxFrames": 90
+    }
+  },
+  "sprite": {
+    "type": "sheet",
+    "atlas": "g1pack",
+    "prefix": "g1_rosedust.",
+    "emblem": "g1_rosedust.mark",
+    "anchors": {
+      "legLine": -12,
+      "front": 6,
+      "rear": -6,
+      "head": [
+        15,
+        -36
+      ],
+      "horn": [
+        18,
+        -46
+      ],
+      "magic": "#d01040"
+    },
+    "derive": {
+      "charged": {
+        "from": "cast1",
+        "ops": [
+          {
+            "op": "glow",
+            "at": "head",
+            "r": 3,
+            "color": "#d01040"
+          }
+        ]
+      }
+    }
+  },
+  "resources": [
+    {
+      "id": "meter",
+      "name": "Magic",
+      "kind": "meter",
+      "max": 3000,
+      "start": 0,
+      "segments": 3,
+      "color": "#d01040"
+    }
+  ],
+  "palettes": [
+    {
+      "id": "default",
+      "name": "Classic",
+      "accent": "#e02c62",
+      "map": {}
+    },
+    {
+      "id": "alt",
+      "name": "Thornrose",
+      "accent": "#aa2ce0",
+      "lockedByDefault": true,
+      "unlockCost": 200,
+      "map": {
+        "#ff3964": "#d13efa",
+        "#ffb6c6": "#eeb8fd",
+        "#ed85a4": "#cd89ea",
+        "#cf1e53": "#9824c9",
+        "#e75883": "#ba5de2",
+        "#ab1945": "#7d1ea6",
+        "#e02c62": "#a832da",
+        "#770728": "#550a74"
+      }
+    },
+    {
+      "id": "awake",
+      "name": "Queen of the Flutters (Awakened)",
+      "accent": "#d01040",
+      "map": {
+        "#ff3964": "#ff6c91",
+        "#ffb6c6": "#ffe9ee",
+        "#ed85a4": "#fca9be",
+        "#cf1e53": "#f8285c",
+        "#e75883": "#fb7798",
+        "#ab1945": "#ef0842",
+        "#e02c62": "#f94673",
+        "#770728": "#b1002c"
+      }
+    }
+  ],
+  "animations": {
+    "a_g1_tc1": {
+      "frames": [
+        {
+          "sprite": "strikeW",
+          "ticks": 4
+        },
+        {
+          "sprite": "strike1",
+          "ticks": 3,
+          "hit": [
+            [
+              10,
+              -38,
+              24,
+              18
+            ]
+          ],
+          "sfx": "hit_light"
+        },
+        {
+          "sprite": "strike2",
+          "ticks": 11
+        }
+      ]
+    },
+    "a_g1_tc2": {
+      "frames": [
+        {
+          "sprite": "buckW",
+          "ticks": 8
+        },
+        {
+          "sprite": "buck1",
+          "ticks": 4,
+          "hit": [
+            [
+              6,
+              -38,
+              32,
+              26
+            ]
+          ],
+          "sfx": "whoosh",
+          "vfx": "shockwave"
+        },
+        {
+          "sprite": "buck3",
+          "ticks": 4
+        },
+        {
+          "sprite": "buck2",
+          "ticks": 14
+        }
+      ]
+    },
+    "a_g1_sp1": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "g1_sp1_p",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 18
+        }
+      ]
+    },
+    "a_g1_sp2": {
+      "frames": [
+        {
+          "sprite": "block",
+          "ticks": 4
+        },
+        {
+          "sprite": "block",
+          "ticks": 22,
+          "guardPoint": true
+        },
+        {
+          "sprite": "crouch",
+          "ticks": 14
+        }
+      ]
+    },
+    "a_g1_sp2_hit": {
+      "frames": [
+        {
+          "sprite": "buckW",
+          "ticks": 3
+        },
+        {
+          "sprite": "buck1",
+          "ticks": 4,
+          "hit": [
+            [
+              6,
+              -40,
+              30,
+              28
+            ]
+          ],
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "buck2",
+          "ticks": 14
+        }
+      ]
+    },
+    "a_g1_sp3": {
+      "frames": [
+        {
+          "sprite": "diveW",
+          "ticks": 4,
+          "velocity": [
+            0,
+            0.5
+          ]
+        },
+        {
+          "sprite": "dive",
+          "ticks": 30,
+          "velocity": [
+            4,
+            -5
+          ],
+          "hit": [
+            [
+              0,
+              -22,
+              26,
+              22
+            ]
+          ],
+          "vfx": "sparkle",
+          "sfx": "whoosh"
+        }
+      ]
+    },
+    "a_g1_superb": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g1_superb_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 20,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 50,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 50
+        },
+        {
+          "sprite": "stand",
+          "ticks": 50,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 42
+        }
+      ]
+    },
+    "a_g1_supera": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g1_supera_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 18,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 45,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 45
+        },
+        {
+          "sprite": "stand",
+          "ticks": 45,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 39
+        }
+      ]
+    },
+    "p_g1": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "proj",
+          "ticks": 60
+        }
+      ]
+    }
+  },
+  "projectiles": {
+    "g1_sp1_p": {
+      "speed": [
+        5,
+        0
+      ],
+      "life": 90,
+      "durability": 1,
+      "spawnOffset": [
+        20,
+        -30
+      ],
+      "hitbox": [
+        -7,
+        -7,
+        14,
+        14
+      ],
+      "hit": {
+        "damage": 42,
+        "hitstun": 15,
+        "blockstun": 10,
+        "hitstop": 4,
+        "guard": "mid",
+        "pushback": 1.4,
+        "spark": "special",
+        "sfx": "hit_magic"
+      },
+      "anim": "p_g1"
+    }
+  },
+  "states": {
+    "g1_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g1_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "g1_tc2"
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1,
+        "spark": "medium"
+      }
+    },
+    "g1_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g1_tc2",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 95,
+        "hitstun": 26,
+        "blockstun": 16,
+        "hitstop": 12,
+        "guard": "mid",
+        "pushback": 3,
+        "launch": [
+          4.5,
+          2.5
+        ],
+        "wallBounce": true,
+        "knockdown": "soft",
+        "shake": 5,
+        "spark": "heavy"
+      }
+    },
+    "5L": {
+      "kind": "normal",
+      "posture": "stand",
+      "anim": "a_5L",
+      "chain": [
+        "g1_tc1",
+        "5L",
+        "5M",
+        "2L",
+        "2M"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 30,
+        "hitstun": 12,
+        "blockstun": 8,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1.6,
+        "spark": "light"
+      }
+    },
+    "g1_sp1": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g1_sp1",
+      "cancels": [
+        "super"
+      ]
+    },
+    "g1_sp2": {
+      "kind": "parry",
+      "posture": "stand",
+      "anim": "a_g1_sp2",
+      "onGuardPoint": "g1_sp2_hit"
+    },
+    "g1_sp2_hit": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g1_sp2_hit",
+      "invuln": [
+        0,
+        4
+      ],
+      "cancels": [
+        "super"
+      ],
+      "hit": {
+        "damage": 100,
+        "hitstun": 24,
+        "blockstun": 14,
+        "hitstop": 12,
+        "guard": "mid",
+        "launch": [
+          3,
+          3
+        ],
+        "knockdown": "soft",
+        "spark": "heavy",
+        "sfx": "counter"
+      }
+    },
+    "g1_sp3": {
+      "kind": "special",
+      "posture": "air",
+      "anim": "a_g1_sp3",
+      "gravity": 0,
+      "afterimage": true,
+      "hit": {
+        "damage": 62,
+        "hitstun": 16,
+        "blockstun": 10,
+        "hitstop": 7,
+        "guard": "high",
+        "pushback": 2.5,
+        "spark": "medium"
+      }
+    },
+    "g1_superb": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g1_superb",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g1_superb_cine"
+      },
+      "requiresAwakening": true
+    },
+    "g1_superb_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g1_superb_cine",
+      "invuln": [
+        0,
+        222
+      ],
+      "cinematic": "kit.stampede",
+      "cineParams": {
+        "kind": "ponies",
+        "colors": [
+          "#ff80c0",
+          "#c080ff",
+          "#ffe060",
+          "#80d0ff"
+        ],
+        "say": "Flutter Ponies, to me!",
+        "count": 34,
+        "words": [
+          "FLUTTER",
+          "CHARGE",
+          "STOMP"
+        ],
+        "end": "BY ROYAL DECREE!"
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 400,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 200,
+        "hold": "inPlace"
+      }
+    },
+    "g1_supera": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g1_supera",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g1_supera_cine"
+      }
+    },
+    "g1_supera_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g1_supera_cine",
+      "invuln": [
+        0,
+        202
+      ],
+      "cinematic": "kit.whirl",
+      "cineParams": {
+        "kind": "petals",
+        "prop": "rose",
+        "colors": [
+          "#d01040",
+          "#ff80c0",
+          "#30a040"
+        ],
+        "say": "Kneel!",
+        "end": "DETHRONED!"
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 330,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 180,
+        "hold": "inPlace"
+      }
+    }
+  },
+  "commands": [
+    {
+      "name": "Royal Swat",
+      "input": "M",
+      "state": "g1_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Queen's Buck",
+      "input": "H",
+      "state": "g1_tc2",
+      "chainOnly": true
+    },
+    {
+      "name": "Thorn Shot",
+      "input": "236L",
+      "state": "g1_sp1"
+    },
+    {
+      "name": "Royal Decree",
+      "input": "214M",
+      "state": "g1_sp2"
+    },
+    {
+      "name": "Rose Dive",
+      "input": "j.214M",
+      "state": "g1_sp3"
+    },
+    {
+      "name": "Flutter Valley Charge",
+      "input": "236S",
+      "state": "g1_superb",
+      "requiresAwakening": true
+    },
+    {
+      "name": "Thorny Throne",
+      "input": "236S",
+      "state": "g1_supera"
+    }
+  ],
+  "cpu": {
+    "pokes": [
+      "5M"
+    ],
+    "zoning": [
+      "g1_sp1"
+    ],
+    "combos": [
+      [
+        "5L",
+        "g1_tc1",
+        "g1_tc2"
+      ],
+      [
+        "2L",
+        "2M",
+        "g1_sp1"
+      ]
+    ]
+  },
+  "awakening": {
+    "name": "Queen of the Flutters",
+    "description": "Spend 1 bar: Her Majesty takes the field: +20% damage, bigger and grander. Her Super becomes Flutter Valley Charge.",
+    "mode": "install",
+    "trigger": {
+      "type": "meter",
+      "resource": "meter",
+      "cost": 1000
+    },
+    "durationFrames": 600,
+    "palette": "awake",
+    "auraColor": "#d01040",
+    "damageMultiplier": 1.2,
+    "bodyScale": [
+      1.1,
+      1.15
+    ],
+    "look": {
+      "text": "*royal*",
+      "textColor": "#ff80c0"
+    }
+  }
+}

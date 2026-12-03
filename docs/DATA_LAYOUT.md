@@ -190,6 +190,32 @@ bake so the generated copy is skipped or overwritten.
   hold time must match its `*_cine` state's `throw.holdFrames` (a test checks).
   Cutscenes can hide, move, spin, squash or tint either fighter; blood and
   smears follow the Cutscene Gore setting (Settings > Accessibility).
+- Cutscene templates (`kit.*`, `src/engine/render/cineTemplates.ts`) are
+  cutscenes made from data alone, for add-ons. Name one in `cinematic` and fill
+  in `cineParams`; the timeline stretches to the state's `throw.holdFrames`
+  (90 to 300 frames). Shared settings: `say` (a shout at the start), `end`
+  (the finishing word), `colors` (theme colours, `#rrggbb`), `prop` (a prop
+  name or a list: heart, star, note, apple, cone, bubble, bow, balloon,
+  snowflake, rose, moon, crown, ..., see `PROPS`) and `words` (impact words).
+  Templates and their own settings:
+
+  | Template | What happens | Own settings |
+  | --- | --- | --- |
+  | `kit.rain` | props rain down and bury them | `finish`: giant, burst, bury; `count` |
+  | `kit.trap` | a shell traps and lifts them, then breaks | `shell`: bubble, ice, crystal, cotton, bud, box, heart, balloon, ribbon; `finish`: pop, shatter, drop; `lift` |
+  | `kit.beam` | a charge, then a huge beam | `width`; `char`: yes, no |
+  | `kit.stampede` | a crowd charges over them | `kind`: ponies, butterflies, birds, waves, prop; `count` |
+  | `kit.barrage` | hit after hit from every side | `hits`; `style`: teleport, dash |
+  | `kit.skyfall` | up into the sky and back down hard | `sky`: day, night, space, sunset, dream, sea |
+  | `kit.whirl` | a whirlwind spins and flings them | `kind`: wind, water, petals, snow, fizz, notes |
+  | `kit.drop` | a giant prop falls on them | `prop`, `size` |
+  | `kit.transform` | turned into something, then smashed | `into`: stone, ice, candy, snowman, flower, gift, toy |
+  | `kit.concert` | a stage, spotlights and sound waves | none |
+  | `kit.portal` | a rift swallows them; hits in the void | none |
+  | `kit.bloom` | vines and a giant flower that squeezes | `prop` (the flower) |
+
+  Example (`public/addons-sample/g1-pack/characters/minty.json`):
+  `"cinematic": "kit.drop", "cineParams": { "prop": "sock", "size": 60, "say": "Found my sock!", "end": "DARNED!" }`.
 
 ### Hit
 

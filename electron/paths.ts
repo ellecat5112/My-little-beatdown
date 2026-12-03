@@ -86,6 +86,68 @@ export function copyTree(src: string, dst: string): void {
   }
 }
 
+/** Version string "1.2.3" -> comparable tuple; junk counts as 0. */
+function versionKey(v: unknown): number[] {
+  return String(v ?? '0').split('.').map((x) => Number.parseInt(x, 10) || 0);
+}
+function newer(a: unknown, b: unknown): boolean {
+  const [x, y] = [versionKey(a), versionKey(b)];
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0);
+  }
+  return false;
+}
+function readVersion(dir: string): unknown {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(dir, 'addon.json'), 'utf8'))?.version;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Name of the file in the addons folder that remembers which bundled packs were already handed out. */
+export const SEEDED_FILE = '.seeded.json';
+
+/**
+ * Copies the add-on packs bundled with the game into the user addons folder.
+ * Each pack is handed out once: a pack the user deleted is not brought back,
+ * so new packs reach existing installs without undoing the user's choices.
+ * A pack still installed (or disabled with a leading "_") is replaced when the
+ * bundled copy has a higher version. Returns the names copied or updated.
+ */
+export function seedBundledAddons(sampleSrc: string, addonsDir: string): string[] {
+  if (!fs.existsSync(sampleSrc)) return [];
+  const seededPath = path.join(addonsDir, SEEDED_FILE);
+  let seeded: Record<string, string> = {};
+  try {
+    const raw = JSON.parse(fs.readFileSync(seededPath, 'utf8'));
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) seeded = raw;
+  } catch {
+    // Older installs have no record: treat packs that are already there as seeded.
+  }
+  const out: string[] = [];
+  for (const name of fs.readdirSync(sampleSrc)) {
+    const src = path.join(sampleSrc, name);
+    if (!fs.statSync(src).isDirectory() || !fs.existsSync(path.join(src, 'addon.json'))) continue;
+    const version = String(readVersion(src) ?? '0');
+    const live = [name, `_${name}`].map((n) => path.join(addonsDir, n)).find((d) => fs.existsSync(d));
+    if (live) {
+      if (newer(version, readVersion(live))) {
+        fs.rmSync(live, { recursive: true, force: true });
+        copyTree(src, live);
+        out.push(name);
+      }
+      seeded[name] = version;
+    } else if (!(name in seeded)) {
+      copyTree(src, path.join(addonsDir, name));
+      seeded[name] = version;
+      out.push(name);
+    }
+  }
+  fs.writeFileSync(seededPath, JSON.stringify(seeded, null, 2));
+  return out;
+}
+
 export const ADDONS_README = `My Little Beatdown - Add-On folder
 ===================================
 

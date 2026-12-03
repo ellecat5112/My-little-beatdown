@@ -1,0 +1,70 @@
+{
+  "schema": "mlb.arcade/1",
+  "ladders": [
+    {
+      "id": "dream_valley",
+      "name": "Dream Valley Gauntlet",
+      "description": "Eight Dream Valley ponies, then Majesty herself.",
+      "stages": [
+        {
+          "opponent": "cottoncandy",
+          "stage": "ponyville",
+          "difficulty": 2,
+          "rivalCallout": "Oh! A new friend! Let's play!"
+        },
+        {
+          "opponent": "g1_applejack",
+          "stage": "sweet_apple_acres",
+          "difficulty": 2,
+          "rivalCallout": "Careful, I just mopped... whoops!"
+        },
+        {
+          "opponent": "firefly",
+          "stage": "cloudsdale",
+          "difficulty": 3,
+          "rivalCallout": "Bet you can't catch me!"
+        },
+        {
+          "opponent": "glory",
+          "stage": "everfree",
+          "difficulty": 3,
+          "rivalCallout": "It's snowing just for you."
+        },
+        {
+          "opponent": "surprise",
+          "stage": "ponyville",
+          "difficulty": 4,
+          "rivalCallout": "SURPRISE! Did I scare you?"
+        },
+        {
+          "opponent": "posey",
+          "stage": "sweet_apple_acres",
+          "difficulty": 4,
+          "rivalCallout": "Mind the tulips!"
+        },
+        {
+          "opponent": "galaxy",
+          "stage": "cloudsdale",
+          "difficulty": 5,
+          "rivalCallout": "The stars said you'd come."
+        },
+        {
+          "opponent": "rosedust",
+          "stage": "everfree",
+          "difficulty": 5,
+          "rivalCallout": "You stand before the Flutter Queen."
+        },
+        {
+          "opponent": "majesty",
+          "stage": "canterlot",
+          "difficulty": 8,
+          "rivalCallout": "Dream Castle has no room for intruders."
+        }
+      ],
+      "clearReward": {
+        "type": "currency",
+        "amount": 500
+      }
+    }
+  ]
+}

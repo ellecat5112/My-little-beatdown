@@ -1,0 +1,51 @@
+{
+  "schema": "mlb.addon/1",
+  "id": "g1-pack",
+  "name": "G1 Pack",
+  "version": "1.0.0",
+  "author": "My Little Beatdown",
+  "description": "32 classic ponies from Dream Valley: 13 earth ponies, 10 pegasi and 9 unicorns, each with a personal combo, three specials, an awakening and two cinematic supers.",
+  "engine": ">=0.1.0 <1.0.0",
+  "dependencies": {},
+  "contributes": {
+    "atlases": [
+      "sprites/g1.atlas.json"
+    ],
+    "characters": [
+      "characters/g1_applejack.json",
+      "characters/cottoncandy.json",
+      "characters/blossom.json",
+      "characters/bluebelle.json",
+      "characters/butterscotch.json",
+      "characters/minty.json",
+      "characters/snuzzle.json",
+      "characters/licketysplit.json",
+      "characters/posey.json",
+      "characters/bubbles.json",
+      "characters/peachy.json",
+      "characters/bowtie.json",
+      "characters/sundance.json",
+      "characters/firefly.json",
+      "characters/medley.json",
+      "characters/windwhistler.json",
+      "characters/surprise.json",
+      "characters/heartthrob.json",
+      "characters/northstar.json",
+      "characters/paradise.json",
+      "characters/lofty.json",
+      "characters/morningglory.json",
+      "characters/rosedust.json",
+      "characters/twilightg1.json",
+      "characters/moondancer.json",
+      "characters/glory.json",
+      "characters/sparkler.json",
+      "characters/gusty.json",
+      "characters/galaxy.json",
+      "characters/powder.json",
+      "characters/majesty.json",
+      "characters/fizzy.json"
+    ],
+    "matchups": "matchup_chart.json",
+    "arcadeLadders": "arcade_ladders.json"
+  }
+}

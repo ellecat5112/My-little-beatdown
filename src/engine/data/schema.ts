@@ -247,6 +247,8 @@ export interface MoveStateJson {
   requiresAwakening?: boolean;
   /** Presentation only: a scripted cutscene the renderer draws during this state (see render/cinematics.ts). */
   cinematic?: string;
+  /** Presentation only: settings for a cutscene template (`"cinematic": "kit.rain"` etc., see render/cineTemplates.ts). */
+  cineParams?: Record<string, unknown>;
 }
 
 export interface CommandJson {

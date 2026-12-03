@@ -173,6 +173,8 @@ export interface CState {
   requiresAwakening: boolean;
   /** Presentation: name of a scripted cutscene drawn during this state, or null. */
   cinematic: string | null;
+  /** Render-only settings for a cutscene template. */
+  cineParams: Record<string, unknown> | null;
   /** First/last tick (inclusive) of the animation with hitboxes or throw boxes; -1 if none. */
   activeStart: number;
   activeEnd: number;

@@ -1,0 +1,772 @@
+[
+ {
+  "id": "applejack",
+  "name": "Applejack (G1)",
+  "title": "Dream Valley Cook",
+  "kind": "earth",
+  "base": "twilight",
+  "coat": "#f09848",
+  "mane": "#ffe070",
+  "eye": "#c04020",
+  "symbol": {
+   "legend": {
+    "r": "#e02020",
+    "R": "#ff8080",
+    "g": "#30a030"
+   },
+   "rows": [
+    ".g...g.",
+    "rRr.rRr",
+    "rrr.rrr",
+    ".r...r."
+   ]
+  },
+  "blurb": "Means well, cooks with gusto, trips over everything. Her apples hit hard."
+ },
+ {
+  "id": "cottoncandy",
+  "name": "Cotton Candy",
+  "title": "Original Pretty Pony",
+  "kind": "earth",
+  "base": "pinkie",
+  "coat": "#ffa8cc",
+  "mane": "#ff5a9a",
+  "eye": "#e04080",
+  "symbol": {
+   "legend": {
+    "p": "#ff3f8f",
+    "w": "#ffffff"
+   },
+   "rows": [
+    ".p.w.",
+    "w.p.p",
+    ".p.w.",
+    "p.w.p"
+   ]
+  },
+  "blurb": "Sweet as spun sugar, sticky as spun sugar. Traps you in fluff."
+ },
+ {
+  "id": "blossom",
+  "name": "Blossom",
+  "title": "Original Pretty Pony",
+  "kind": "earth",
+  "base": "rarity",
+  "coat": "#c8a0ec",
+  "mane": "#9050d0",
+  "eye": "#7020a0",
+  "symbol": {
+   "legend": {
+    "p": "#a030e0",
+    "y": "#ffe040"
+   },
+   "rows": [
+    ".p...p.",
+    "pyp.pyp",
+    ".p...p.",
+    "...p...",
+    "..pyp..",
+    "...p..."
+   ]
+  },
+  "blurb": "The first pony of Dream Valley. Flowers bloom where she fights."
+ },
+ {
+  "id": "bluebelle",
+  "name": "Bluebelle",
+  "title": "Original Pretty Pony",
+  "kind": "earth",
+  "base": "moonoc",
+  "coat": "#86bff2",
+  "mane": "#3a66d0",
+  "eye": "#2040a0",
+  "symbol": {
+   "legend": {
+    "b": "#3050d8",
+    "w": "#ffffff",
+    "g": "#30a030"
+   },
+   "rows": [
+    ".g..g.",
+    "bb.bbg",
+    "bwbbwb",
+    "b.bb.b"
+   ]
+  },
+  "blurb": "Rings her bluebells and the whole meadow answers."
+ },
+ {
+  "id": "butterscotch",
+  "name": "Butterscotch",
+  "title": "Original Pretty Pony",
+  "kind": "earth",
+  "base": "twilight",
+  "coat": "#ffd070",
+  "mane": "#ff9030",
+  "eye": "#c06010",
+  "symbol": {
+   "legend": {
+    "o": "#ff7a10",
+    "y": "#fff070",
+    "k": "#603010"
+   },
+   "rows": [
+    "oo.oo",
+    "oykyo",
+    ".oko.",
+    "oo.oo"
+   ]
+  },
+  "blurb": "Floats like a butterfly. A whole swarm of them, actually."
+ },
+ {
+  "id": "minty",
+  "name": "Minty",
+  "title": "Clumsy Collector",
+  "kind": "earth",
+  "base": "pinkie",
+  "coat": "#a8ecb4",
+  "mane": "#3cb070",
+  "eye": "#208050",
+  "symbol": {
+   "legend": {
+    "g": "#20b060",
+    "w": "#ffffff"
+   },
+   "rows": [
+    ".ggg.",
+    "gwgwg",
+    "ggwgg",
+    "gwgwg",
+    ".ggg."
+   ]
+  },
+  "blurb": "Collects socks, knocks things over, apologises with peppermint."
+ },
+ {
+  "id": "snuzzle",
+  "name": "Snuzzle",
+  "title": "Original Pretty Pony",
+  "kind": "earth",
+  "base": "moonoc",
+  "coat": "#bcbccc",
+  "mane": "#f6f0ff",
+  "eye": "#806090",
+  "symbol": {
+   "legend": {
+    "p": "#ff5aa8",
+    "P": "#ffb0d8"
+   },
+   "rows": [
+    "pP.pP",
+    "pp.pp",
+    "..pP.",
+    "..pp."
+   ]
+  },
+  "blurb": "Sleepy, snuggly and impossible to wake once she has you in a hug."
+ },
+ {
+  "id": "licketysplit",
+  "name": "Lickety-Split",
+  "title": "Ice Cream Pony",
+  "kind": "earth",
+  "base": "rarity",
+  "coat": "#ffc6e2",
+  "mane": "#b060d8",
+  "eye": "#8030b0",
+  "symbol": {
+   "legend": {
+    "p": "#ff70c0",
+    "w": "#ffffff",
+    "c": "#c88a48"
+   },
+   "rows": [
+    ".ppp.",
+    "pwppp",
+    "ppppp",
+    ".ccc.",
+    ".ccc.",
+    "..c.."
+   ]
+  },
+  "blurb": "Brain freeze is a valid fighting style."
+ },
+ {
+  "id": "posey",
+  "name": "Posey",
+  "title": "Gardener",
+  "kind": "earth",
+  "base": "pinkie",
+  "coat": "#fff094",
+  "mane": "#ff6aae",
+  "eye": "#d03070",
+  "symbol": {
+   "legend": {
+    "r": "#ff3070",
+    "g": "#30a030"
+   },
+   "rows": [
+    "r.r.r.r",
+    "rrr.rrr",
+    ".g...g.",
+    ".g...g."
+   ]
+  },
+  "blurb": "Proud of her tulips. Do not step on the tulips."
+ },
+ {
+  "id": "bubbles",
+  "name": "Bubbles",
+  "title": "Bubble Blower",
+  "kind": "earth",
+  "base": "twilight",
+  "coat": "#c4e2ff",
+  "mane": "#ff86d6",
+  "eye": "#4080e0",
+  "symbol": {
+   "legend": {
+    "b": "#50a8ff",
+    "w": "#ffffff"
+   },
+   "rows": [
+    ".bb...",
+    "bwbb..",
+    "bbbb.b",
+    ".bb.bw",
+    "....bb"
+   ]
+  },
+  "blurb": "Every bubble is a trap. Every trap is adorable."
+ },
+ {
+  "id": "peachy",
+  "name": "Peachy",
+  "title": "Orchard Pony",
+  "kind": "earth",
+  "base": "rarity",
+  "coat": "#ffb4a4",
+  "mane": "#ff7a7a",
+  "eye": "#c04040",
+  "symbol": {
+   "legend": {
+    "o": "#ffa070",
+    "r": "#ff5040",
+    "g": "#40a040"
+   },
+   "rows": [
+    ".g...g.",
+    "oro.oro",
+    "ooo.ooo",
+    ".o...o."
+   ]
+  },
+  "blurb": "Ripe, sweet and a lot heavier than she looks."
+ },
+ {
+  "id": "bowtie",
+  "name": "Bow Tie",
+  "title": "Ribbon Pony",
+  "kind": "earth",
+  "base": "moonoc",
+  "coat": "#86b4ff",
+  "mane": "#ff6ec2",
+  "eye": "#d03090",
+  "symbol": {
+   "legend": {
+    "b": "#ff4aa8",
+    "B": "#ffa8d8"
+   },
+   "rows": [
+    "b...b",
+    "bB.Bb",
+    "bbbbb",
+    "bB.Bb",
+    "b...b"
+   ]
+  },
+  "blurb": "Ties things up neatly. Things. Ponies. You."
+ },
+ {
+  "id": "sundance",
+  "name": "Sundance",
+  "title": "Cheer Captain",
+  "kind": "earth",
+  "base": "pinkie",
+  "coat": "#ff9ed2",
+  "mane": "#8a40c8",
+  "eye": "#6020a0",
+  "symbol": {
+   "legend": {
+    "y": "#ffe040",
+    "o": "#ff9020"
+   },
+   "rows": [
+    "..y..",
+    ".yoy.",
+    "yyoyy",
+    ".y.y."
+   ]
+  },
+  "blurb": "Twirls a baton, never stops cheering, never stops hitting."
+ },
+ {
+  "id": "firefly",
+  "name": "Firefly",
+  "title": "Daredevil Flyer",
+  "kind": "pegasus",
+  "base": "dash",
+  "coat": "#ff9ccb",
+  "mane": "#4aa0ff",
+  "eye": "#2060d0",
+  "symbol": {
+   "legend": {
+    "b": "#2878ff",
+    "w": "#c8e4ff"
+   },
+   "rows": [
+    "...bb",
+    "..bw.",
+    ".bbbb",
+    "..wb.",
+    ".bb..",
+    "bb..."
+   ]
+  },
+  "blurb": "The original high-flying tomboy. Dives first, asks questions never."
+ },
+ {
+  "id": "medley",
+  "name": "Medley",
+  "title": "Songbird",
+  "kind": "pegasus",
+  "base": "goldoc",
+  "coat": "#5878d8",
+  "mane": "#8a50d8",
+  "eye": "#3020a0",
+  "symbol": {
+   "legend": {
+    "p": "#e0d0ff",
+    "k": "#3a2070"
+   },
+   "rows": [
+    "..pppp",
+    "..p..p",
+    "..p..p",
+    "pp.pp.",
+    "pp.pp."
+   ]
+  },
+  "blurb": "Hums a tune and the beat drops. On you."
+ },
+ {
+  "id": "windwhistler",
+  "name": "Wind Whistler",
+  "title": "Know-It-All",
+  "kind": "pegasus",
+  "base": "fluttershy",
+  "coat": "#86d6e6",
+  "mane": "#ff9ccc",
+  "eye": "#3080a0",
+  "symbol": {
+   "legend": {
+    "k": "#506080",
+    "w": "#f0f4ff"
+   },
+   "rows": [
+    "..kkkkk",
+    "kkwwwwk",
+    "kwwwwwk",
+    ".kkkkk."
+   ]
+  },
+  "blurb": "Calculates every angle, then whistles up a gale."
+ },
+ {
+  "id": "surprise",
+  "name": "Surprise",
+  "title": "Hyper Flyer",
+  "kind": "pegasus",
+  "base": "dash",
+  "coat": "#ffffff",
+  "mane": "#ffe04a",
+  "eye": "#e0a000",
+  "symbol": {
+   "legend": {
+    "y": "#ffd020",
+    "b": "#40a0ff",
+    "k": "#707070"
+   },
+   "rows": [
+    ".yy.bb",
+    "yyybbb",
+    ".yy.bb",
+    "..k.k.",
+    "..k.k."
+   ]
+  },
+  "blurb": "SURPRISE! (She says it before every hit.)"
+ },
+ {
+  "id": "heartthrob",
+  "name": "Heart Throb",
+  "title": "Romantic",
+  "kind": "pegasus",
+  "base": "fluttershy",
+  "coat": "#ff9cbc",
+  "mane": "#d8306c",
+  "eye": "#a01040",
+  "symbol": {
+   "legend": {
+    "r": "#e01848",
+    "p": "#ff90b0"
+   },
+   "rows": [
+    "rr.rr",
+    "rprrr",
+    "rrrrr",
+    ".rrr.",
+    "..r.."
+   ]
+  },
+  "blurb": "Falls in love with every opponent. Then breaks their heart."
+ },
+ {
+  "id": "northstar",
+  "name": "North Star",
+  "title": "Navigator",
+  "kind": "pegasus",
+  "base": "goldoc",
+  "coat": "#f4f0ff",
+  "mane": "#e070c4",
+  "eye": "#5070c0",
+  "symbol": {
+   "legend": {
+    "y": "#ffc820",
+    "w": "#ffffff"
+   },
+   "rows": [
+    "...y...",
+    "..yyy..",
+    "yyywyyy",
+    "..yyy..",
+    "...y..."
+   ]
+  },
+  "blurb": "Never lost, never late, never misses."
+ },
+ {
+  "id": "paradise",
+  "name": "Paradise",
+  "title": "Beach Pony",
+  "kind": "pegasus",
+  "base": "fluttershy",
+  "coat": "#fff0d4",
+  "mane": "#ff6090",
+  "eye": "#e04070",
+  "symbol": {
+   "legend": {
+    "p": "#ff4a90",
+    "w": "#ffffff",
+    "k": "#806040"
+   },
+   "rows": [
+    ".ppp.",
+    "pwpwp",
+    "..k..",
+    "..k..",
+    ".kk.."
+   ]
+  },
+  "blurb": "Brought a parasol, a sunhat and a tidal wave."
+ },
+ {
+  "id": "lofty",
+  "name": "Lofty",
+  "title": "Balloonist",
+  "kind": "pegasus",
+  "base": "goldoc",
+  "coat": "#b4daff",
+  "mane": "#ff84c4",
+  "eye": "#c04090",
+  "symbol": {
+   "legend": {
+    "r": "#ff5a3a",
+    "y": "#ffe040",
+    "k": "#806040"
+   },
+   "rows": [
+    ".rrr.",
+    "ryryr",
+    "ryryr",
+    ".rrr.",
+    "..k..",
+    ".kkk."
+   ]
+  },
+  "blurb": "Takes you up, up and away in her hot air balloon. Lets go."
+ },
+ {
+  "id": "morningglory",
+  "name": "Morning Glory",
+  "title": "Flutter Pony",
+  "kind": "pegasus",
+  "base": "fluttershy",
+  "coat": "#b8a8ff",
+  "mane": "#ff74c4",
+  "eye": "#5040c0",
+  "symbol": {
+   "legend": {
+    "b": "#5058ff",
+    "w": "#ffffff",
+    "g": "#30a040"
+   },
+   "rows": [
+    ".bbb.",
+    "bbwbb",
+    ".bbb.",
+    "..g.."
+   ]
+  },
+  "blurb": "A Flutter Pony from Flutter Valley. Her wings sing."
+ },
+ {
+  "id": "rosedust",
+  "name": "Rosedust",
+  "title": "Queen of the Flutter Ponies",
+  "kind": "pegasus",
+  "base": "dash",
+  "coat": "#ffb6c6",
+  "mane": "#e02c62",
+  "eye": "#a01040",
+  "symbol": {
+   "legend": {
+    "r": "#d01040",
+    "R": "#ff6080",
+    "g": "#30a040"
+   },
+   "rows": [
+    ".rrr.",
+    "rRrRr",
+    ".rrr.",
+    "..g..",
+    ".gg.."
+   ]
+  },
+  "blurb": "Queen of Flutter Valley. Every rose has its thorns."
+ },
+ {
+  "id": "twilightg1",
+  "name": "Twilight (G1)",
+  "title": "Teleporter",
+  "kind": "unicorn",
+  "base": "twilight",
+  "coat": "#ffb0d8",
+  "mane": "#ffffff",
+  "eye": "#c03080",
+  "symbol": {
+   "legend": {
+    "w": "#ffffff",
+    "p": "#ff5ac0"
+   },
+   "rows": [
+    "..w...",
+    ".wpw.w",
+    "..w.wpw",
+    "....w."
+   ]
+  },
+  "blurb": "The original Twilight. Blink and she is behind you."
+ },
+ {
+  "id": "moondancer",
+  "name": "Moondancer",
+  "title": "Night Dancer",
+  "kind": "unicorn",
+  "base": "rarity",
+  "coat": "#ffffff",
+  "mane": "#c450c8",
+  "eye": "#8030a0",
+  "symbol": {
+   "legend": {
+    "y": "#ffe060",
+    "w": "#fff8c0"
+   },
+   "rows": [
+    "..yy.w",
+    ".y....",
+    "y...w.",
+    "y.....",
+    ".y....",
+    "..yy.."
+   ]
+  },
+  "blurb": "Dances under the moon. The moon dances with her."
+ },
+ {
+  "id": "glory",
+  "name": "Glory",
+  "title": "Shooting Star",
+  "kind": "unicorn",
+  "base": "moonoc",
+  "coat": "#ffffff",
+  "mane": "#6a6cf0",
+  "eye": "#4040c0",
+  "symbol": {
+   "legend": {
+    "p": "#b030ff",
+    "w": "#fff0a0"
+   },
+   "rows": [
+    "....w.",
+    "...www",
+    "p.p.w.",
+    ".ppp..",
+    "p.p..."
+   ]
+  },
+  "blurb": "Rides a shooting star into battle."
+ },
+ {
+  "id": "sparkler",
+  "name": "Sparkler",
+  "title": "Firework Pony",
+  "kind": "unicorn",
+  "base": "twilight",
+  "coat": "#a8b4ff",
+  "mane": "#e070e0",
+  "eye": "#6040d0",
+  "symbol": {
+   "legend": {
+    "b": "#30c0ff",
+    "y": "#ffff70"
+   },
+   "rows": [
+    ".b....",
+    "bbb.y.",
+    ".b.yyy",
+    "....y."
+   ]
+  },
+  "blurb": "Lights the fuse. Stands back. Not far enough."
+ },
+ {
+  "id": "gusty",
+  "name": "Gusty",
+  "title": "Wind Warrior",
+  "kind": "unicorn",
+  "base": "rarity",
+  "coat": "#ffffff",
+  "mane": "#38c07a",
+  "eye": "#208050",
+  "symbol": {
+   "legend": {
+    "g": "#2a9a50",
+    "o": "#e08030"
+   },
+   "rows": [
+    ".gg..",
+    "gggg.",
+    ".ggo.",
+    "...oo",
+    "..oo."
+   ]
+  },
+  "blurb": "Fought Grogar's goblins with a gust of wind. You are next."
+ },
+ {
+  "id": "galaxy",
+  "name": "Galaxy",
+  "title": "Twinkle-Eyed Star",
+  "kind": "unicorn",
+  "base": "moonoc",
+  "coat": "#e474c4",
+  "mane": "#ffe0f8",
+  "eye": "#a02080",
+  "symbol": {
+   "legend": {
+    "y": "#ffe060",
+    "w": "#ffffff"
+   },
+   "rows": [
+    ".y..w.",
+    "yyy.www",
+    ".y...w.",
+    "...y...",
+    "..yyy.."
+   ]
+  },
+  "blurb": "Twinkle eyes, starry mark, a whole universe at her horn tip."
+ },
+ {
+  "id": "powder",
+  "name": "Powder",
+  "title": "Snow Pony",
+  "kind": "unicorn",
+  "base": "twilight",
+  "coat": "#cce8ff",
+  "mane": "#8a96e8",
+  "eye": "#4060c0",
+  "symbol": {
+   "legend": {
+    "b": "#6aa0ff",
+    "w": "#ffffff"
+   },
+   "rows": [
+    "b.b.b",
+    ".bwb.",
+    "bwwwb",
+    ".bwb.",
+    "b.b.b"
+   ]
+  },
+  "blurb": "Brings winter with her. Every time."
+ },
+ {
+  "id": "majesty",
+  "name": "Majesty",
+  "title": "Queen of Dream Castle",
+  "kind": "unicorn",
+  "base": "rarity",
+  "coat": "#ecdcff",
+  "mane": "#9030b8",
+  "eye": "#601890",
+  "symbol": {
+   "legend": {
+    "y": "#ffd020",
+    "r": "#e02040"
+   },
+   "rows": [
+    "y.y.y",
+    "yryry",
+    "yyyyy",
+    "yyyyy"
+   ]
+  },
+  "blurb": "Rules Dream Castle with grace. Bow."
+ },
+ {
+  "id": "fizzy",
+  "name": "Fizzy",
+  "title": "Twinkle-Eyed Fizz",
+  "kind": "unicorn",
+  "base": "moonoc",
+  "coat": "#94e4cc",
+  "mane": "#ff98d8",
+  "eye": "#20a080",
+  "symbol": {
+   "legend": {
+    "w": "#ffffff",
+    "p": "#ff50c0"
+   },
+   "rows": [
+    ".ww.",
+    "w..w",
+    "..w.",
+    ".p..",
+    "p.p."
+   ]
+  },
+  "blurb": "Shaken, not stirred. Mostly shaken."
+ }
+]

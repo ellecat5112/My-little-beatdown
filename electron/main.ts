@@ -9,7 +9,7 @@ import * as path from 'path';
 import { pathToFileURL } from 'url';
 import { isSafeRelativePath, type AddonListing, type DisplayMode, type HostInfo, type LanServerStatus, type UserFolder } from '../shared/host-api';
 import { startLobbyServer, type RunningServer } from '../server/wsServer';
-import { ADDONS_README, copyTree, ensureUserDirs, folderPath, resolvePaths, type ResolvedPaths } from './paths';
+import { ADDONS_README, ensureUserDirs, folderPath, resolvePaths, seedBundledAddons, type ResolvedPaths } from './paths';
 import { setupUpdater } from './updater';
 
 const VIRTUAL_W = 384;
@@ -35,16 +35,16 @@ const paths: ResolvedPaths = resolvePaths({
 app.setPath('userData', paths.userData);
 
 const dirState = ensureUserDirs(paths);
-if (dirState.addonsCreated) {
-  fs.writeFileSync(path.join(paths.addons, 'README.txt'), ADDONS_README);
-  // Seed the sample pack the first time only; users may delete it freely.
+if (dirState.addonsCreated) fs.writeFileSync(path.join(paths.addons, 'README.txt'), ADDONS_README);
+// Hand out bundled packs (each one once, so packs added in updates reach
+// existing installs, and packs the user deleted stay deleted).
+{
   const devSample = path.join(appRoot, 'public', 'addons-sample');
   const sampleSrc = fs.existsSync(paths.sampleAddons) ? paths.sampleAddons : devSample;
-  if (fs.existsSync(sampleSrc)) {
-    for (const name of fs.readdirSync(sampleSrc)) {
-      const src = path.join(sampleSrc, name);
-      if (fs.statSync(src).isDirectory()) copyTree(src, path.join(paths.addons, name));
-    }
+  try {
+    seedBundledAddons(sampleSrc, paths.addons);
+  } catch (err) {
+    console.error('[addons] seeding failed', err);
   }
 }
 

@@ -64,11 +64,13 @@ interface Cell {
   row: number;
 }
 
-const CELL = 32;
-const GAP = 3;
+/** Cell sizes tried largest first; the grid scrolls if even the smallest does not fit. */
+const CELL_SIZES: Array<[number, number]> = [[32, 3], [24, 2], [20, 2]];
 const GRID_X = 124;
 const GRID_W = 136;
 const GRID_Y = 44;
+/** Bottom of the grid area (the matchup line starts below it). */
+const GRID_BOTTOM = VH - 36;
 const PLAYER_COLORS = ['#ff5a5a', '#4ab0ff', '#7ee06a', '#ffcc33'];
 const RADAR: Array<[keyof CompiledCharacter['radar'], string]> = [
   ['power', 'POW'],
@@ -133,6 +135,13 @@ export class CharacterSelectScene implements Scene {
   private tab = 0;
   private tabs: Array<{ id: string; label: string; color: string }> = [];
   private cells: Cell[] = [];
+  /** Current cell size and gap (shrinks for big rosters). */
+  private cs = 32;
+  private gap = 3;
+  /** Vertical scroll of the grid in px (big rosters). */
+  private scroll = 0;
+  private focus = 0;
+  private lastCursor: number[] = [];
   private headers: Array<{ label: string; color: string; y: number }> = [];
   private pickers: Picker[] = [];
   private readers = [new PlayerMenuReader(), new PlayerMenuReader()];
@@ -199,6 +208,15 @@ export class CharacterSelectScene implements Scene {
     list.sort((a, b) => order.indexOf(a.groups[0] ?? '') - order.indexOf(b.groups[0] ?? ''));
     this.cells = [];
     this.headers = [];
+    const top = GRID_Y + (tab.id !== '*' ? 9 : 0);
+    const fits = ([cs, gap]: [number, number]) => {
+      const per = Math.floor((GRID_W + gap) / (cs + gap));
+      const rows = Math.ceil(list.length / per);
+      return top + rows * (cs + gap) + 2 + 14 <= GRID_BOTTOM;
+    };
+    [this.cs, this.gap] = CELL_SIZES.find(fits) ?? CELL_SIZES[CELL_SIZES.length - 1]!;
+    const CELL = this.cs;
+    const GAP = this.gap;
     const perRow = Math.floor((GRID_W + GAP) / (CELL + GAP));
     let y = GRID_Y;
     if (tab.id !== '*') {
@@ -219,6 +237,29 @@ export class CharacterSelectScene implements Scene {
     }
     this.cells.push({ kind: 'random', c: null, x: GRID_X, y, row });
     for (const p of this.pickers) p.cursor = Math.min(p.cursor, this.cells.length - 1);
+    this.scroll = 0;
+  }
+
+  /** Keeps every picker's cursor inside the visible part of a scrolling grid. */
+  private followCursors(): void {
+    const last = this.cells[this.cells.length - 1];
+    if (!last) return;
+    const maxScroll = Math.max(0, last.y + 14 + 2 - GRID_BOTTOM);
+    // Follow the cursor that moved last (two cursors can be far apart).
+    this.pickers.forEach((p, i) => {
+      if (this.lastCursor[i] !== p.cursor) this.focus = i;
+      this.lastCursor[i] = p.cursor;
+    });
+    const p = this.pickers[this.focus];
+    if (p) {
+      const c = this.cells[p.cursor];
+      if (!c) return;
+      const h = c.kind === 'random' ? 14 : this.cs;
+      const head = c.row === 0 ? c.y - GRID_Y : 0;
+      if (c.y - head - this.scroll < GRID_Y) this.scroll = c.y - head - GRID_Y;
+      if (c.y + h + 2 - this.scroll > GRID_BOTTOM) this.scroll = c.y + h + 2 - GRID_BOTTOM;
+    }
+    this.scroll = Math.max(0, Math.min(maxScroll, this.scroll));
   }
 
   private cellChar(p: Picker): CompiledCharacter | null {
@@ -441,7 +482,9 @@ export class CharacterSelectScene implements Scene {
       // Mouse: hover/click cells, tabs.
       const ptr = this.app.input.pointer;
       if (p && p.phase === 'char') {
-        const i = this.cells.findIndex((c) => ptr.x >= c.x && ptr.x < c.x + CELL && ptr.y >= c.y && ptr.y < c.y + CELL);
+        const py = ptr.y + this.scroll;
+        const inGrid = ptr.y >= GRID_Y && ptr.y < GRID_BOTTOM;
+        const i = inGrid ? this.cells.findIndex((c) => ptr.x >= c.x && ptr.x < c.x + (c.kind === 'random' ? 32 : this.cs) && py >= c.y && py < c.y + (c.kind === 'random' ? 14 : this.cs)) : -1;
         if (i >= 0 && ptr.moved && i !== p.cursor) {
           p.cursor = i;
           p.awakenPreview = false;
@@ -490,13 +533,27 @@ export class CharacterSelectScene implements Scene {
     drawText(g, `${eco.balance} ${eco.currencyName}`, VW - 4, 3, { color: '#ffe066', align: 'right' });
     this.tabRects = drawTabs(g, this.tabs, this.tab, 16, GRID_X - 2 - Math.max(0, this.tabs.reduce((a, x) => a + textWidth(x.label) + 12, 0) - GRID_W - 4) / 2);
 
-    // Grid
+    // Grid (scrolls when the roster is too big even at the smallest cell size)
+    this.followCursors();
+    g.save();
+    g.beginPath();
+    g.rect(GRID_X - 12, GRID_Y - 10, GRID_W + 24, GRID_BOTTOM - GRID_Y + 10);
+    g.clip();
+    g.translate(0, -this.scroll);
     for (const h of this.headers) {
       drawText(g, h.label, GRID_X, h.y, { color: h.color });
       g.fillStyle = h.color;
       g.fillRect(GRID_X + textWidth(h.label) + 3, h.y + 3, GRID_W - textWidth(h.label) - 3, 1);
     }
     this.cells.forEach((cell, i) => this.drawCell(g, cell, i));
+    g.restore();
+    const last = this.cells[this.cells.length - 1];
+    if (last && last.y + 16 > GRID_BOTTOM) {
+      // Scroll hints
+      const can = [this.scroll > 0, last.y + 16 - this.scroll > GRID_BOTTOM];
+      if (can[0]) drawText(g, '^', GRID_X + GRID_W + 4, GRID_Y, { color: UI.accent });
+      if (can[1]) drawText(g, 'v', GRID_X + GRID_W + 4, GRID_BOTTOM - 8, { color: UI.accent });
+    }
 
     // Player panels
     if (this.pickers.length <= 2) this.pickers.forEach((p) => this.drawPanel(g, p, p.slot === 0 ? 2 : VW - 120));
@@ -568,11 +625,12 @@ export class CharacterSelectScene implements Scene {
   }
 
   private drawCell(g: CanvasRenderingContext2D, cell: Cell, i: number): void {
+    const CELL = this.cs;
     const eco = this.app.svc.economy;
     const hovered = this.pickers.filter((p) => p.cursor === i);
     if (cell.kind === 'random') {
-      panel(g, cell.x, cell.y, CELL, 14, UI.line, UI.bg2);
-      drawText(g, '?RND', cell.x + CELL / 2, cell.y + 4, { color: UI.accent, align: 'center' });
+      panel(g, cell.x, cell.y, 32, 14, UI.line, UI.bg2);
+      drawText(g, '?RND', cell.x + 16, cell.y + 4, { color: UI.accent, align: 'center' });
     } else {
       const c = cell.c!;
       const unlocked = eco.isCharacterUnlocked(c.id);
@@ -592,10 +650,16 @@ export class CharacterSelectScene implements Scene {
       const img = unlocked
         ? this.matchSprites().icon(c, { kind: 'palette', id: c.palettes[0]!.id })
         : this.matchSprites().icon(c, { kind: 'tint', color: '#2a2440', alpha: 1 });
-      if (img) g.drawImage(img, cell.x, cell.y + 1);
+      if (img) {
+        // Smaller cells show a close-up of the portrait instead of shrinking it.
+        const k = CELL - 1;
+        const sx = Math.round((img.width - CELL) / 2) + Math.round((img.width - CELL) / 4);
+        if (CELL >= img.width) g.drawImage(img, cell.x, cell.y + 1);
+        else g.drawImage(img, Math.min(img.width - CELL, sx), Math.round((img.height - k) / 3), CELL, k, cell.x, cell.y + 1, CELL, k);
+      }
       if (!unlocked) {
         lockIcon(g, cell.x + 3, cell.y + 5);
-        drawText(g, String(c.unlockCost), cell.x + CELL - 1, cell.y + CELL - 8, { color: '#ffe066', align: 'right' });
+        if (CELL >= 32) drawText(g, String(c.unlockCost), cell.x + CELL - 1, cell.y + CELL - 8, { color: '#ffe066', align: 'right' });
       }
       if (c.origin) drawText(g, '+', cell.x + 2, cell.y + CELL - 8, { color: '#ff8ad8' });
     }
@@ -605,12 +669,13 @@ export class CharacterSelectScene implements Scene {
       if (!blink) return;
       const inset = k * 2;
       const h = cell.kind === 'random' ? 14 : CELL;
+      const W = cell.kind === 'random' ? 32 : CELL;
       g.fillStyle = p.color;
-      g.fillRect(cell.x - 2 + inset, cell.y - 2 + inset, CELL + 4 - inset * 2, 1);
-      g.fillRect(cell.x - 2 + inset, cell.y + h + 1 - inset, CELL + 4 - inset * 2, 1);
+      g.fillRect(cell.x - 2 + inset, cell.y - 2 + inset, W + 4 - inset * 2, 1);
+      g.fillRect(cell.x - 2 + inset, cell.y + h + 1 - inset, W + 4 - inset * 2, 1);
       g.fillRect(cell.x - 2 + inset, cell.y - 2 + inset, 1, h + 4 - inset * 2);
-      g.fillRect(cell.x + CELL + 1 - inset, cell.y - 2 + inset, 1, h + 4 - inset * 2);
-      drawText(g, `${p.slot + 1}P`, cell.x + (k ? CELL - 10 : 0), cell.y - 9, { color: p.color });
+      g.fillRect(cell.x + W + 1 - inset, cell.y - 2 + inset, 1, h + 4 - inset * 2);
+      drawText(g, `${p.slot + 1}P`, cell.x + (k ? W - 10 : 0), cell.y - 9, { color: p.color });
     });
   }
 

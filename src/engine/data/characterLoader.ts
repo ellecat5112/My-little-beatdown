@@ -382,6 +382,7 @@ export function compileCharacter(
       superFreeze: (s.superFreeze ?? 0) | 0,
       requiresAwakening: !!s.requiresAwakening,
       cinematic: s.cinematic ?? null,
+      cineParams: s.cineParams && typeof s.cineParams === 'object' ? s.cineParams : null,
       activeStart,
       activeEnd,
     };

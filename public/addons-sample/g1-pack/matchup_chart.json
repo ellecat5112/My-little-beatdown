@@ -1,0 +1,26 @@
+{
+  "schema": "mlb.matchups/1",
+  "groups": [
+    {
+      "id": "g1",
+      "name": "G1",
+      "color": "#ff9ad8",
+      "description": "Classic Dream Valley ponies (G1 Pack)."
+    }
+  ],
+  "bonuses": {},
+  "relationships": [
+    {
+      "attacker": "g1",
+      "defender": "friends",
+      "bonus": "slight",
+      "note": "The originals know a trick or two"
+    },
+    {
+      "attacker": "unicorn",
+      "defender": "g1",
+      "bonus": "standard",
+      "note": "Modern magic has more range"
+    }
+  ]
+}

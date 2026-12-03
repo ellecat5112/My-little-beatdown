@@ -105,7 +105,7 @@ export const HEADROOM = 10;
 const opaque = (c: number) => c >>> 24 >= 16;
 
 /** Translation (dx, dy) that best maps `a`'s pixels in rows [y0, y1) onto `b`. */
-function matchOffset(a: Pix, b: Pix, y0: number, y1: number, x0 = 0, x1 = a.w): [number, number] {
+export function matchOffset(a: Pix, b: Pix, y0: number, y1: number, x0 = 0, x1 = a.w): [number, number] {
   let best: [number, number] = [0, 0];
   let bestScore = -1;
   for (let dy = -8; dy <= 8; dy++) {
@@ -130,7 +130,7 @@ function matchOffset(a: Pix, b: Pix, y0: number, y1: number, x0 = 0, x1 = a.w): 
   return best;
 }
 
-function stampOnto(p: Pix, s: Stamp, ox: number, oy: number, scale = 1): void {
+export function stampOnto(p: Pix, s: Stamp, ox: number, oy: number, scale = 1): void {
   s.rows.forEach((row, r) => {
     [...row].forEach((ch, c) => {
       if (ch === '.') return;
@@ -148,7 +148,7 @@ function stampOnto(p: Pix, s: Stamp, ox: number, oy: number, scale = 1): void {
 }
 
 /** Paint the old cutie mark over with the surrounding coat colour. */
-function clearMark(p: Pix, rect: [number, number, number, number], dx: number, dy: number, top: number): void {
+export function clearMark(p: Pix, rect: [number, number, number, number], dx: number, dy: number, top: number): void {
   const [x0, y0, x1, y1] = [rect[0] + dx, rect[1] + dy + top, rect[2] + dx, rect[3] + dy + top];
   // Colours common on the body outside the rect are coat / shading / outline: keep those.
   const counts = new Map<number, number>();

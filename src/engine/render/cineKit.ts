@@ -25,6 +25,12 @@ export interface CineEnv {
   frameIndex: number;
   /** True exactly once when `t` reaches `n` (for one-shot particles and shakes). */
   at(n: number): boolean;
+  /** Settings from the state's `cineParams` (cutscene templates), or {}. */
+  params: Record<string, unknown>;
+  /** How long the victim is held (the state's throw holdFrames), for templates that scale to it. */
+  hold: number;
+  /** The attacker's current palette id. */
+  palette: string;
   /** Horn tip in stage px. */
   horn(): [number, number];
   /** Current frame's hit boxes in stage px, facing applied: [x0, y0, x1, y1]. */

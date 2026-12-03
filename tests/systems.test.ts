@@ -177,8 +177,10 @@ describe('addons', () => {
     expect(hooks.count('sim.modifyDamage')).toBe(1);
     expect(hooks.simFingerprint()).toBe('winter-frost-pack');
     expect(records.find((r) => r.folder === 'broken')!.status).toBe('error');
+    expect(records.find((r) => r.id === 'g1-pack')!.status).toBe('loaded');
+    expect(reg.characters.has('firefly')).toBe(true);
     const disabled = new AddonLoader(await loadRegistry(), new HookRegistry(), fsFetch, async () => ({}), () => {});
-    expect((await disabled.loadAll(listings, new Set(['winter-frost-pack'])))[0]!.status).toBe('disabled');
+    expect((await disabled.loadAll(listings, new Set(['winter-frost-pack']))).find((r) => r.id === 'winter-frost-pack')!.status).toBe('disabled');
   });
 });
 
