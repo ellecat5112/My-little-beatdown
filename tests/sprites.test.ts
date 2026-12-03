@@ -104,3 +104,59 @@ describe('sheet characters', () => {
     expect(checked).toBeGreaterThan(50);
   });
 });
+
+describe('baked pose frames', () => {
+  it('replace the derived poses, keep per-character recipes and skip non-ponies', async () => {
+    const r = await registry();
+    const atlas = r.atlases.get('equestria')!;
+    const sh = sheet();
+    const sprites = new SheetSprites((id) => (id === 'equestria' ? { json: atlas, pixels: sh } : undefined));
+    const twi = r.characters.get('twilight')!;
+    // The baked cell wins over the template recipe...
+    const jab = sprites.pix(twi, 'jab1')!;
+    const cell = cutCell(sh, atlas.cells['twilight.pose.jab1']!);
+    expect([...jab.data]).toEqual([...cell.data]);
+    // ...and the recipe's glow is still layered on top of a baked cast pose.
+    const cast = sprites.pix(twi, 'cast1')!;
+    const bare = cutCell(sh, atlas.cells['twilight.pose.cast1']!);
+    expect(cast.w * cast.h).toBeGreaterThanOrEqual(bare.w * bare.h);
+    expect([...cast.data]).not.toEqual([...bare.data]);
+    // Dash flies with her own jump frames; Spike is a dragon and keeps his recipes.
+    expect(atlas.cells['dash.pose.jump']).toBeUndefined();
+    expect(Object.keys(atlas.cells).some((k) => k.startsWith('spike.pose.'))).toBe(false);
+    // Every pony on the sheet has its baked attacks, below the hand-made art.
+    for (const p of ['twilight', 'dash', 'pinkie', 'applejack', 'rarity', 'fluttershy', 'goldoc', 'moonoc']) {
+      for (const pose of ['jab1', 'strike1', 'buck1', 'crkick', 'knockdown']) {
+        const c = atlas.cells[`${p}.pose.${pose}`];
+        expect(c, `${p}.pose.${pose}`).toBeDefined();
+        expect(c!.rect[1]).toBeGreaterThanOrEqual(atlas.generatedFrom!);
+      }
+    }
+  });
+});
+
+describe('variant pony sprites', () => {
+  it('have their own frames, poses and emblems instead of a plain recolour', async () => {
+    const r = await registry();
+    const atlas = r.atlases.get('equestria')!;
+    const sh = sheet();
+    const sprites = new SheetSprites((id) => (id === 'equestria' ? { json: atlas, pixels: sh } : undefined));
+    const bases: Record<string, string> = { starlight: 'twilight', trixie: 'moonoc', lightningdust: 'dash', derpy: 'goldoc', pipp: 'fluttershy', izzy: 'rarity' };
+    for (const [id, base] of Object.entries(bases)) {
+      const c = r.characters.get(id)!;
+      expect(c.sprite.type === 'sheet' && c.sprite.prefix, id).toBe(`${id}.`);
+      for (const cell of ['stand', 'walk1', 'walk2', 'pose.jab1', 'pose.buck1', 'pose.knockdown']) {
+        const k = atlas.cells[`${id}.${cell}`];
+        expect(k, `${id}.${cell}`).toBeDefined();
+        expect(k!.rect[1]).toBeGreaterThanOrEqual(atlas.generatedFrom!);
+      }
+      const mine = cutCell(sh, atlas.cells[`${id}.stand`]!);
+      const theirs = cutCell(sh, atlas.cells[`${base}.stand`]!);
+      expect(mine.h, `${id} gets headroom for hats`).toBeGreaterThan(theirs.h);
+      // The idle frame resolves to the variant's own art.
+      const idle = sprites.pix(c, 'stand')!;
+      expect([...idle.data]).toEqual([...mine.data]);
+      if (id !== 'trixie') expect(atlas.cells[`${id}.mark`], `${id}.mark`).toBeDefined();
+    }
+  });
+});

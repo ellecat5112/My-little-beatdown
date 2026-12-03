@@ -12,6 +12,7 @@
   "lockedByDefault": true,
   "unlockCost": 1800,
   "stats": { "maxHp": 860, "walkSpeed": 1.9, "dashSpeed": 5 },
+  "sprite": {"type": "sheet", "atlas": "equestria", "prefix": "lightningdust.", "emblem": "lightningdust.mark", "cells": {"tank": "dash.tank"}},
   "palettes": [
     {
       "id": "default",

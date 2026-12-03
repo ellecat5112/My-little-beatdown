@@ -13,6 +13,7 @@
   "unlockCost": 2000,
   "radar": { "power": 2, "speed": 4, "range": 4, "defense": 3, "technique": 4 },
   "stats": { "walkSpeed": 1.5 },
+  "sprite": {"type": "sheet", "atlas": "equestria", "prefix": "pipp.", "emblem": "pipp.mark", "cells": {"angel0": "fluttershy.angel0", "angel1": "fluttershy.angel1"}},
   "palettes": [
     {
       "id": "default",

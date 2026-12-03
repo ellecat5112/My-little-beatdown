@@ -11,6 +11,13 @@
  *       Render every pose a character uses (cells + derived poses) into a
  *       labelled contact sheet with pivots and the ground line marked.
  *       Default: every sheet character, written to sprite-preview.png.
+ *   bake [--only prefix,prefix]
+ *       Regenerate everything below the hand-made art (`generatedFrom`):
+ *        - the variant ponies' frames and emblems (scripts/lib/variantArt.ts),
+ *        - the limb-posed fighting frames (scripts/lib/poses.ts) of every pony
+ *          with the pose rig (scripts/lib/poseRig.ts), as `<prefix>pose.<name>`.
+ *       The art above `generatedFrom` is never touched. A character that
+ *       defines (or inherits) its own recipe for a pose keeps it.
  */
 import { readFileSync, writeFileSync } from 'fs';
 import { dirname, join, resolve } from 'path';
@@ -19,6 +26,12 @@ import { GLYPHS } from '../src/engine/render/font';
 import { SheetSprites } from '../src/engine/render/sheetSprites';
 import { colorMap, cutCell, opaqueBounds, recolor, type Pix, type SheetPixels } from '../src/engine/render/spriteForge';
 import { decodePng, encodePng } from './lib/png';
+import { buildRig, renderPose } from './lib/poseRig';
+import { POSES } from './lib/poses';
+import { VARIANTS, variantEmblem, variantFrame } from './lib/variantArt';
+import { readdirSync } from 'fs';
+import { trim } from '../src/engine/render/spriteForge';
+import type { AtlasJson, CharacterJson, SheetSpriteJson } from '../src/engine/data/schema';
 
 const ROOT = resolve(__dirname, '..');
 const PUBLIC = join(ROOT, 'public');
@@ -177,11 +190,119 @@ async function preview(args: string[]): Promise<void> {
   console.log(`wrote ${out} (${chars.length} characters)`);
 }
 
+/** The atlas layout used in the repo: one cell per line. */
+function formatAtlas(a: AtlasJson): string {
+  const { cells, ...head } = a;
+  const top = Object.entries(head).map(([k, v]) => ` ${JSON.stringify(k)}: ${JSON.stringify(v).replace(/,/g, ", ")}`);
+  const lines = Object.entries(cells).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v).replace(/,/g, ', ').replace(/:/g, ': ').replace(/^\{/, '{ ').replace(/\}$/, ' }')}`);
+  return `{\n${top.join(',\n')},\n "cells": {\n${lines.join(',\n')}\n }\n}\n`;
+}
+
+/** Sprite prefixes the rig cannot pose (not a four-legged pony). */
+const NOT_PONIES = new Set(['spike.']);
+
+function bake(args: string[]): void {
+  const only = flag(args, 'only', '').split(',').filter(Boolean);
+  const atlasPath = join(PUBLIC, 'assets/sprites/equestria.atlas.json');
+  const atlas = JSON.parse(readFileSync(atlasPath, 'utf8')) as AtlasJson;
+  const sheetPath = join(dirname(atlasPath), atlas.image);
+  const full = loadSheet(sheetPath);
+  const srcH = atlas.generatedFrom ?? full.h;
+  const src: SheetPixels = { w: full.w, h: srcH, data: full.data.subarray(0, full.w * srcH) };
+  // Start from the hand-made art only: drop everything generated last time.
+  const variantIds = new Set(VARIANTS.map((v) => v.id + '.'));
+  for (const k of Object.keys(atlas.cells)) {
+    if (k.includes('.pose.') || variantIds.has(k.slice(0, k.indexOf('.') + 1))) delete atlas.cells[k];
+  }
+  const generated = new Map<string, Pix>();
+  const pixOf = (cell: string): Pix | null => generated.get(cell) ?? (atlas.cells[cell] ? cutCell(src, atlas.cells[cell]!) : null);
+
+  // 1. Variant ponies: their own frames and emblems.
+  for (const v of VARIANTS) {
+    const stand = pixOf(`${v.base}.stand`);
+    if (!stand) throw new Error(`variant ${v.id}: no ${v.base}.stand cell`);
+    for (const f of v.frames) {
+      const base = pixOf(`${v.base}.${f}`);
+      if (!base) throw new Error(`variant ${v.id}: no ${v.base}.${f} cell`);
+      generated.set(`${v.id}.${f}`, variantFrame(v, stand, base));
+    }
+    const tile = pixOf(`${v.base}.mark`);
+    if (v.emblem && tile) generated.set(`${v.id}.mark`, variantEmblem(tile, v.emblem));
+  }
+
+  // 2. Limb-posed fighting frames for every pony (variants included).
+  const charDir = join(PUBLIC, 'assets/characters');
+  const template = JSON.parse(readFileSync(join(charDir, '_templates/base_pony.json'), 'utf8')) as CharacterJson;
+  const tSprite = template.sprite as SheetSpriteJson;
+  const chars = new Map(readdirSync(charDir).filter((f) => f.endsWith('.json')).map((f) => {
+    const c = JSON.parse(readFileSync(join(charDir, f), 'utf8')) as CharacterJson;
+    return [c.id, c] as const;
+  }));
+  /** Recipes a character defines itself or inherits from a parent character (not the template). */
+  const ownRecipes = (c: CharacterJson | undefined, seen = 0): string[] =>
+    !c || seen > 8 ? [] : [...Object.keys((c.sprite as SheetSpriteJson | undefined)?.derive ?? {}), ...ownRecipes(c.extends ? chars.get(c.extends) : undefined, seen + 1)];
+  const inheritedAnchors = (c: CharacterJson | undefined, seen = 0): SheetSpriteJson['anchors'] =>
+    !c || seen > 8 ? {} : { ...inheritedAnchors(c.extends ? chars.get(c.extends) : undefined, seen + 1), ...(c.sprite as SheetSpriteJson | undefined)?.anchors };
+  const owners = new Map<string, CharacterJson[]>();
+  for (const c of chars.values()) {
+    const sp = c.sprite as SheetSpriteJson | undefined;
+    if (sp?.prefix) owners.set(sp.prefix, [...(owners.get(sp.prefix) ?? []), c]);
+  }
+  const frames: Array<{ name: string; pix: Pix }> = [...generated].map(([name, pix]) => ({ name, pix }));
+  for (const [prefix, list] of owners) {
+    if (NOT_PONIES.has(prefix) || (only.length && !only.includes(prefix.replace(/\.$/, '')))) continue;
+    const stand = pixOf(prefix + 'stand');
+    if (!stand) continue;
+    const anchors = { ...tSprite.anchors, ...inheritedAnchors(list[0]) };
+    const rig = buildRig(stand, { legLine: anchors.legLine ?? -12, front: anchors.front ?? 6, rear: anchors.rear ?? -6 });
+    const own = new Set(list.flatMap((c) => ownRecipes(c)));
+    let n = 0;
+    for (const [pose, spec] of Object.entries(POSES)) {
+      if (own.has(pose) || !tSprite.derive?.[pose]) continue;
+      frames.push({ name: `${prefix}pose.${pose}`, pix: trim(renderPose(rig, spec)) });
+      n++;
+    }
+    const kept = [...own].filter((k) => POSES[k]);
+    console.log(`${prefix.padEnd(15)} ${n} poses${kept.length ? ` (keeps its own: ${kept.join(', ')})` : ''}`);
+  }
+
+  // 3. Shelf-pack below the art.
+  const W = Math.max(full.w, 768);
+  let x = 0;
+  let y = srcH + 1;
+  let rowH = 0;
+  const placed: Array<{ name: string; pix: Pix; x: number; y: number }> = [];
+  for (const f of frames) {
+    if (x + f.pix.w > W) {
+      x = 0;
+      y += rowH + 1;
+      rowH = 0;
+    }
+    placed.push({ ...f, x, y });
+    x += f.pix.w + 1;
+    rowH = Math.max(rowH, f.pix.h);
+  }
+  const H = frames.length ? y + rowH : srcH;
+  const out = { width: W, height: H, data: new Uint8Array(W * H * 4) };
+  const view = new Uint32Array(out.data.buffer);
+  for (let r = 0; r < srcH; r++) view.set(src.data.subarray(r * src.w, (r + 1) * src.w), r * W);
+  for (const p of placed) {
+    for (let r = 0; r < p.pix.h; r++) view.set(p.pix.data.subarray(r * p.pix.w, (r + 1) * p.pix.w), (p.y + r) * W + p.x);
+    atlas.cells[p.name] = { rect: [p.x, p.y, p.pix.w, p.pix.h], pivot: p.name.endsWith('.mark') ? 'center' : [p.pix.px, p.pix.py] };
+  }
+  atlas.size = [W, H];
+  atlas.generatedFrom = srcH;
+  writeFileSync(sheetPath, encodePng(out));
+  writeFileSync(atlasPath, formatAtlas(atlas));
+  console.log(`generated ${generated.size} variant frames and ${frames.length - generated.size} poses into ${atlas.image} (${W}x${H}, generated from row ${srcH})`);
+}
+
 const [cmd, ...rest] = process.argv.slice(2);
 if (cmd === 'grid') grid(rest);
 else if (cmd === 'anchors') anchors(rest);
 else if (cmd === 'preview') void preview(rest);
+else if (cmd === 'bake') bake(rest);
 else {
-  console.log('usage: npm run sprites -- grid <sheet.png> | anchors <sheet.png> <col> <row> | preview [ids] [--out f.png]');
+  console.log('usage: npm run sprites -- grid <sheet.png> | anchors <sheet.png> <col> <row> | preview [ids] [--out f.png] | bake [--only prefixes]');
   void dirname;
 }

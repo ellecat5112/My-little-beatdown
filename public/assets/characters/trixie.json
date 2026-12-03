@@ -12,6 +12,7 @@
   "lockedByDefault": true,
   "unlockCost": 1200,
   "stats": { "attack": 1.05, "defense": 1.05 },
+  "sprite": {"type": "sheet", "atlas": "equestria", "prefix": "trixie.", "emblem": "moonoc.mark", "cells": {"crescent": "moonoc.crescent"}},
   "palettes": [
     {
       "id": "default",

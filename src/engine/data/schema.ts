@@ -112,6 +112,12 @@ export interface AtlasJson {
   /** Size of the image (checked by the validator). */
   size?: [number, number];
   cells: Record<string, AtlasCellJson>;
+  /**
+   * First image row of generated art (variant pony frames and the
+   * `<prefix>pose.<name>` cells). Everything from here down is rebuilt by
+   * `npm run sprites -- bake`.
+   */
+  generatedFrom?: number;
 }
 
 export interface PaletteJson {

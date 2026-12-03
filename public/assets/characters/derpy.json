@@ -13,6 +13,7 @@
   "unlockCost": 1000,
   "radar": { "power": 3, "speed": 3, "range": 3, "defense": 4, "technique": 2 },
   "stats": { "maxHp": 1040 },
+  "sprite": {"type": "sheet", "atlas": "equestria", "prefix": "derpy.", "emblem": "derpy.mark"},
   "palettes": [
     {
       "id": "default",

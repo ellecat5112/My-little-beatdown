@@ -12,6 +12,7 @@
   "lockedByDefault": true,
   "unlockCost": 2000,
   "stats": { "walkSpeed": 1.55 },
+  "sprite": {"type": "sheet", "atlas": "equestria", "prefix": "izzy.", "emblem": "izzy.mark", "cells": {"gem0": "rarity.gem0", "gem1": "rarity.gem1", "gem2": "rarity.gem2"}},
   "palettes": [
     {
       "id": "default",

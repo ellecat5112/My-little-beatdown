@@ -13,6 +13,7 @@
   "unlockCost": 1500,
   "radar": { "power": 4, "speed": 3, "range": 5, "defense": 2, "technique": 3 },
   "stats": { "attack": 1.05 },
+  "sprite": {"type": "sheet", "atlas": "equestria", "prefix": "starlight.", "emblem": "starlight.mark", "cells": {"bolt0": "twilight.bolt0", "bolt1": "twilight.bolt1", "bolt2": "twilight.bolt2", "magic": "twilight.magic", "owl": "twilight.owl"}},
   "palettes": [
     {
       "id": "default",

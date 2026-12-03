@@ -3,6 +3,8 @@
  * SpriteBank, the sprite tool and the tests all use it).
  *
  * Lookup order for a sprite name S of a character:
+ *   0. `<prefix>pose.S`  a baked, limb-posed frame (`npm run sprites -- bake`),
+ *                         with the effect ops of `derive[S]` applied on top
  *   1. `derive[S]`       a recipe applied to another sprite (recursively resolved)
  *   2. `cells[S]`        an alias to an atlas cell ("stand" -> "<prefix>stand",
  *                         a name containing "." is used as is)
@@ -54,7 +56,14 @@ export class SheetSprites {
     const src = this.atlas(s.atlas);
     if (depth > 12) return null;
     const recipe = s.derive?.[name];
-    if (recipe && recipe.from !== name) {
+    // 0. A baked limb-posed frame replaces the recipe; the recipe's effects
+    //    (glows, tints, overlays) still apply on top of it.
+    const baked = s.prefix && src?.pixels ? src.json.cells[`${s.prefix}pose.${name}`] : undefined;
+    if (baked && src?.pixels) {
+      out = cutCell(src.pixels, baked);
+      const fx = (recipe?.ops ?? []).filter((o) => o.op === 'glow' || o.op === 'tint' || o.op === 'overlay');
+      if (fx.length) out = forge(out, fx, { anchors: s.anchors ?? {}, resolve: (n) => this.pix(c, n, depth + 1) });
+    } else if (recipe && recipe.from !== name) {
       const base = this.pix(c, recipe.from, depth + 1);
       if (base) out = forge(base, recipe.ops ?? [], { anchors: s.anchors ?? {}, resolve: (n) => this.pix(c, n, depth + 1) });
     } else if (src?.pixels) {
