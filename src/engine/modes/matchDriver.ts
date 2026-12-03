@@ -71,7 +71,7 @@ function applyModifiers(ctx: MatchContext, w: WorldState, mods: MatchModifiers |
 export function initialWorld(ctx: MatchContext, mods?: MatchModifiers, training = false): WorldState {
   const w = createWorld(ctx);
   if (training) {
-    w.training = { enabled: true, infiniteHp: true, infiniteMeter: false, dummyBlock: 0, dummyStance: 0, noTimer: true };
+    w.training = { enabled: true, infiniteHp: true, infiniteMeter: true, dummyBlock: 0, dummyStance: 0, noTimer: true };
   }
   // createWorld() already started round 1.
   applyModifiers(ctx, w, mods);

@@ -23,7 +23,7 @@ import { drawText, textWidth } from '../../engine/render/font';
 import { MatchRenderer } from '../../engine/render/matchRenderer';
 import { VH, VW } from '../../engine/render/screen';
 import { VfxManager } from '../../engine/render/vfx';
-import { PHASE, type MatchContext, type SimEvent } from '../../engine/sim/types';
+import { MOVE_KIND, PHASE, type MatchContext, type SimEvent } from '../../engine/sim/types';
 import type { App, Scene } from '../app';
 import { Announcer } from '../announcer';
 import { cycle, panel, UI, type MenuItem } from '../ui/widgets';
@@ -560,9 +560,13 @@ export class MatchScene implements Scene {
       for (const cmd of ordered) {
         const st = c.states[cmd.state - 100];
         if (!st || (st.kind === 0 && !cmd.chainOnly)) continue;
+        // A super's plain-S shortcut is listed with its motion ("236S or S").
+        const shortcut = (k: (typeof c.commands)[number]) => k.motion.length === 0 && !k.held && st.kind === MOVE_KIND.super;
+        if (shortcut(cmd) && c.commands.some((k) => k !== cmd && k.state === cmd.state && k.motion.length > 0)) continue;
+        const alt = c.commands.find((k) => k !== cmd && k.state === cmd.state && shortcut(k));
         items.push({
           label: cmd.name,
-          value: () => route(cmd),
+          value: () => (alt ? `${route(cmd)} or ${plain(alt)}` : route(cmd)),
           help: cmd.chainOnly ? 'Target combo: press in sequence on hit or block' : cmd.requiresAwakening ? 'Awakening only' : undefined,
         });
       }

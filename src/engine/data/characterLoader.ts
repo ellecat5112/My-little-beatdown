@@ -5,6 +5,7 @@
  * normals and boxes so individual characters only describe what is unique.
  */
 import { toFP, toPermille } from '../core/fixed';
+import { BUTTON_LETTERS } from '../core/input';
 import { parseCommandInput } from '../sim/commands';
 import type {
   AnimJson, BoxJson, CharacterJson, CharacterTemplateJson, HitJson, MoveStateJson, ProjectileJson, SheetSpriteJson, StatsJson,
@@ -428,6 +429,15 @@ export function compileCharacter(
       directional: parsed.directional,
       chainOnly: !!c.chainOnly,
     };
+  });
+  // Super shortcut: a plain press of S (any direction) also fires each ground
+  // super whose input is a motion + S (e.g. 236S). It is tried after every
+  // motion command, so the full motion still wins wherever the two overlap.
+  const sButton = BUTTON_LETTERS.S!;
+  def.commands.forEach((d, i) => {
+    const c = commands[i]!;
+    if (def.states[d.state]!.kind !== 'super' || c.air || c.chainOnly || c.charge || c.held || c.buttons !== sButton || c.motion.length < 2) return;
+    commands.push({ ...c, motion: [], priority: KIND_PRIORITY.super! * 100 - 90 });
   });
   // Chain-only follow-ups nothing chains into (e.g. a parent's target combo
   // that a variant replaced) are unreachable: drop them.

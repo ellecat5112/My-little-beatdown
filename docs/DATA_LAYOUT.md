@@ -174,6 +174,7 @@ bake so the generated copy is skipped or overwritten.
 - `invuln`: an inclusive range of frames.
 - `armorHits`, `superFreeze` and `afterimage` are self-explanatory.
 - `requiresAwakening`: the move only works while awakened.
+- Supers whose input is a ground motion + `S` (such as `236S`) also fire from a plain `S` press in any direction; the full motion is tried first. Without enough meter the press shows "NEED MAGIC!" instead. Training mode keeps meters full.
 - `throw`: `{ techWindow, damage, launch?, holdFrames?, direction?, hold?, anyState?, onGrab? }`.
   `hold: "inPlace"` leaves the victim where they stood, `anyState` also grabs
   victims in hitstun or blockstun, and `onGrab` switches the thrower to a

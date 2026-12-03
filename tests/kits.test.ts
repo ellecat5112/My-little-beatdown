@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { IN_DOWN, IN_HEAVY, IN_LIGHT, IN_MEDIUM, IN_RIGHT, IN_SPECIAL } from '../src/engine/core/input';
 import { createWorld, step } from '../src/engine/sim/simulate';
-import { CS, MOVE_BASE, PHASE, type MatchContext, type WorldState } from '../src/engine/sim/types';
+import { CS, MOVE_BASE, MOVE_KIND, PHASE, type MatchContext, type WorldState } from '../src/engine/sim/types';
 import { loadRegistry, makeCtx } from './helpers';
 
 const PX = 256;
@@ -148,5 +148,47 @@ describe('personal target combos', () => {
       }
       expect(seen, `${id}: ${route.map((r) => r.name).join(' > ')}`).toContain(fin.state);
     }
+  });
+});
+
+describe('supers on the S button', () => {
+  const ROSTER = ['twilight', 'applejack', 'dash', 'fluttershy', 'pinkie', 'rarity', 'spike', 'crescent', 'honeybolt', 'trixie', 'derpy', 'lightningdust', 'pipp', 'izzy', 'starlight'];
+
+  it.each(ROSTER)('%s: a plain S press fires the super with 1 bar, and says NEED MAGIC without', async (id) => {
+    for (const meter of [1000, 0]) {
+      const { ctx, w } = await match(id);
+      const me = w.fighters[0]!;
+      me.res[0] = meter;
+      const texts: string[] = [];
+      const kinds = new Set<number>();
+      for (const input of [IN_SPECIAL, 0, 0, 0, 0, 0]) {
+        step(ctx, w, [input, 0]);
+        for (const e of w.events) if (e.kind === 'text' && e.entity === 0) texts.push(e.id);
+        if (me.state >= MOVE_BASE) kinds.add(ctx.chars[0]!.states[me.state - MOVE_BASE]!.kind);
+      }
+      if (meter) {
+        expect(kinds.has(MOVE_KIND.super), id).toBe(true);
+        expect(me.res[0]).toBe(0);
+      } else {
+        expect(kinds.size, id).toBe(0);
+        expect(texts.filter((t) => t === 'nometer')).toHaveLength(1);
+      }
+    }
+  });
+
+  it('the full motion still works and is preferred (236S)', async () => {
+    const { ctx, w } = await match('twilight');
+    w.fighters[0]!.res[0] = 1000;
+    play(ctx, w, QCF(IN_SPECIAL));
+    expect(stateName(ctx, w, 0)).toBe('tw_blast');
+  });
+
+  it('plain S in Awakening is Entrance Exam for Twilight', async () => {
+    const { ctx, w } = await match('twilight');
+    const tw = w.fighters[0]!;
+    tw.res[0] = 3000;
+    tw.awakened = 600;
+    play(ctx, w, [IN_SPECIAL]);
+    expect(stateName(ctx, w, 0)).toBe('tw_spike');
   });
 });

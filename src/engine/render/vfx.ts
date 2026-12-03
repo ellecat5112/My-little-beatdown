@@ -47,6 +47,7 @@ const TEXTS: Record<string, [string, string]> = {
   tech: ['TECH!', '#9af0ff'],
   parry: ['PARRY!', '#7ee0ff'],
   cancel: ['', '#fff'],
+  nometer: ['NEED MAGIC!', '#ff8ad8'],
 };
 
 export class VfxManager {

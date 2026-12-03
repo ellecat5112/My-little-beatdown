@@ -67,6 +67,7 @@ const SYNTH: Record<string, Tone[]> = {
   parry: [{ wave: 'triangle', f0: 1760, dur: 0.12, vol: 0.4 }, { wave: 'triangle', f0: 2637, dur: 0.18, vol: 0.3, delay: 0.04 }],
   armor: [{ wave: 'square', f0: 140, dur: 0.1, vol: 0.35 }, { wave: 'noise', f0: 1, dur: 0.08, vol: 0.3, cutoff: 1500 }],
   whiff: [{ wave: 'noise', f0: 1, dur: 0.07, vol: 0.25, cutoff: 2500 }],
+  nometer: [{ wave: 'square', f0: 180, dur: 0.07, vol: 0.2 }, { wave: 'square', f0: 140, dur: 0.1, vol: 0.2, delay: 0.08 }],
   dash: [{ wave: 'noise', f0: 1, dur: 0.1, vol: 0.25, cutoff: 3000 }],
   hover: [{ wave: 'triangle', f0: 300, f1: 500, dur: 0.12, vol: 0.15 }],
   jump: [{ wave: 'square', f0: 220, f1: 440, dur: 0.08, vol: 0.18 }],

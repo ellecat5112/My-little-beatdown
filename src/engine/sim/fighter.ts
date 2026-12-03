@@ -181,6 +181,7 @@ function canAfford(f: FighterState, sd: CState): boolean {
  */
 function tryCommands(ctx: MatchContext, w: WorldState, f: FighterState, air: boolean, levels: number, explicit: number[], from: CState | null): boolean {
   const c = charOf(ctx, f);
+  let broke: { cmd: CCommand; age: number } | null = null;
   for (const cmd of c.commands) {
     if (cmd.air !== air) continue;
     if (cmd.requiresAwakening && f.awakened === 0) continue;
@@ -195,9 +196,12 @@ function tryCommands(ctx: MatchContext, w: WorldState, f: FighterState, air: boo
       // Cancel routing never goes "down" a level (special -> normal) unless chained.
       if (lvl < cancelLevelOf(from.kind) && !explicit.includes(cmd.state)) continue;
     }
-    if (!canAfford(f, sd)) continue;
     const age = matchCommand(f, cmd);
     if (age < 0) continue;
+    if (!canAfford(f, sd)) {
+      if (c.resources[sd.costRes]?.kind === 'meter') broke ??= { cmd, age };
+      continue;
+    }
     consumePress(f, cmd, age);
     let target = cmd.state;
     const aw = c.awakening;
@@ -208,6 +212,12 @@ function tryCommands(ctx: MatchContext, w: WorldState, f: FighterState, air: boo
     if (from && from.kind !== MOVE_KIND.normal) emit(w, 'text', 'cancel', f.slot, f.x, f.y);
     setState(ctx, w, f, target);
     return true;
+  }
+  // The input was right but the meter is short: say so (once per press).
+  if (broke) {
+    consumePress(f, broke.cmd, broke.age);
+    emit(w, 'text', 'nometer', f.slot, f.x, f.y);
+    emit(w, 'sfx', 'nometer', f.slot, f.x, f.y);
   }
   return false;
 }
