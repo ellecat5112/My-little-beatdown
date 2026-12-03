@@ -1,0 +1,310 @@
+/**
+ * Main menu + mode launchers (versus variants, training, arcade, story,
+ * rollback/latency tester). Each launcher builds the character select and
+ * hands the result to the GameModeController via a FlowRunner.
+ */
+import type { TrackId } from '../../engine/audio/audioManager';
+import type { PlayerSource } from '../../engine/modes/matchDriver';
+import { LATENCY_PRESETS } from '../../engine/net/transport';
+import { drawText, wrapText } from '../../engine/render/font';
+import { VH, VW } from '../../engine/render/screen';
+import type { App, Scene } from '../app';
+import { FlowRunner } from '../flow';
+import { backdrop, hint, MenuList, panel, UI, type MenuItem } from '../ui/widgets';
+import { CharacterSelectScene, type PickResult } from './characterSelect';
+import { AchievementsScene, AddonsScene, EventsScene, ReplaysScene } from './infoScenes';
+import { MenuScene } from './menuScene';
+import { StageSelectScene } from './stageSelect';
+
+type VersusKind = 'pvp' | 'pvc' | 'cvc' | 'training' | 'netTest';
+
+interface NetOptions {
+  latency: number;
+  inputDelay: number;
+  p2Local: boolean;
+}
+
+function sourcesFor(app: App, kind: VersusKind, net?: NetOptions): [PlayerSource, PlayerSource] {
+  const diff = app.svc.settings.settings.gameplay.cpuDifficulty;
+  switch (kind) {
+    case 'pvp':
+      return [{ kind: 'local', device: 0 }, { kind: 'local', device: 1 }];
+    case 'pvc':
+      return [{ kind: 'local', device: 0 }, { kind: 'cpu', difficulty: diff }];
+    case 'cvc':
+      return [{ kind: 'cpu', difficulty: diff }, { kind: 'cpu', difficulty: diff }];
+    case 'training':
+      return [{ kind: 'local', device: 0 }, { kind: 'dummy' }];
+    case 'netTest':
+      return [{ kind: 'local', device: 0 }, net?.p2Local ? { kind: 'local', device: 1 } : { kind: 'cpu', difficulty: diff }];
+  }
+}
+
+/** Character select -> stage select -> match flow for 2-slot modes. */
+export function launchVersus(app: App, kind: VersusKind, net?: NetOptions): void {
+  const sources = sourcesFor(app, kind, net);
+  const twoLocal = sources[0].kind === 'local' && sources[1].kind === 'local';
+  const labels: Record<VersusKind, string> = { pvp: 'P1 VS P2', pvc: 'P1 VS CPU', cvc: 'CPU VS CPU', training: 'TRAINING', netTest: 'ROLLBACK TEST' };
+  let css: CharacterSelectScene;
+  const makeCss = (): CharacterSelectScene =>
+    new CharacterSelectScene(app, {
+      slots: 2,
+      controllers: twoLocal ? [0, 1] : [0, 0],
+      simultaneous: twoLocal,
+      slotLabels: sources.map((s) => (s.kind === 'cpu' ? 'CPU' : s.kind === 'dummy' ? 'DUMMY' : 'PLAYER')),
+      modeLabel: labels[kind],
+      onDone: (pick) => pickStage(pick),
+      onCancel: () => app.pop(),
+    });
+  const reselect = () => {
+    if (app.contains(css)) app.popTo((s) => s === css);
+    css = makeCss();
+    app.replace(css);
+  };
+  const flow = new FlowRunner(app, { home: reselect, reselect });
+  const pickStage = (pick: PickResult) => {
+    const stage = new StageSelectScene(
+      app,
+      (stageId) => {
+        const gp = app.svc.settings.settings.gameplay;
+        const mode = kind === 'training' ? 'training' : kind === 'netTest' ? 'netTest' : 'versus';
+        flow.run(
+          app.modes.startVersus(
+            {
+              characters: [pick.characters[0]!, pick.characters[1]!],
+              palettes: [pick.palettes[0]!, pick.palettes[1]!],
+              stage: stageId,
+              sources,
+              roundsToWin: gp.roundsToWin,
+              roundSeconds: gp.roundSeconds,
+              competitive: gp.competitive,
+              seed: (Date.now() ^ 0x5bd1e995) & 0x7fffffff,
+            },
+            mode,
+            net ? { latency: LATENCY_PRESETS[net.latency]!.profile, inputDelay: net.inputDelay } : {},
+          ),
+        );
+      },
+      () => app.pop(),
+    );
+    app.push(stage);
+  };
+  css = makeCss();
+  app.push(css);
+}
+
+function launchArcade(app: App): void {
+  const ladders = [...app.svc.registry.arcadeLadders.values()];
+  const items: MenuItem[] = ladders.map((l) => ({
+    label: l.name,
+    value: () => `${l.stages.length} fights`,
+    help: () => `${l.description ?? ''} Clears: ${app.svc.economy.profile.arcade[l.id]?.clears ?? 0}`,
+    onConfirm: () => {
+      const css = new CharacterSelectScene(app, {
+        slots: 1,
+        controllers: [0],
+        simultaneous: false,
+        slotLabels: ['PLAYER'],
+        modeLabel: `ARCADE: ${l.name.toUpperCase()}`,
+        onDone: (pick) => {
+          const flow = new FlowRunner(app, {
+            home: () => {
+              if (app.contains(css)) app.popTo((s) => s === css);
+              app.pop();
+            },
+          });
+          flow.run(app.modes.startArcade(l.id, pick.characters[0]!, pick.palettes[0]!));
+        },
+        onCancel: () => app.pop(),
+      });
+      app.push(css);
+    },
+  }));
+  if (!items.length) items.push({ label: 'No arcade ladders installed', header: true });
+  app.push(new MenuScene(app, { title: 'ARCADE', subtitle: 'arcade_ladders.json (+ add-on ladders)', items, music: 'menu' }));
+}
+
+function launchStory(app: App): void {
+  const reg = app.svc.registry;
+  const eco = app.svc.economy;
+  let menu: MenuScene;
+  const items = (): MenuItem[] => {
+    const avail = new Set(app.modes.storyAvailable());
+    const done = new Set(eco.profile.story.completed);
+    return [...reg.storyChapters.values()].map((ch) => ({
+      label: ch.title,
+      color: done.has(ch.id) ? UI.good : avail.has(ch.id) ? UI.text : '#5a5478',
+      value: () => (done.has(ch.id) ? 'CLEAR' : avail.has(ch.id) ? 'NEW' : 'LOCKED'),
+      disabled: () => !avail.has(ch.id),
+      help: () => (avail.has(ch.id) ? `${ch.fight ? `${reg.characters.get(ch.fight.player)?.name ?? ch.fight.player} vs ${reg.characters.get(ch.fight.opponent)?.name ?? ch.fight.opponent}` : 'Story scene'}` : `Requires: ${(ch.requires ?? []).join(', ')}`),
+      onConfirm: () => {
+        const flow = new FlowRunner(app, {
+          home: () => {
+            app.popTo((s) => s === menu);
+            menu.refresh();
+          },
+        });
+        try {
+          flow.run(app.modes.startStory(ch.id));
+        } catch (err) {
+          app.toast({ kind: 'error', title: 'Chapter failed to load', detail: (err as Error).message.slice(0, 40) });
+        }
+      },
+    }));
+  };
+  menu = new MenuScene(app, { title: 'STORY', subtitle: 'story_campaign.json (+ add-on chapters)', items, music: 'menu' });
+  app.push(menu);
+}
+
+function launchNetTest(app: App): void {
+  const o: NetOptions = { latency: 2, inputDelay: app.svc.settings.settings.input.inputDelay, p2Local: false };
+  const items: MenuItem[] = [
+    {
+      label: 'Network Profile',
+      value: () => LATENCY_PRESETS[o.latency]!.name,
+      onLeft: () => (o.latency = (o.latency + LATENCY_PRESETS.length - 1) % LATENCY_PRESETS.length),
+      onRight: () => (o.latency = (o.latency + 1) % LATENCY_PRESETS.length),
+      help: 'Simulated one-way delay, jitter and packet loss between two in-process rollback peers.',
+    },
+    {
+      label: 'Input Delay',
+      value: () => `${o.inputDelay}f`,
+      onLeft: () => (o.inputDelay = Math.max(0, o.inputDelay - 1)),
+      onRight: () => (o.inputDelay = Math.min(4, o.inputDelay + 1)),
+    },
+    { label: 'Player 2', value: () => (o.p2Local ? 'LOCAL' : 'CPU'), onLeft: () => (o.p2Local = !o.p2Local), onRight: () => (o.p2Local = !o.p2Local) },
+    { label: 'Start', onConfirm: () => launchVersus(app, 'netTest', { ...o }), color: UI.accent },
+  ];
+  app.push(
+    new MenuScene(app, {
+      title: 'ROLLBACK & LATENCY TEST',
+      subtitle: 'Two full peers, live checksum comparison',
+      items,
+      music: 'menu',
+      side: (g, x, y, w) => {
+        const text = [
+          'Peer A (you, shown) and peer B each run their own copy of the match and exchange only inputs over a simulated link.',
+          'The overlay shows rollback depth, ping, stalls and confirmed checksums; a desync would be flagged immediately.',
+          'Change the profile live from the pause menu. Online rooms (8-player lobby, waiting line, spectators) arrive with the WebRTC transport in a later milestone.',
+        ];
+        let yy = y;
+        for (const p of text) {
+          for (const l of wrapText(p, w)) {
+            drawText(g, l, x, yy, { color: UI.dim });
+            yy += 8;
+          }
+          yy += 4;
+        }
+      },
+    }),
+  );
+}
+
+export class MainMenuScene implements Scene {
+  music: TrackId = 'menu';
+  private readonly list: MenuList;
+  private showcase: string[] = [];
+
+  constructor(private readonly app: App) {
+    const eco = app.svc.economy;
+    const giftsReady = () => eco.activeEvents().some((w) => w.holiday.gifts.some((g) => !eco.isGiftClaimed(w, g)));
+    const items: MenuItem[] = [
+      {
+        label: 'VERSUS',
+        help: 'Local battles: P1 vs P2, P1 vs CPU or CPU vs CPU.',
+        onConfirm: () =>
+          app.push(
+            new MenuScene(app, {
+              title: 'VERSUS',
+              music: 'menu',
+              items: [
+                { label: 'P1 vs P2', onConfirm: () => launchVersus(app, 'pvp'), help: 'Both players pick at once with their own bindings (P2: arrows + numpad / pad 2).' },
+                { label: 'P1 vs CPU', onConfirm: () => launchVersus(app, 'pvc') },
+                { label: 'CPU vs CPU', onConfirm: () => launchVersus(app, 'cvc'), help: 'Watch mode. Great for testing new fighters.' },
+              ],
+            }),
+          ),
+      },
+      { label: 'TRAINING', onConfirm: () => launchVersus(app, 'training'), help: 'Dummy settings, frame data, input history, save/load state, F1 hitboxes.' },
+      { label: 'ARCADE', onConfirm: () => launchArcade(app), help: 'Climb a ladder of CPU opponents for a clear reward.' },
+      { label: 'STORY', onConfirm: () => launchStory(app), help: 'Branching chapters with dialogue and special fight rules.' },
+      { label: 'ROLLBACK TEST', onConfirm: () => launchNetTest(app), help: 'Simulated latency / jitter / packet loss with two rollback peers.' },
+      { label: 'REPLAYS', onConfirm: () => app.push(new ReplaysScene(app)), help: 'Watch saved matches (bit-exact input replays).' },
+      { label: 'EVENTS & GIFTS', value: () => (giftsReady() ? 'GIFT!' : ''), onConfirm: () => app.push(new EventsScene(app)), help: 'Holiday calendar and claimable gifts.' },
+      { label: 'ACHIEVEMENTS', onConfirm: () => app.push(new AchievementsScene(app)) },
+      { label: 'ADD-ONS', onConfirm: () => app.push(new AddonsScene(app)), help: 'Manage content from your add-ons folder.' },
+      { label: 'SETTINGS', onConfirm: () => app.push(app.makeSettings()), help: 'Graphics presets, device optimization, audio, controls.' },
+    ];
+    if (app.svc.info.kind === 'electron') items.push({ label: 'QUIT', onConfirm: () => app.svc.host.quit(), color: UI.bad });
+    this.list = new MenuList(items, 24, 70, 140, 11, app.menuSounds, 11);
+    this.showcase = [...app.svc.registry.characters.values()].filter((c) => eco.isCharacterUnlocked(c.id)).map((c) => c.id);
+  }
+
+  resume(): void {
+    const eco = this.app.svc.economy;
+    this.showcase = [...this.app.svc.registry.characters.values()].filter((c) => eco.isCharacterUnlocked(c.id)).map((c) => c.id);
+  }
+
+  update(): void {
+    for (const { action } of this.app.actions) this.list.handle(action);
+    this.list.pointer(this.app.input.pointer);
+  }
+
+  draw(g: CanvasRenderingContext2D): void {
+    const t = this.app.time;
+    const svc = this.app.svc;
+    const eco = svc.economy;
+    const events = eco.activeEvents();
+    const ev = events[0]?.holiday;
+    backdrop(g, t, ev ? ev.banner.color + '55' : '#2a1f5c');
+    // Logo
+    const bob = Math.round(Math.sin(t * 2) * 2);
+    drawText(g, 'MY LITTLE', 24, 14 + bob, { color: '#ffffff', scale: 2 });
+    drawText(g, 'BEATDOWN', 24, 30 + bob, { color: UI.accent, scale: 3 });
+    g.fillStyle = UI.select;
+    g.fillRect(24, 54 + bob, 140, 2);
+    drawText(g, `v${svc.engineVersion}`, 168, 46 + bob, { color: UI.dim });
+
+    panel(g, 18, 66, 152, 11 * 11 + 8);
+    this.list.draw(g, t);
+
+    // Showcase fighters
+    const ids = this.showcase;
+    if (ids.length) {
+      const i = Math.floor(t / 4) % ids.length;
+      const c = svc.registry.characters.get(ids[i]!)!;
+      const c2 = svc.registry.characters.get(ids[(i + 1) % ids.length]!)!;
+      const f = Math.floor(t * 3) % 2 ? 'idle1' : 'idle0';
+      const a = this.app.sprites.get(c, f, { kind: 'palette', id: c.palettes[0]!.id });
+      const b = this.app.sprites.get(c2, f, { kind: 'palette', id: c2.palettes[0]!.id });
+      g.imageSmoothingEnabled = false;
+      g.fillStyle = 'rgba(0,0,0,0.35)';
+      g.fillRect(200, 172, 160, 3);
+      if (a) g.drawImage(a, 196, 76, 96, 96);
+      if (b) {
+        g.save();
+        g.translate(370, 0);
+        g.scale(-1, 1);
+        g.drawImage(b, 0, 76, 96, 96);
+        g.restore();
+      }
+      drawText(g, `${c.name} vs ${c2.name}`, 280, 178, { color: UI.dim, align: 'center' });
+    }
+
+    // Holiday banner + wallet
+    if (ev) {
+      g.fillStyle = 'rgba(0,0,0,0.6)';
+      g.fillRect(180, 14, VW - 184, 24);
+      drawText(g, ev.banner.text, 280, 18, { color: ev.banner.color, align: 'center' });
+      const m = ev.modifiers?.currencyMultiplier;
+      drawText(g, m && m !== 1 ? `${eco.currencyName} x${m}!` : events.length > 1 ? `+${events.length - 1} more event` : 'Event active', 280, 28, { color: '#ffe066', align: 'center' });
+    }
+    drawText(g, `${eco.balance} ${eco.currencyName}`, VW - 6, 44, { color: '#ffe066', align: 'right' });
+    if (eco.clock.overridden) drawText(g, `DATE ${eco.clock.todayKey()}`, VW - 6, 54, { color: UI.info, align: 'right' });
+    if (eco.sandboxUnlockAll) drawText(g, 'SANDBOX', VW - 6, 62, { color: UI.good, align: 'right' });
+
+    const help = this.list.helpText();
+    if (help) drawText(g, help, VW / 2, VH - 22, { color: UI.info, align: 'center' });
+    hint(g, `${svc.info.kind === 'electron' ? 'Desktop' : 'Browser'} build  F1 debug  F3 perf  F11 fullscreen`);
+  }
+}

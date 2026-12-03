@@ -1,0 +1,10 @@
+{
+  "schema": "mlb.matchups/1",
+  "groups": [ { "id": "ice", "name": "Ice", "color": "#a8e0ff", "description": "Freeze and control (add-on)." } ],
+  "bonuses": {},
+  "relationships": [
+    { "attacker": "ice", "defender": "water", "bonus": "standard", "note": "Ice freezes Water" },
+    { "attacker": "ice", "defender": "wind", "bonus": "slight", "note": "Ice chills the Wind" },
+    { "attacker": "fire", "defender": "ice", "bonus": "standard", "note": "Fire melts Ice" }
+  ]
+}

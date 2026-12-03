@@ -1,0 +1,35 @@
+{
+  "schema": "mlb.story/1",
+  "campaign": { "id": "kindling", "title": "Kindling", "start": "ch1" },
+  "chapters": [
+    {
+      "id": "ch1", "title": "Sparks in the Foundry", "next": ["ch2a", "ch2b"],
+      "beatsBefore": [
+        { "speaker": "Ember", "text": "The furnaces went cold overnight. Someone is draining the city's heat." },
+        { "speaker": "Zephyr", "text": "Or someone got careless. Prove you're not the culprit!" }
+      ],
+      "fight": { "player": "ember", "opponent": "zephyr", "stage": "ember_foundry", "difficulty": 2 },
+      "beatsAfter": [ { "speaker": "Zephyr", "text": "Fine, fine. The trail leads to the harbor... or the quarry." } ],
+      "reward": { "type": "currency", "amount": 120 }
+    },
+    {
+      "id": "ch2a", "title": "Low Tide", "requires": ["ch1"], "next": ["ch3"],
+      "beatsBefore": [ { "speaker": "Tidecaller", "text": "Your fire boils my sea. Leave." } ],
+      "fight": { "player": "ember", "opponent": "tidecaller", "stage": "ember_foundry", "difficulty": 4, "modifiers": { "startingMeter": 1000 } },
+      "reward": { "type": "character", "id": "tidecaller" }
+    },
+    {
+      "id": "ch2b", "title": "Bedrock", "requires": ["ch1"], "next": ["ch3"],
+      "beatsBefore": [ { "speaker": "Boulder", "text": "The quarry is mine. Turn back." } ],
+      "fight": { "player": "ember", "opponent": "boulder", "stage": "ember_foundry", "difficulty": 4, "modifiers": { "hazardIntensity": 2 } },
+      "reward": { "type": "character", "id": "boulder" }
+    },
+    {
+      "id": "ch3", "title": "Ashes", "requires": ["ch1"],
+      "beatsBefore": [ { "speaker": "Ash Ember", "text": "Did you think you were the only flame in this city?" } ],
+      "fight": { "player": "ember", "opponent": "ember", "opponentPalette": "ash", "stage": "ember_foundry", "difficulty": 6, "modifiers": { "opponentAwakened": true } },
+      "beatsAfter": [ { "speaker": "Ember", "text": "...To be continued." } ],
+      "reward": { "type": "currency", "amount": 500 }
+    }
+  ]
+}

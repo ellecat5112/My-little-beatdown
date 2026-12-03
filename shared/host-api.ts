@@ -1,0 +1,73 @@
+/**
+ * Contract between the platform host (Electron main/preload, or the plain
+ * browser fallback) and the engine running in the renderer.
+ *
+ * Everything the engine *writes* goes through this API into the per-user data
+ * directory. Bundled engine assets are read-only and fetched by URL.
+ */
+
+export type UserFolder = 'userData' | 'saves' | 'addons' | 'replays' | 'logs';
+export type DisplayMode = 'windowed' | 'borderless' | 'fullscreen';
+
+export interface HostPaths {
+  /** Root writable directory (OS app-data dir, portable dir, or MLB_DATA_DIR). */
+  userData: string;
+  saves: string;
+  addons: string;
+  replays: string;
+  logs: string;
+  /** Read-only bundled assets location (informational). */
+  bundled: string;
+  /** True when running from a portable folder (portable.flag next to the exe). */
+  portable: boolean;
+}
+
+export interface HostInfo {
+  kind: 'electron' | 'web';
+  platform: string;
+  appVersion: string;
+  cpuCount: number;
+  totalMemMB: number;
+  gpu: string | null;
+  firstRun: boolean;
+}
+
+export interface AddonListing {
+  /** Folder name inside the addons directory. */
+  folder: string;
+  /** Parsed addon.json, or null when it could not be read/parsed. */
+  manifest: unknown | null;
+  manifestError: string | null;
+  /** URL prefix for fetching files of this addon (ends with '/'). */
+  baseUrl: string;
+}
+
+export interface MlbHostApi {
+  readonly kind: 'electron' | 'web';
+  getPaths(): Promise<HostPaths>;
+  getInfo(): Promise<HostInfo>;
+  /** Read JSON relative to the user data dir (e.g. "saves/profile.json"). */
+  readUserJson(rel: string): Promise<unknown | null>;
+  /** Atomically write JSON relative to the user data dir (keeps a .bak). */
+  writeUserJson(rel: string, data: unknown): Promise<void>;
+  listUserFiles(relDir: string): Promise<string[]>;
+  listAddons(): Promise<AddonListing[]>;
+  openFolder(which: UserFolder): Promise<void>;
+  setDisplayMode(mode: DisplayMode): Promise<void>;
+  quit(): void;
+}
+
+/** Relative user-data paths used by the engine. */
+export const USER_FILES = {
+  settings: 'settings.json',
+  profile: 'saves/profile.json',
+  replaysDir: 'replays',
+} as const;
+
+/** Reject anything that could escape the user data directory. */
+export function isSafeRelativePath(rel: string): boolean {
+  if (typeof rel !== 'string' || rel.length === 0 || rel.length > 260) return false;
+  if (rel.startsWith('/') || rel.startsWith('\\') || /^[a-zA-Z]:/.test(rel)) return false;
+  const parts = rel.split(/[\\/]+/);
+  return parts.every((p) => p !== '..' && p !== '' && !p.includes('\0'));
+}

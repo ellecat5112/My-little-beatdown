@@ -1,0 +1,6 @@
+{
+  "schema": "mlb.achievements/1",
+  "achievements": [
+    { "id": "winter_warden", "name": "Winter Warden", "description": "Win 3 matches (Winter Frost Pack).", "stat": "wins", "goal": 3, "reward": { "type": "palette", "character": "frostbite", "id": "aurora" }, "category": "Add-ons" }
+  ]
+}

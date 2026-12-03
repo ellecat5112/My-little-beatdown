@@ -1,0 +1,99 @@
+{
+  "schema": "mlb.character/1",
+  "id": "ember",
+  "name": "Ember",
+  "title": "The Kindled Fist",
+  "description": "A hot-blooded rushdown brawler. Fireballs, an invincible rising flame and a meter-fuelled Install.",
+  "extends": "base_humanoid",
+  "groups": ["fire", "brawler"],
+  "lockedByDefault": false,
+  "unlockCost": 0,
+  "radar": { "power": 4, "speed": 4, "range": 3, "defense": 2, "technique": 3 },
+  "stats": { "maxHp": 1000, "weight": 100, "walkSpeed": 1.5, "backWalkSpeed": 1.15, "jumpVelocity": 5.6, "gravity": 0.3 },
+  "sprite": { "type": "procedural", "build": { "bulk": 3, "headSize": 4, "hair": "spiky", "accessory": "scarf" } },
+  "palettes": [
+    { "id": "default", "name": "Kindled", "colors": ["#00000000", "#1a1020", "#f4c29a", "#d0402a", "#8a2418", "#2b2b3a", "#ffe066", "#ff9a4a"] },
+    { "id": "ash", "name": "Ashen", "colors": ["#00000000", "#0c0c10", "#e8c4a8", "#5a5a66", "#34343c", "#c03030", "#ff5030", "#9a9aa8"] },
+    { "id": "jade", "name": "Jade Flame", "colors": ["#00000000", "#0a1a12", "#f0c8a0", "#2aa060", "#146040", "#f0f0e0", "#80ff90", "#7ae0a0"], "lockedByDefault": true, "unlockCost": 150 },
+    { "id": "inferno", "name": "Inferno (Awakened)", "colors": ["#00000000", "#2a0800", "#fff0c0", "#ffb020", "#e05010", "#3a0a0a", "#ffffff", "#fff2a0"] }
+  ],
+  "animations": {
+    "a_shot": { "frames": [
+      { "sprite": "cast0", "ticks": 9 },
+      { "sprite": "cast1", "ticks": 4, "spawn": "fireball" },
+      { "sprite": "cast1", "ticks": 22 } ] },
+    "a_shot_aw": { "frames": [
+      { "sprite": "cast0", "ticks": 7 },
+      { "sprite": "cast1", "ticks": 4, "spawn": "fireball_big" },
+      { "sprite": "cast1", "ticks": 16 } ] },
+    "a_rising": { "frames": [
+      { "sprite": "uppercut0", "ticks": 3 },
+      { "sprite": "rise", "ticks": 5, "velocity": [1.0, 6.8], "hit": [[0, -34, 14, 28]], "hitGroup": 0, "vfx": "flame_burst" },
+      { "sprite": "rise", "ticks": 6, "hit": [[0, -38, 14, 22]], "hitGroup": 1 },
+      { "sprite": "fall", "ticks": 22, "hurt": [[-6, -28, 12, 24]] } ] },
+    "a_rush": { "frames": [
+      { "sprite": "dash", "ticks": 8 },
+      { "sprite": "dashpunch", "ticks": 10, "velocity": [4.6, 0], "hit": [[4, -24, 14, 10]], "hurt": [[-6, -26, 18, 24]] },
+      { "sprite": "strike0", "ticks": 16, "velocity": [0.4, 0] } ] },
+    "a_super": { "frames": [
+      { "sprite": "super0", "ticks": 6 },
+      { "sprite": "dashpunch", "ticks": 6, "velocity": [6, 0], "hit": [[2, -26, 18, 20]], "hitGroup": 0 },
+      { "sprite": "heavy1", "ticks": 6, "velocity": [2, 0], "hit": [[2, -28, 18, 22]], "hitGroup": 1 },
+      { "sprite": "uppercut1", "ticks": 6, "hit": [[0, -36, 18, 30]], "hitGroup": 2, "vfx": "flame_burst" },
+      { "sprite": "uppercut1", "ticks": 26 } ] },
+    "a_phoenix": { "frames": [
+      { "sprite": "super0", "ticks": 5 },
+      { "sprite": "rise", "ticks": 8, "velocity": [3.5, 6], "hit": [[-2, -36, 20, 34]], "hitGroup": 0, "vfx": "flame_burst" },
+      { "sprite": "airheavy", "ticks": 10, "velocity": [3, -5], "hit": [[0, -20, 20, 20]], "hitGroup": 1 },
+      { "sprite": "fall", "ticks": 20 } ] },
+    "p_fireball": { "loop": true, "frames": [ { "sprite": "fx_fireball0", "ticks": 4 }, { "sprite": "fx_fireball1", "ticks": 4 } ] }
+  },
+  "projectiles": {
+    "fireball": { "anim": "p_fireball", "speed": [3.2, 0], "life": 120, "durability": 1, "spawnOffset": [14, -20], "hitbox": [-5, -4, 10, 8], "trail": true,
+      "hit": { "damage": 60, "chip": 9, "hitstun": 18, "blockstun": 14, "hitstop": 6, "guard": "mid", "pushback": 2.4, "spark": "special", "sfx": "hit_fire" } },
+    "fireball_big": { "anim": "p_fireball", "speed": [4.2, 0], "life": 110, "durability": 2, "spawnOffset": [14, -20], "hitbox": [-7, -6, 14, 12], "trail": true,
+      "hit": { "damage": 80, "chip": 14, "hitstun": 22, "blockstun": 16, "hitstop": 7, "guard": "mid", "pushback": 3, "spark": "special", "sfx": "hit_fire" } }
+  },
+  "states": {
+    "ember_shot": { "kind": "special", "posture": "stand", "anim": "a_shot", "cancels": ["super"] },
+    "ember_shot_aw": { "kind": "special", "posture": "stand", "anim": "a_shot_aw", "cancels": ["super"] },
+    "ember_rising": { "kind": "special", "posture": "stand", "anim": "a_rising", "invuln": [0, 7], "physics": "keep", "next": "fall", "landing": "land",
+      "hits": [
+        { "damage": 60, "hitstun": 20, "blockstun": 14, "hitstop": 6, "guard": "mid", "launch": [0.6, 5.5], "airLaunch": [0.6, 4], "spark": "special" },
+        { "damage": 50, "hitstun": 24, "blockstun": 12, "hitstop": 8, "guard": "mid", "airLaunch": [1.4, 4.5], "knockdown": "hard", "spark": "heavy" } ] },
+    "ember_rush": { "kind": "special", "posture": "stand", "anim": "a_rush", "afterimage": true, "cancels": ["super"],
+      "hit": { "damage": 75, "hitstun": 20, "blockstun": 12, "hitstop": 9, "guard": "mid", "pushback": 3.5, "launch": [3.6, 2.5], "wallBounce": true, "knockdown": "soft", "spark": "heavy" } },
+    "ember_super": { "kind": "super", "posture": "stand", "anim": "a_super", "cost": { "resource": "meter", "amount": 1000 }, "superFreeze": 30, "invuln": [0, 10], "afterimage": true,
+      "hits": [
+        { "damage": 80, "hitstun": 30, "blockstun": 16, "hitstop": 5, "guard": "mid", "pushback": 1, "minDamage": 40, "spark": "super" },
+        { "damage": 80, "hitstun": 30, "blockstun": 16, "hitstop": 5, "guard": "mid", "pushback": 1, "minDamage": 40, "spark": "super" },
+        { "damage": 140, "hitstun": 40, "blockstun": 20, "hitstop": 14, "guard": "mid", "launch": [5.5, 4], "knockdown": "hard", "wallBounce": true, "minDamage": 70, "spark": "super", "shake": 6 } ] },
+    "ember_phoenix": { "kind": "super", "posture": "stand", "anim": "a_phoenix", "requiresAwakening": true, "cost": { "resource": "meter", "amount": 1000 }, "superFreeze": 40, "invuln": [0, 14], "afterimage": true, "physics": "keep", "next": "fall",
+      "hits": [
+        { "damage": 150, "hitstun": 40, "blockstun": 18, "hitstop": 10, "guard": "mid", "launch": [1, 6], "airLaunch": [1, 4], "minDamage": 80, "spark": "super" },
+        { "damage": 170, "hitstun": 40, "blockstun": 18, "hitstop": 16, "guard": "mid", "airLaunch": [4.5, -4], "groundBounce": true, "knockdown": "hard", "minDamage": 90, "spark": "super", "shake": 8 } ] }
+  },
+  "commands": [
+    { "name": "Ember Shot", "input": "236L", "state": "ember_shot" },
+    { "name": "Rising Flame", "input": "623H", "state": "ember_rising" },
+    { "name": "Blaze Rush", "input": "214M", "state": "ember_rush" },
+    { "name": "Inferno Overdrive", "input": "236S", "state": "ember_super" },
+    { "name": "Phoenix Rush", "input": "214S", "state": "ember_phoenix", "requiresAwakening": true }
+  ],
+  "awakening": {
+    "name": "Inferno Install",
+    "description": "Spend 1 bar: 10s of faster movement, +12% damage, bigger fireballs and Phoenix Rush (214S).",
+    "mode": "install",
+    "trigger": { "type": "meter", "resource": "meter", "cost": 1000 },
+    "durationFrames": 600,
+    "palette": "inferno",
+    "statOverrides": { "walkSpeed": 1.9, "dashSpeed": 4.4, "jumpForwardSpeed": 2.0 },
+    "damageMultiplier": 1.12,
+    "meterGainMultiplier": 0.8,
+    "stateOverrides": { "ember_shot": "ember_shot_aw" },
+    "superFreeze": 40,
+    "invulnFrames": 40,
+    "auraColor": "#ffb020"
+  },
+  "cpu": { "pokes": ["5M", "2M", "ember_shot"], "antiAir": ["ember_rising", "3H"], "zoning": ["ember_shot"], "combos": [["5L", "5M", "ember_rush"], ["2L", "2M", "ember_shot"]] }
+}

@@ -1,0 +1,11 @@
+{
+  "schema": "mlb.holidays/1",
+  "holidays": [
+    {
+      "id": "frost_solstice", "name": "Frost Solstice", "start": "12-20", "end": "12-23",
+      "banner": { "text": "FROST SOLSTICE (ADD-ON EVENT)", "color": "#a8e0ff", "accent": "#ffffff" },
+      "modifiers": { "currencyMultiplier": 1.25, "snow": true },
+      "gifts": [ { "giftId": "frost_unlock", "name": "Free Frostbite", "type": "character", "id": "frostbite" } ]
+    }
+  ]
+}

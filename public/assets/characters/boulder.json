@@ -1,0 +1,76 @@
+{
+  "schema": "mlb.character/1",
+  "id": "boulder",
+  "name": "Boulder",
+  "title": "The Unmoved Mountain",
+  "description": "A heavyweight grappler with armored strikes, a command grab and an OTG quake. Taking hits builds Grit; at 5 Grit enter Bedrock Stance.",
+  "extends": "base_humanoid",
+  "groups": ["earth", "grappler"],
+  "lockedByDefault": true,
+  "unlockCost": 750,
+  "radar": { "power": 5, "speed": 1, "range": 2, "defense": 5, "technique": 2 },
+  "stats": { "maxHp": 1150, "weight": 125, "walkSpeed": 1.0, "backWalkSpeed": 0.85, "dashSpeed": 3.0, "jumpVelocity": 5.0, "gravity": 0.32, "pushWidth": 14, "defense": 0.95 },
+  "resources": [
+    { "id": "meter", "name": "Meter", "kind": "meter", "max": 3000, "start": 0, "segments": 3, "color": "#4cc9ff" },
+    { "id": "grit", "name": "Grit", "kind": "stacks", "max": 5, "start": 0, "gainOnHurt": 1, "color": "#d8a050" }
+  ],
+  "defaultBoxes": {
+    "stand": [-7, -28, 14, 28], "crouch": [-8, -18, 16, 18], "air": [-7, -26, 14, 22],
+    "push": [-7, -25, 14, 25], "crouchPush": [-7, -17, 14, 17]
+  },
+  "sprite": { "type": "procedural", "build": { "bulk": 4, "headSize": 3, "hair": "bald", "accessory": "belt", "height": 1 } },
+  "palettes": [
+    { "id": "default", "name": "Granite", "colors": ["#00000000", "#1a140c", "#c89068", "#7a6a50", "#4a3e2c", "#3a5a2a", "#ffe080", "#a89878"] },
+    { "id": "basalt", "name": "Basalt", "colors": ["#00000000", "#080808", "#8a6048", "#303038", "#18181c", "#c04020", "#ff8040", "#585860"] },
+    { "id": "bedrock", "name": "Bedrock (Awakened)", "colors": ["#00000000", "#100a04", "#e0b080", "#c08030", "#7a4a10", "#2a1a08", "#fff0a0", "#ffd070"] }
+  ],
+  "animations": {
+    "a_smash": { "frames": [
+      { "sprite": "heavy0", "ticks": 14, "armor": true },
+      { "sprite": "heavy1", "ticks": 5, "hit": [[4, -28, 20, 16]] },
+      { "sprite": "heavy2", "ticks": 18 } ] },
+    "a_grab": { "frames": [
+      { "sprite": "throw0", "ticks": 6 },
+      { "sprite": "grab", "ticks": 4, "throw": [[2, -26, 20, 24]] },
+      { "sprite": "throw0", "ticks": 28 } ] },
+    "a_quake": { "frames": [
+      { "sprite": "heavy0", "ticks": 12 },
+      { "sprite": "sweep", "ticks": 6, "hit": [[-20, -6, 50, 6]], "vfx": "quake" },
+      { "sprite": "crouch", "ticks": 18 } ] },
+    "a_avalanche": { "frames": [
+      { "sprite": "super0", "ticks": 8, "armor": true },
+      { "sprite": "grab", "ticks": 6, "velocity": [3.5, 0], "throw": [[2, -28, 22, 28]] },
+      { "sprite": "throw0", "ticks": 30 } ] }
+  },
+  "states": {
+    "boulder_smash": { "kind": "command", "posture": "stand", "anim": "a_smash", "armorHits": 1, "cancels": ["special", "super"],
+      "hit": { "damage": 100, "hitstun": 22, "blockstun": 16, "hitstop": 12, "guard": "mid", "pushback": 3.5, "launch": [2.6, 2], "wallBounce": true, "knockdown": "soft", "spark": "heavy", "shake": 5 } },
+    "boulder_smash_aw": { "kind": "command", "posture": "stand", "anim": "a_smash", "armorHits": 2, "cancels": ["special", "super"],
+      "hit": { "damage": 120, "hitstun": 24, "blockstun": 18, "hitstop": 14, "guard": "mid", "pushback": 4, "launch": [3.4, 2.4], "wallBounce": true, "knockdown": "soft", "spark": "heavy", "shake": 6 } },
+    "boulder_grab": { "kind": "special", "posture": "stand", "anim": "a_grab",
+      "throw": { "techWindow": 0, "damage": 180, "launch": [1.5, 5], "holdFrames": 30, "direction": "back" } },
+    "boulder_quake": { "kind": "special", "posture": "stand", "anim": "a_quake", "cancels": ["super"],
+      "hit": { "damage": 70, "hitstun": 20, "blockstun": 14, "hitstop": 8, "guard": "low", "otg": true, "launch": [0.4, 3.5], "spark": "heavy", "shake": 4 } },
+    "boulder_avalanche": { "kind": "super", "posture": "stand", "anim": "a_avalanche", "cost": { "resource": "meter", "amount": 1000 }, "superFreeze": 30, "armorHits": 3,
+      "throw": { "techWindow": 0, "damage": 330, "launch": [5.5, 5], "holdFrames": 40, "direction": "forward" } }
+  },
+  "commands": [
+    { "name": "Boulder Smash", "input": "6H", "state": "boulder_smash" },
+    { "name": "Mountain Grab", "input": "63214H", "state": "boulder_grab" },
+    { "name": "Quake Stomp", "input": "22M", "state": "boulder_quake" },
+    { "name": "Avalanche Drop", "input": "236S", "state": "boulder_avalanche" }
+  ],
+  "awakening": {
+    "name": "Bedrock Stance",
+    "description": "Build 5 Grit by taking hits, then press Awaken: 12s of 20% damage reduction, 2-hit armor on Boulder Smash and faster walk.",
+    "mode": "stance",
+    "trigger": { "type": "stacks", "resource": "grit", "amount": 5 },
+    "durationFrames": 720,
+    "palette": "bedrock",
+    "statOverrides": { "defense": 0.8, "walkSpeed": 1.3, "weight": 150 },
+    "damageMultiplier": 1.0,
+    "stateOverrides": { "boulder_smash": "boulder_smash_aw" },
+    "auraColor": "#ffd070"
+  },
+  "cpu": { "pokes": ["5M", "boulder_smash"], "antiAir": ["3H"], "combos": [["5L", "5M", "boulder_smash"]] }
+}

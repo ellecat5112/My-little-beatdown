@@ -1,0 +1,53 @@
+{
+  "schema": "mlb.character/1",
+  "id": "frostbite",
+  "name": "Frostbite",
+  "title": "The Winter Warden",
+  "description": "Add-on fighter. Slow icicles that freeze in place, a sliding ice dash and an Absolute Zero install.",
+  "extends": "base_humanoid",
+  "groups": ["ice", "mystic"],
+  "lockedByDefault": true,
+  "unlockCost": 600,
+  "radar": { "power": 3, "speed": 3, "range": 4, "defense": 3, "technique": 4 },
+  "stats": { "maxHp": 1000, "weight": 100, "walkSpeed": 1.35, "backWalkSpeed": 1.2, "dashSpeed": 4.6, "dashFrames": 18, "jumpVelocity": 5.5, "gravity": 0.3 },
+  "sprite": { "type": "procedural", "build": { "bulk": 3, "headSize": 4, "hair": "hood", "accessory": "scarf" } },
+  "palettes": [
+    { "id": "default", "name": "Glacier", "colors": ["#00000000", "#0c1824", "#f0d8c8", "#a8e0ff", "#5aa0d0", "#ffffff", "#2050a0", "#e0f8ff"] },
+    { "id": "aurora", "name": "Aurora", "colors": ["#00000000", "#0a0a1a", "#e8c8b0", "#60e0a0", "#3080a0", "#c080ff", "#ffffff", "#a0ffd0"] },
+    { "id": "zero", "name": "Absolute Zero (Awakened)", "colors": ["#00000000", "#000000", "#ffffff", "#ffffff", "#c0e8ff", "#80c0ff", "#00a0ff", "#ffffff"] }
+  ],
+  "animations": {
+    "a_icicle": { "frames": [
+      { "sprite": "cast0", "ticks": 10 },
+      { "sprite": "cast1", "ticks": 4, "spawn": "icicle" },
+      { "sprite": "cast1", "ticks": 20 } ] },
+    "a_slide": { "frames": [
+      { "sprite": "crlow0", "ticks": 6, "hurt": [[-7, -14, 14, 14]] },
+      { "sprite": "sweep", "ticks": 14, "velocity": [4.2, 0], "hit": [[0, -6, 20, 6]], "hurt": [[-10, -10, 20, 10]] },
+      { "sprite": "crouch", "ticks": 14 } ] },
+    "p_icicle": { "loop": true, "frames": [ { "sprite": "fx_icicle0", "ticks": 5 }, { "sprite": "fx_icicle1", "ticks": 5 } ] }
+  },
+  "projectiles": {
+    "icicle": { "anim": "p_icicle", "speed": [2.4, 0], "life": 160, "durability": 1, "spawnOffset": [14, -20], "hitbox": [-6, -3, 12, 6],
+      "hit": { "damage": 55, "chip": 8, "hitstun": 24, "blockstun": 14, "hitstop": 10, "guard": "mid", "pushback": 1.5, "spark": "special", "sfx": "hit_ice" } }
+  },
+  "states": {
+    "frost_icicle": { "kind": "special", "posture": "stand", "anim": "a_icicle", "cancels": ["super"] },
+    "frost_slide": { "kind": "special", "posture": "crouch", "anim": "a_slide", "afterimage": true,
+      "hit": { "damage": 70, "hitstun": 20, "blockstun": 12, "hitstop": 8, "guard": "low", "launch": [1, 3], "knockdown": "soft", "spark": "medium" } }
+  },
+  "commands": [
+    { "name": "Icicle", "input": "236L", "state": "frost_icicle" },
+    { "name": "Ice Slide", "input": "214L", "state": "frost_slide" }
+  ],
+  "awakening": {
+    "name": "Absolute Zero",
+    "description": "Spend 1 bar: 9s of +15% damage and a frozen-white palette.",
+    "mode": "install",
+    "trigger": { "type": "meter", "resource": "meter", "cost": 1000 },
+    "durationFrames": 540,
+    "palette": "zero",
+    "damageMultiplier": 1.15,
+    "auraColor": "#c0e8ff"
+  }
+}

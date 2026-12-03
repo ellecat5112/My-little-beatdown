@@ -1,0 +1,16 @@
+{
+  "schema": "mlb.manifest/1",
+  "engineVersion": "0.1.0",
+  "templates": ["characters/_templates/base_humanoid.json"],
+  "characters": ["characters/ember.json", "characters/zephyr.json", "characters/tidecaller.json", "characters/boulder.json"],
+  "stages": ["stages/ember_foundry.json", "stages/training_grid.json"],
+  "data": {
+    "settingsPresets": "data/settings_presets.json",
+    "matchups": "data/matchup_chart.json",
+    "achievements": "data/achievements.json",
+    "holidays": "data/holidays.json",
+    "economy": "data/economy.json",
+    "arcadeLadders": "data/arcade_ladders.json",
+    "storyCampaign": "data/story_campaign.json"
+  }
+}

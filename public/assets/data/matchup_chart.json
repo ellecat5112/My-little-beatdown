@@ -1,0 +1,25 @@
+{
+  "schema": "mlb.matchups/1",
+  "groups": [
+    { "id": "fire", "name": "Fire", "color": "#ff5a36", "description": "Relentless pressure." },
+    { "id": "water", "name": "Water", "color": "#3a8cff", "description": "Control and patience." },
+    { "id": "earth", "name": "Earth", "color": "#c8964a", "description": "Armor and raw power." },
+    { "id": "wind", "name": "Wind", "color": "#7ee0d0", "description": "Mobility and tricks." },
+    { "id": "brawler", "name": "Brawler", "color": "#ff9a4a" },
+    { "id": "mystic", "name": "Mystic", "color": "#a080ff" },
+    { "id": "grappler", "name": "Grappler", "color": "#d0a070" },
+    { "id": "acrobat", "name": "Acrobat", "color": "#9af0ff" }
+  ],
+  "bonuses": {
+    "standard": { "damage": 1.08, "meterGain": 1.1, "chipTaken": 0.9 },
+    "slight": { "damage": 1.04, "meterGain": 1.05, "chipTaken": 0.95 }
+  },
+  "relationships": [
+    { "attacker": "water", "defender": "fire", "bonus": "standard", "note": "Water douses Fire" },
+    { "attacker": "fire", "defender": "wind", "bonus": "standard", "note": "Fire rides the Wind" },
+    { "attacker": "wind", "defender": "earth", "bonus": "standard", "note": "Wind erodes Earth" },
+    { "attacker": "earth", "defender": "water", "bonus": "standard", "note": "Earth dams Water" },
+    { "attacker": "grappler", "defender": "mystic", "bonus": "slight" },
+    { "attacker": "acrobat", "defender": "grappler", "bonus": "slight" }
+  ]
+}

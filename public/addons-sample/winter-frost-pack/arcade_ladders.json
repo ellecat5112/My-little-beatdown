@@ -1,0 +1,13 @@
+{
+  "schema": "mlb.arcade/1",
+  "ladders": [
+    {
+      "id": "frozen_path", "name": "Frozen Path", "description": "Add-on ladder ending against Frostbite.",
+      "stages": [
+        { "opponent": "tidecaller", "stage": "ember_foundry", "difficulty": 3 },
+        { "opponent": "frostbite", "stage": "ember_foundry", "difficulty": 6, "rivalCallout": "Winter comes for everyone." }
+      ],
+      "clearReward": { "type": "currency", "amount": 300 }
+    }
+  ]
+}

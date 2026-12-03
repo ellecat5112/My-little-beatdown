@@ -1,0 +1,15 @@
+{
+  "schema": "mlb.arcade/1",
+  "ladders": [
+    {
+      "id": "elemental_gauntlet", "name": "Elemental Gauntlet", "description": "Face every element in escalating difficulty.",
+      "stages": [
+        { "opponent": "zephyr", "stage": "ember_foundry", "difficulty": 2, "rivalCallout": "Try to keep up!" },
+        { "opponent": "tidecaller", "stage": "ember_foundry", "difficulty": 3, "rivalCallout": "The tide always returns." },
+        { "opponent": "boulder", "stage": "ember_foundry", "difficulty": 5, "rivalCallout": "You will not move me." },
+        { "opponent": "ember", "palette": "ash", "stage": "ember_foundry", "difficulty": 7, "rivalCallout": "Your flame is a candle beside mine.", "modifiers": { "opponentAwakened": true } }
+      ],
+      "clearReward": { "type": "currency", "amount": 400 }
+    }
+  ]
+}

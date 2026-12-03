@@ -1,0 +1,40 @@
+# Desktop installer configuration (electron-builder).
+# `npm run dist` produces a real installer so the game lives in the OS
+# application directory (e.g. %LOCALAPPDATA%\Programs\My Little Beatdown,
+# /Applications, /opt) instead of a loose zip in Downloads.
+appId: com.mylittlebeatdown.engine
+productName: My Little Beatdown
+copyright: Copyright © 2026 My Little Beatdown Team
+directories:
+  output: release
+  buildResources: build-resources
+files:
+  - dist/**
+  - dist-electron/**
+  - package.json
+# The sample addon pack ships read-only inside dist/addons-sample. On first
+# launch it is copied into the *writable* user addons folder, never the install dir.
+asar: true
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  artifactName: ${productName}-Setup-${version}.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: My Little Beatdown
+  # Never wipe saves/addons on uninstall: they live in the user data folder.
+  deleteAppDataOnUninstall: false
+mac:
+  category: public.app-category.games
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+linux:
+  category: Game
+  target: [AppImage, deb]
+  maintainer: My Little Beatdown Team

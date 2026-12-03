@@ -1,0 +1,47 @@
+{
+  "schema": "mlb.settings-presets/1",
+  "defaultPreset": "balanced",
+  "autoDetect": { "ultraMaxMs": 2.5, "balancedMaxMs": 5.5, "laptopMaxMs": 10 },
+  "presets": [
+    {
+      "id": "ultra",
+      "name": "Ultra / High-End",
+      "description": "Everything on: full particles, afterimages, animated parallax, max shake.",
+      "graphics": {
+        "renderScale": "auto", "lowDpiCanvas": false, "particleDensity": "100", "afterimages": true,
+        "hitFlash": "100", "screenShake": "100", "parallax": "animated", "vsync": true, "fpsCap": "unlimited",
+        "backgroundFps": "30"
+      }
+    },
+    {
+      "id": "balanced",
+      "name": "Balanced",
+      "description": "Recommended for most PCs: full effects, capped to the display refresh rate.",
+      "graphics": {
+        "renderScale": "auto", "lowDpiCanvas": false, "particleDensity": "100", "afterimages": true,
+        "hitFlash": "100", "screenShake": "100", "parallax": "animated", "vsync": true, "fpsCap": "60",
+        "backgroundFps": "15"
+      }
+    },
+    {
+      "id": "laptop",
+      "name": "Laptop / Battery Saver",
+      "description": "Half particles, static cached parallax, low-DPI canvas and aggressive background throttling.",
+      "graphics": {
+        "renderScale": "auto", "lowDpiCanvas": true, "particleDensity": "50", "afterimages": true,
+        "hitFlash": "50", "screenShake": "50", "parallax": "static", "vsync": true, "fpsCap": "60",
+        "backgroundFps": "5"
+      }
+    },
+    {
+      "id": "potato",
+      "name": "Potato / Max FPS",
+      "description": "Bare minimum visuals for integrated GPUs. Gameplay and netcode are identical.",
+      "graphics": {
+        "renderScale": "2x", "lowDpiCanvas": true, "particleDensity": "off", "afterimages": false,
+        "hitFlash": "off", "screenShake": "off", "parallax": "static", "vsync": true, "fpsCap": "60",
+        "backgroundFps": "pause"
+      }
+    }
+  ]
+}

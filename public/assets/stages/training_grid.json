@@ -1,0 +1,17 @@
+{
+  "schema": "mlb.stage/1",
+  "id": "training_grid",
+  "name": "Training Grid",
+  "description": "A clean, hazard-free stage with a distance grid for labbing.",
+  "initialLayout": "grid",
+  "startDistance": 100,
+  "layouts": [
+    {
+      "id": "grid", "name": "Training Grid", "width": 768, "groundY": 196, "music": "match",
+      "layers": [
+        { "id": "bg", "parallax": 0, "kind": "gradient", "colors": ["#10141c", "#18202c", "#202a38"] },
+        { "id": "grid", "parallax": 1000, "kind": "floor", "colors": ["#1c2430", "#263040", "#4cc9ff"], "y": 196, "height": 20, "seed": 0 }
+      ]
+    }
+  ]
+}

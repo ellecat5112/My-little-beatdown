@@ -1,0 +1,52 @@
+{
+  "schema": "mlb.holidays/1",
+  "holidays": [
+    {
+      "id": "new_year", "name": "New Year Brawl", "start": "12-31", "end": "01-02",
+      "banner": { "text": "NEW YEAR BRAWL! 2x CURRENCY", "color": "#ffd34d", "accent": "#7a3cff" },
+      "modifiers": { "currencyMultiplier": 2.0 },
+      "gifts": [ { "giftId": "ny_bundle", "name": "Fireworks Bundle", "type": "currency", "amount": 500 } ]
+    },
+    {
+      "id": "valentines", "name": "Heartbreak Bash", "start": "02-12", "end": "02-15",
+      "banner": { "text": "HEARTBREAK BASH", "color": "#ff5a8a", "accent": "#ffffff" },
+      "modifiers": { "currencyMultiplier": 1.25, "stageTint": "#ff80a040" },
+      "gifts": [ { "giftId": "val_coins", "name": "Box of Chocolates", "type": "currency", "amount": 214 } ]
+    },
+    {
+      "id": "spring_bloom", "name": "Spring Bloom", "start": "03-20", "end": "03-27",
+      "banner": { "text": "SPRING BLOOM FESTIVAL", "color": "#7ee06a", "accent": "#ffe0f0" },
+      "modifiers": { "currencyMultiplier": 1.25 },
+      "gifts": [ { "giftId": "bloom_unlock", "name": "Free Tidecaller", "type": "character", "id": "tidecaller" } ]
+    },
+    {
+      "id": "harvest", "name": "Harvest Throwdown",
+      "rule": { "month": 11, "weekday": 4, "nth": 4, "days": 4 },
+      "banner": { "text": "HARVEST THROWDOWN", "color": "#e0902a", "accent": "#5a2a0a" },
+      "modifiers": { "currencyMultiplier": 1.5 },
+      "gifts": [ { "giftId": "harvest_bundle", "name": "Cornucopia Bundle", "type": "currency", "amount": 300 } ]
+    },
+    {
+      "id": "spooky", "name": "Fright Fight", "start": "10-24", "end": "11-01",
+      "banner": { "text": "FRIGHT FIGHT NIGHTS", "color": "#ff8a1a", "accent": "#2a0a3a" },
+      "modifiers": { "currencyMultiplier": 1.5, "stageTint": "#40106060" },
+      "gifts": [ { "giftId": "spooky_palette", "name": "Jade Flame Palette", "type": "palette", "character": "ember", "id": "jade" } ]
+    },
+    {
+      "id": "winterfest", "name": "Winterfest", "start": "12-01", "end": "12-30",
+      "banner": { "text": "WINTERFEST - CLAIM YOUR GIFTS!", "color": "#bfe8ff", "accent": "#d03040" },
+      "modifiers": { "currencyMultiplier": 1.5, "snow": true },
+      "gifts": [
+        { "giftId": "winter_coins", "name": "Stocking of Coins", "type": "currency", "amount": 400 },
+        { "giftId": "winter_boulder", "name": "Free Boulder Unlock", "type": "character", "id": "boulder" }
+      ]
+    },
+    {
+      "id": "lunar_new_year", "name": "Lunar Festival",
+      "dates": { "2026": ["02-17", "02-23"], "2027": ["02-06", "02-12"], "2028": ["01-26", "02-01"] },
+      "banner": { "text": "LUNAR FESTIVAL", "color": "#ff3030", "accent": "#ffd34d" },
+      "modifiers": { "currencyMultiplier": 1.5 },
+      "gifts": [ { "giftId": "lunar_envelope", "name": "Red Envelope", "type": "currency", "amount": 888 } ]
+    }
+  ]
+}

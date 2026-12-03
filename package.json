@@ -1,0 +1,39 @@
+{
+  "name": "my-little-beatdown",
+  "productName": "My Little Beatdown",
+  "version": "0.1.0",
+  "description": "Modular, data-driven, rollback-ready 2D pixel-art fighting game engine (32x32 sprites).",
+  "author": "My Little Beatdown Team",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "dist-electron/electron/main.js",
+  "type": "commonjs",
+  "scripts": {
+    "dev": "vite",
+    "dev:desktop": "npm run build:electron && concurrently -k \"vite\" \"wait-on tcp:5173 && cross-env MLB_DEV_SERVER=http://localhost:5173 electron .\"",
+    "build:web": "vite build",
+    "build:electron": "tsc -p electron/tsconfig.json",
+    "build": "npm run typecheck && npm run build:web && npm run build:electron",
+    "start": "npm run build && electron .",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p electron/tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "validate:data": "vite-node scripts/validate-data.ts",
+    "dist": "npm run build && electron-builder --publish never",
+    "dist:win": "npm run build && electron-builder --win nsis --publish never",
+    "dist:mac": "npm run build && electron-builder --mac dmg --publish never",
+    "dist:linux": "npm run build && electron-builder --linux AppImage deb --publish never"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
+    "electron": "^37.2.0",
+    "electron-builder": "^26.0.12",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vite-node": "^3.2.4",
+    "vitest": "^3.2.4",
+    "wait-on": "^8.0.3"
+  }
+}
