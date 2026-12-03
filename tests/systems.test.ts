@@ -177,7 +177,7 @@ describe('addons', () => {
 
 describe('8-player battle rooms', () => {
   it('fills the ring, queues and rotates by rule', () => {
-    const room = new BattleRoom({ code: 'ABC123', name: 'r', password: 'pw', visibility: 'public', maxPlayers: 8, ringSize: 2, rotation: 'winnerStays', stage: 'ember_foundry', roundsToWin: 2, competitive: false, winCap: 2, spectatorDelayFrames: 6 }, 'p1');
+    const room = new BattleRoom({ code: 'ABC123', name: 'r', password: 'pw', visibility: 'public', maxPlayers: 8, ringSize: 2, rotation: 'winnerStays', stage: 'ember_foundry', roundsToWin: 2, roundSeconds: 99, competitive: false, winCap: 2, spectatorDelayFrames: 6 }, 'p1');
     expect(room.join('p1', 'One', 'pw').ok).toBe(true);
     expect(room.join('p2', 'Two', 'bad').ok).toBe(false);
     for (const id of ['p2', 'p3', 'p4']) room.join(id, id, 'pw');

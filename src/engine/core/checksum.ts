@@ -39,6 +39,9 @@ export function checksum(value: unknown, skipKeys: ReadonlySet<string> = new Set
     } else if (Array.isArray(v)) {
       h = mixInt(h, v.length);
       for (let i = 0; i < v.length; i++) visit(v[i]);
+    } else if (v instanceof Map) {
+      // Content fingerprints (compiled data); world state never holds Maps.
+      visit([...v.entries()]);
     } else if (typeof v === 'object') {
       for (const key of Object.keys(v as object)) {
         if (skipKeys.has(key)) continue;

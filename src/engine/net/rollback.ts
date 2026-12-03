@@ -8,7 +8,10 @@
  *  - When a late remote input contradicts the prediction, the session restores
  *    the snapshot at that frame and re-simulates forward to the present.
  *  - If the local side runs too far ahead of confirmed inputs it stalls a
- *    frame (time sync) instead of exceeding the rollback window.
+ *    frame instead of exceeding the rollback window.
+ *  - Time sync: both peers report how far ahead they think they are; the
+ *    side that runs ahead waits a few spread-out frames so rollbacks stay
+ *    symmetric and short (GGPO-style frame advantage balancing).
  *  - Checksums of confirmed frames are exchanged to detect desyncs.
  */
 import { snapshot, step, worldChecksum } from '../sim/simulate';
@@ -19,6 +22,9 @@ export const MAX_ROLLBACK = 10;
 const INPUT_RING = 512;
 const MAX_UNACKED = 90;
 const CHECKSUM_INTERVAL = 30;
+const PING_INTERVAL_MS = 300;
+const SYNC_WINDOW = 40;
+const SYNC_EVERY = 60;
 
 export interface RollbackStats {
   frame: number;
@@ -31,6 +37,14 @@ export interface RollbackStats {
   desyncFrame: number;
   checksumsCompared: number;
   localChecksum: string;
+  /** Average rollback depth (frames) over recent rollbacks. */
+  avgRollback: number;
+  /** Frames waited by time sync (running ahead of the remote). */
+  syncWaits: number;
+  /** Smoothed frame advantage over the remote (positive = we run ahead). */
+  frameAdvantage: number;
+  /** Milliseconds since the last packet from the remote. */
+  silentMs: number;
 }
 
 interface PlayerInputs {
@@ -51,12 +65,21 @@ export class RollbackSession {
   private readonly mine = new Map<number, number>();
   private readonly theirs = new Map<number, number>();
   private pingId = 0;
+  private lastPingAt = -Infinity;
+  private lastRecvAt: number;
+  private remoteFrame = 0;
+  private remoteAhead = 0;
+  private aheadSamples: number[] = [];
+  private syncWait = 0;
+  private rollbackSamples: number[] = [];
   private emittedConfirmed: number;
+  private lastChecked: number;
   /** Receives each frame's inputs once they are confirmed for every player (replay logging). */
   onConfirmed: ((frame: number, inputs: number[]) => void) | null = null;
   readonly stats: RollbackStats = {
     frame: 0, confirmedFrame: 0, lastRollbackFrames: 0, maxRollbackFrames: 0, totalRollbacks: 0, stalls: 0,
     pingMs: 0, desyncFrame: -1, checksumsCompared: 0, localChecksum: '--------',
+    avgRollback: 0, syncWaits: 0, frameAdvantage: 0, silentMs: 0,
   };
 
   constructor(
@@ -70,8 +93,10 @@ export class RollbackSession {
     private readonly clock: () => number = () => performance.now(),
   ) {
     this.world = snapshot(initial);
+    this.lastRecvAt = clock();
     const base = this.world.frame;
     this.emittedConfirmed = base;
+    this.lastChecked = base;
     this.players = ctx.chars.map(() => {
       const p: PlayerInputs = { values: new Array(INPUT_RING).fill(0), frameOf: new Array(INPUT_RING).fill(-1), lastKnownFrame: base };
       p.frameOf[base % INPUT_RING] = base;
@@ -110,10 +135,18 @@ export class RollbackSession {
   /** Submit this frame's local input. Returns false if the session stalled. */
   advance(localInput: number): boolean {
     this.poll();
+    this.stats.silentMs = Math.round(this.clock() - this.lastRecvAt);
     const nextFrame = this.world.frame + 1;
     if (nextFrame - this.confirmedFrame > MAX_ROLLBACK) {
-      // Time sync: wait for the remote rather than exceed the rollback window.
+      // Wait for the remote rather than exceed the rollback window.
       this.stats.stalls++;
+      this.sendInputs();
+      return false;
+    }
+    if (this.syncWait > 0 && this.world.frame % 4 === 0) {
+      // Time sync: we run ahead of the remote; let it catch up one frame.
+      this.syncWait--;
+      this.stats.syncWaits++;
       this.sendInputs();
       return false;
     }
@@ -125,9 +158,40 @@ export class RollbackSession {
     this.simulateFrame(false);
     this.recordConfirmedChecksum();
     this.emitConfirmed();
+    this.updateTimeSync();
     this.stats.frame = this.world.frame;
     this.stats.confirmedFrame = this.confirmedFrame;
     return true;
+  }
+
+  /**
+   * Keep the connection serviced without simulating (before the start
+   * signal, or after the match ended so the remote can confirm its last
+   * frames even if packets were lost).
+   */
+  pump(): void {
+    this.poll();
+    this.stats.silentMs = Math.round(this.clock() - this.lastRecvAt);
+    this.sendInputs();
+    // Late inputs can still correct frames we already simulated.
+    if (this.pendingRollback >= 0) this.rollbackTo(this.pendingRollback);
+    this.recordConfirmedChecksum();
+    this.emitConfirmed();
+    this.stats.confirmedFrame = this.confirmedFrame;
+  }
+
+  /** Our frame advantage estimate: how far ahead of the remote we run. */
+  private localAhead(): number {
+    const pingFrames = this.stats.pingMs / 2 / (1000 / 60);
+    return this.world.frame - (this.remoteFrame + pingFrames);
+  }
+
+  private updateTimeSync(): void {
+    if (this.world.frame % SYNC_EVERY !== 0 || this.aheadSamples.length < 10) return;
+    const avg = this.aheadSamples.reduce((a, b) => a + b, 0) / this.aheadSamples.length;
+    this.stats.frameAdvantage = Math.round(avg * 10) / 10;
+    // Only the side that is clearly ahead waits; spread over several frames.
+    if (avg >= 1.5) this.syncWait = Math.min(8, Math.round(avg));
   }
 
   private simulateFrame(resim: boolean): void {
@@ -150,6 +214,9 @@ export class RollbackSession {
     }
     this.world = snapshot(slot.world);
     const n = current - frame + 1;
+    this.rollbackSamples.push(n);
+    if (this.rollbackSamples.length > 60) this.rollbackSamples.shift();
+    this.stats.avgRollback = Math.round((this.rollbackSamples.reduce((a, b) => a + b, 0) / this.rollbackSamples.length) * 10) / 10;
     this.stats.lastRollbackFrames = n;
     this.stats.maxRollbackFrames = Math.max(this.stats.maxRollbackFrames, n);
     this.stats.totalRollbacks++;
@@ -164,22 +231,33 @@ export class RollbackSession {
     }
   }
 
-  /** The state at the end of the newest confirmed frame is final: checksum it. */
+  /**
+   * The state at the end of a confirmed frame is final: checksum it. The
+   * confirmed frame can jump several frames at once (batched packets), so
+   * every exchange point (multiple of CHECKSUM_INTERVAL) crossed is covered.
+   */
   private recordConfirmedChecksum(): void {
+    if (this.pendingRollback >= 0) return;
     const c = Math.min(this.confirmedFrame, this.world.frame);
-    if (this.mine.has(c)) return;
-    let sum: number | null = null;
-    if (c === this.world.frame && this.pendingRollback < 0) sum = worldChecksum(this.world);
-    else {
-      const slot = this.ring[(c + 1) % this.ring.length];
-      if (slot && slot.frame === c + 1) sum = worldChecksum(slot.world);
+    for (let k = Math.max(this.lastChecked + 1, c - MAX_ROLLBACK); k <= c; k++) {
+      const exchange = k % CHECKSUM_INTERVAL === 0;
+      if (!exchange && k !== c) continue;
+      const sum = this.stateChecksum(k);
+      if (sum === null) continue;
+      this.mine.set(k, sum);
+      this.stats.localChecksum = sum.toString(16).padStart(8, '0');
+      if (exchange) this.transport.send({ t: 'checksum', frame: k, sum });
+      this.compare(k);
     }
-    if (sum === null) return;
-    this.mine.set(c, sum);
-    this.stats.localChecksum = sum.toString(16).padStart(8, '0');
-    if (c % CHECKSUM_INTERVAL === 0) this.transport.send({ t: 'checksum', frame: c, sum });
-    this.compare(c);
+    if (c > this.lastChecked) this.lastChecked = c;
     for (const k of this.mine.keys()) if (k < c - 600) this.mine.delete(k);
+  }
+
+  /** Checksum of the world as it was at the end of `frame` (if still known). */
+  private stateChecksum(frame: number): number | null {
+    if (frame === this.world.frame) return worldChecksum(this.world);
+    const slot = this.ring[(frame + 1) % this.ring.length];
+    return slot && slot.frame === frame + 1 ? worldChecksum(slot.world) : null;
   }
 
   private compare(frame: number): void {
@@ -198,9 +276,13 @@ export class RollbackSession {
     if (end >= start) {
       const inputs: number[] = [];
       for (let f = start; f <= end; f++) inputs.push(lp.values[f % INPUT_RING]!);
-      this.transport.send({ t: 'input', player: this.localPlayer, start, inputs, ack: this.remoteKnown() });
+      this.transport.send({ t: 'input', player: this.localPlayer, start, inputs, ack: this.remoteKnown(), frame: this.world.frame, ahead: Math.round(this.localAhead() * 10) / 10 });
     }
-    if (this.world.frame % 20 === 0) this.transport.send({ t: 'ping', id: ++this.pingId, sent: this.clock() });
+    const now = this.clock();
+    if (now - this.lastPingAt >= PING_INTERVAL_MS) {
+      this.lastPingAt = now;
+      this.transport.send({ t: 'ping', id: ++this.pingId, sent: now });
+    }
   }
 
   /** Newest frame for which we know every remote player's input. */
@@ -213,7 +295,9 @@ export class RollbackSession {
   }
 
   private poll(): void {
-    for (const msg of this.transport.receive()) this.handle(msg);
+    const msgs = this.transport.receive();
+    if (msgs.length) this.lastRecvAt = this.clock();
+    for (const msg of msgs) this.handle(msg);
   }
 
   private handle(msg: NetMessage): void {
@@ -221,6 +305,13 @@ export class RollbackSession {
       case 'input': {
         if (msg.player === this.localPlayer) return;
         this.remoteAck = Math.max(this.remoteAck, msg.ack);
+        if (typeof msg.frame === 'number' && msg.frame >= this.remoteFrame) {
+          this.remoteFrame = msg.frame;
+          this.remoteAhead = typeof msg.ahead === 'number' ? msg.ahead : 0;
+          // Symmetric estimate: half the difference between both views.
+          this.aheadSamples.push((this.localAhead() - this.remoteAhead) / 2);
+          if (this.aheadSamples.length > SYNC_WINDOW) this.aheadSamples.shift();
+        }
         const p = this.players[msg.player];
         if (!p) return;
         for (let k = 0; k < msg.inputs.length; k++) {

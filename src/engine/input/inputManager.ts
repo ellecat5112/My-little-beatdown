@@ -35,6 +35,8 @@ export class InputManager {
   private padAxisPrev: number[][] = [];
   /** When set, the next key/button press is captured for rebinding. */
   private captureCb: ((code: string | null, padButton: number | null, padIndex: number) => void) | null = null;
+  /** When set, key presses are typed text instead of game/menu input. */
+  private textCb: ((key: string, code: string) => void) | null = null;
   readonly pointer: PointerState = { x: -1, y: -1, moved: false, clicked: false, rightClicked: false, wheel: 0 };
   /** Which gamepad index each player uses (-1 = none). */
   padForPlayer: [number, number] = [0, 1];
@@ -50,6 +52,11 @@ export class InputManager {
         cb(e.code === 'Escape' ? null : e.code, null, -1);
         return;
       }
+      if (this.textCb && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        this.textCb(e.key, e.code);
+        return;
+      }
       if (!e.repeat) this.keyQueue.push(e.code);
       this.keys.add(e.code);
       this.lastDevice = 'keyboard';
@@ -59,6 +66,12 @@ export class InputManager {
       if (['ArrowUp', 'ArrowDown', 'Space', 'Tab'].includes(e.code)) e.preventDefault();
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
+    window.addEventListener('paste', (e) => {
+      if (!this.textCb) return;
+      const text = e.clipboardData?.getData('text') ?? '';
+      for (const ch of text.replace(/[\r\n]+/g, ' ')) this.textCb(ch, 'Paste');
+      e.preventDefault();
+    });
     window.addEventListener('blur', () => this.keys.clear());
     target.addEventListener('mousemove', (e) => {
       this.setPointer(target, e);
@@ -95,6 +108,22 @@ export class InputManager {
 
   get capturing(): boolean {
     return this.captureCb !== null;
+  }
+
+  /** Route key presses to a text field (repeats included) until endText(). */
+  beginText(cb: (key: string, code: string) => void): void {
+    this.textCb = cb;
+    this.keys.clear();
+    this.menuQueue = [];
+    this.keyQueue = [];
+  }
+
+  endText(): void {
+    this.textCb = null;
+  }
+
+  get typing(): boolean {
+    return this.textCb !== null;
   }
 
   private pads(): (Gamepad | null)[] {

@@ -7,7 +7,8 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { pathToFileURL } from 'url';
-import { isSafeRelativePath, type AddonListing, type DisplayMode, type HostInfo, type UserFolder } from '../shared/host-api';
+import { isSafeRelativePath, type AddonListing, type DisplayMode, type HostInfo, type LanServerStatus, type UserFolder } from '../shared/host-api';
+import { startLobbyServer, type RunningServer } from '../server/wsServer';
 import { ADDONS_README, copyTree, ensureUserDirs, folderPath, resolvePaths, type ResolvedPaths } from './paths';
 
 const VIRTUAL_W = 384;
@@ -148,6 +149,45 @@ function setDisplayMode(mode: DisplayMode): void {
   }
 }
 
+// ------------------------------------------------------------- LAN server
+// "Host LAN Server" runs the same lobby/signaling server as `npm run server`
+// inside the app, listening on all interfaces so friends on the network can
+// join with this machine's IP address.
+let lanServer: RunningServer | null = null;
+let lanError: string | null = null;
+
+function lanStatus(): LanServerStatus {
+  const st = lanServer?.lobby.stats;
+  return {
+    running: !!lanServer,
+    port: lanServer?.port ?? 0,
+    urls: lanServer ? lanServer.lanUrls() : [],
+    clients: st?.clients ?? 0,
+    rooms: st?.rooms ?? 0,
+    error: lanError,
+  };
+}
+
+async function startLan(port: number, name: string): Promise<LanServerStatus> {
+  if (lanServer) return lanStatus();
+  lanError = null;
+  const p = Number.isInteger(port) && port >= 1024 && port <= 65535 ? port : 7380;
+  try {
+    lanServer = await startLobbyServer({ port: p, host: '0.0.0.0', name: typeof name === 'string' ? name : 'LAN Server' });
+  } catch (e) {
+    const err = e as NodeJS.ErrnoException;
+    lanError = err.code === 'EADDRINUSE' ? `port ${p} is already in use` : err.message;
+  }
+  return lanStatus();
+}
+
+async function stopLan(): Promise<LanServerStatus> {
+  const s = lanServer;
+  lanServer = null;
+  if (s) await s.close();
+  return lanStatus();
+}
+
 function registerIpc(): void {
   ipcMain.handle('mlb:getPaths', () => {
     const { rendererDist: _r, sampleAddons: _s, ...pub } = paths;
@@ -192,6 +232,9 @@ function registerIpc(): void {
   });
   ipcMain.handle('mlb:setDisplayMode', (_e, mode: DisplayMode) => setDisplayMode(mode));
   ipcMain.on('mlb:quit', () => app.quit());
+  ipcMain.handle('mlb:lan:start', (_e, port: number, name: string) => startLan(port, name));
+  ipcMain.handle('mlb:lan:stop', () => stopLan());
+  ipcMain.handle('mlb:lan:status', () => lanStatus());
 }
 
 function createWindow(): void {
@@ -236,4 +279,8 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
+});
+
+app.on('before-quit', () => {
+  void stopLan();
 });

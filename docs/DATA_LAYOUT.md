@@ -243,6 +243,6 @@ complete. Branches form when two chapters require the same parent.
 
 | File | Contents |
 | --- | --- |
-| `settings.json` | `SettingsManager` data (versioned; unknown keys dropped, missing keys defaulted) |
+| `settings.json` | `SettingsManager` data (versioned; unknown keys dropped, missing keys defaulted). The `online` group holds `playerName`, `serverUrl`, `iceServers`, `relayFallback`, `lanPort` and `netHud` (see [NETWORKING.md](NETWORKING.md#settings-settingsjson--online)) |
 | `saves/profile.json` | balance, unlocked characters/palettes/stages, stats counters, achievements, claimed gifts, arcade clears, story progress, disabled add-ons |
 | `replays/<stamp>_<chars>.json` | `mlb.replay/1`: setup, add-on sim fingerprint, modifiers, RLE inputs, final checksum |

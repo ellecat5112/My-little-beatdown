@@ -14,7 +14,10 @@ import type { EconomyManager, Toast } from '../engine/economy/economy';
 import type { ProfileStore } from '../engine/economy/profile';
 import { InputManager, type MenuAction } from '../engine/input/inputManager';
 import { GameModeController } from '../engine/modes/gameModeController';
+import { computeCompat } from '../engine/net/compat';
+import { OnlineService } from '../engine/net/onlineService';
 import type { RollbackStats } from '../engine/net/rollback';
+import { parseIceServers, rtcAvailable, RtcLink } from '../engine/net/rtcLink';
 import { drawText, textWidth } from '../engine/render/font';
 import { Screen, VW } from '../engine/render/screen';
 import { SpriteBank } from '../engine/render/sprites';
@@ -33,6 +36,8 @@ export interface Scene {
   resume?(): void;
   exit?(): void;
   update(): void;
+  /** Called every tick for scenes below the top one. */
+  background?(): void;
   draw(g: CanvasRenderingContext2D, dtSec: number): void;
   onKey?(code: string, shift: boolean): boolean;
   /** Rollback stats for the perf HUD (match scenes). */
@@ -80,6 +85,7 @@ export class App {
   makeMainMenu: () => Scene = () => {
     throw new Error('main menu not registered');
   };
+  private onlineSvc: OnlineService | null = null;
 
   constructor(readonly svc: Services) {
     const g = svc.settings.settings.graphics;
@@ -110,6 +116,23 @@ export class App {
     window.addEventListener('gamepadconnected', unlock);
     window.addEventListener('focus', () => this.audio.setMuted(false));
     window.addEventListener('blur', () => this.audio.setMuted(svc.settings.settings.audio.muteUnfocused));
+  }
+
+  /** Online play service (created on first use). */
+  get online(): OnlineService {
+    if (!this.onlineSvc) {
+      const svc = this.svc;
+      this.onlineSvc = new OnlineService({
+        compat: computeCompat(svc.registry, svc.hooks),
+        rtcFactory: rtcAvailable() ? (offerer, send) => new RtcLink(offerer, parseIceServers(svc.settings.settings.online.iceServers), send) : null,
+        allowRelay: () => svc.settings.settings.online.relayFallback,
+      });
+    }
+    return this.onlineSvc;
+  }
+
+  get onlineStarted(): boolean {
+    return this.onlineSvc !== null;
   }
 
   // ------------------------------------------------------------ settings
@@ -253,6 +276,13 @@ export class App {
       }
       this.top?.onKey?.(code, shift);
     }
+    const online = this.onlineSvc;
+    if (online) {
+      online.update();
+      for (const n of online.notices.splice(0)) this.toast({ kind: n.kind, title: n.title, detail: n.detail?.slice(0, 48) });
+      this.loop.keepAlive = online.match !== null;
+    }
+    for (let i = 0; i < this.scenes.length - 1; i++) this.scenes[i]!.background?.();
     const t0 = performance.now();
     this.top?.update();
     this.perf.sim(performance.now() - t0);

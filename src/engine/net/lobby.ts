@@ -1,5 +1,7 @@
 /**
- * 8-player "Battle Arena" room model (host-authoritative, transport-agnostic).
+ * 8-player "Battle Arena" room model (authoritative, transport-agnostic).
+ * The lobby server (server/lobbyServer.ts) runs one BattleRoom per room; the
+ * same code could run on a player-hosted server for LAN play.
  *
  * Slot states:
  *   - Active Ring: players currently fighting (2, or up to 4 for FFA/Tag)
@@ -33,12 +35,16 @@ export interface RoomSettings {
   code: string;
   name: string;
   password: string | null;
-  visibility: 'public' | 'lan' | 'private';
+  /** public: listed in the room browser; private: join by code only. */
+  visibility: 'public' | 'private';
   maxPlayers: number;
   ringSize: 2 | 3 | 4;
   rotation: RotationRule;
+  /** Stage id, or "random" (picked per match from the host's stage pool). */
   stage: string;
   roundsToWin: number;
+  /** 0 = no timer. */
+  roundSeconds: number;
   competitive: boolean;
   /** Max consecutive wins before a "winner stays" champion rotates out (0 = no cap). */
   winCap: number;
@@ -69,7 +75,7 @@ export class BattleRoom {
   matchInProgress = false;
   readonly log: RoomEvent[] = [];
 
-  constructor(public settings: RoomSettings, readonly hostId: string, private readonly rand: () => number = Math.random) {}
+  constructor(public settings: RoomSettings, public hostId: string, private readonly rand: () => number = Math.random) {}
 
   private emit(e: RoomEvent): void {
     this.log.push(e);
@@ -97,6 +103,8 @@ export class BattleRoom {
     const i = this.members.findIndex((m) => m.id === id);
     if (i < 0) return;
     this.members.splice(i, 1);
+    // The room keeps going: the longest-present member becomes the host.
+    if (this.hostId === id && this.members.length) this.hostId = this.members[0]!.id;
     this.queue = this.queue.filter((q) => q !== id);
     const wasActive = this.active.includes(id);
     this.active = this.active.filter((a) => a !== id);
@@ -139,6 +147,22 @@ export class BattleRoom {
     this.matchInProgress = true;
     this.emit({ type: 'matchStart', fighters: [...this.active], stage: this.settings.stage });
     return [...this.active];
+  }
+
+  /**
+   * Cancel a match without a result (connection failure, desync): nobody
+   * rotates and the fighters have to ready up again.
+   */
+  abortMatch(): void {
+    if (!this.matchInProgress) return;
+    this.matchInProgress = false;
+    this.emit({ type: 'matchEnd', winners: [] });
+    for (const id of this.active) {
+      const m = this.get(id);
+      if (m) m.ready = false;
+    }
+    this.fillRing();
+    this.syncRoles();
   }
 
   /** Apply the rotation rule after a match. `winners` are active-ring ids. */

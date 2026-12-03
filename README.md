@@ -5,15 +5,16 @@ It runs a deterministic 60 Hz simulation that is ready for rollback, ships as
 an installable desktop app built with Electron, and has an add-on system for
 community content.
 
-This branch is **Milestone 1**, the engine core:
+This branch contains **Milestone 1** (the engine core) and **Milestone 2** (online play):
 
-| Area | What is in Milestone 1 |
+| Area | What is in it |
 | --- | --- |
 | Desktop app | Electron shell, `app://` / `mlb-addon://` protocols, persistent user-data paths, portable mode, installers via electron-builder |
 | Settings & Device Optimization | Ultra / Balanced / Laptop / Potato presets, auto-detect, render scale, window modes, low-DPI canvas, particles, afterimages, flash, shake, parallax, VSync / FPS cap, background FPS, Perf HUD, audio mix, rebinding, deadzone, input delay 0–4 |
 | Simulation | Fixed-point integer sim at 384x216, seeded PRNG stored in world state, data-compiled characters/stages, hit/hurt/push/throw/armor boxes, projectiles, Awakening, stage hazards/props/transitions |
 | Netcode core | Serializable world snapshots, GGPO-style ring-buffer rollback, simulated link with latency/jitter/loss, desync detection by checksum, deterministic replays |
 | Online lobby (logic) | 8-player room model: Active Ring / Waiting Line / Spectators, rotation rules |
+| **Online play (M2)** | WebRTC DataChannel transport with server relay fallback, WebSocket lobby/signaling server (standalone or *Host LAN Server* in the desktop app), room browser, join by code, passwords, chat, ready-up, rotation, delayed spectator streams with late join, GGPO-style time sync, ping/rollback stats in the lobby and an in-match net HUD, cross-checked results |
 | Modes | `GameModeController`: Versus, Training, Arcade ladders, branching Story, CPU vs CPU, Net-test |
 | Economy & calendar | Currency, locked roster/palettes, sandbox mode, holiday clock with gifts, achievements |
 | Add-ons | `AddonLoader` with semver checks, dependency order and a hook registry (`sim.*`, `hud.draw`, `economy.*`, `match.*`) |
@@ -38,11 +39,23 @@ npm run dist:mac       # DMG             -> release/
 npm run dist:linux     # AppImage + deb  -> release/
 ```
 
+Play online (details in [docs/NETWORKING.md](docs/NETWORKING.md)):
+
+```bash
+npm run server         # lobby/signaling server on 0.0.0.0:7380
+npm run server:dev -- --port 7380 --name "Friday Night"   # same, without building
+```
+
+Then in each game: Main Menu → ONLINE → set *Player Name* and *Server*
+(for example `192.168.1.20` or `wss://your.host`) → Connect → Create Room or
+Browse Rooms. In the desktop app, *Host LAN Server* starts a server in the app
+itself, so nobody needs a terminal.
+
 Quality gates:
 
 ```bash
 npm run typecheck
-npm test               # vitest: determinism, rollback, replays, economy, add-ons, modes
+npm test               # vitest: determinism, rollback, replays, economy, add-ons, modes, online
 npm run validate:data  # compile all data + add-ons, check references, run a determinism smoke sim
 npm run validate:data -- path/to/my/addons   # check your own add-on folder
 ```
@@ -112,7 +125,9 @@ electron/                Desktop shell (main process, preload bridge, path resol
   main.ts                window, app:// + mlb-addon:// protocols, IPC, display modes
   paths.ts               user-data / portable / MLB_DATA_DIR resolution, first-run setup
   preload.ts             exposes window.mlbHost (contextIsolation on)
-shared/host-api.ts       Contract between renderer and host (paths, file IO, add-on listing)
+shared/host-api.ts       Contract between renderer and host (paths, file IO, add-on listing, LAN server)
+shared/net-protocol.ts   Client <-> server wire protocol for online play
+server/                  Lobby / signaling server (lobbyServer.ts logic, wsServer.ts listener, main.ts CLI)
 electron-builder.yml     Installer config (NSIS / DMG / AppImage / deb)
 
 public/assets/           Bundled, read-only core content
@@ -126,8 +141,9 @@ src/engine/              Engine (no DOM in sim/ or core/)
   core/                  fixed point, PRNG, input word, checksum
   sim/                   deterministic simulation (world, fighter, combat, commands, stage)
   data/                  JSON schemas, loaders/compilers, ContentRegistry, matchup charts
-  net/                   rollback session, simulated transport, replays, lobby model
-  modes/                 GameModeController, match drivers, match factory
+  net/                   rollback session, transports (simulated, WebRTC, relay), signaling client,
+                         online service, compat fingerprint, replays, lobby model
+  modes/                 GameModeController, match drivers (local, online, spectator), match factory
   ai/                    CPU controller (seeded, deterministic)
   economy/               profile store, economy manager, holiday calendar
   addons/                AddonLoader, HookRegistry, semver
@@ -141,11 +157,12 @@ src/game/                Application layer
   app.ts                 scene stack, services, toasts, global hotkeys
   loop.ts                fixed-timestep loop (60 Hz sim, decoupled render)
   flow.ts                runs GameModeController steps as scenes
-  scenes/                main menu, settings, character/stage select, match, story, info screens
+  scenes/                main menu, settings, character/stage select, match, story, info screens,
+                         online menu, room browser, room lobby, text input
   ui/                    widgets and per-player menu input
 scripts/validate-data.ts Content + add-on validator
 tests/                   vitest suites
-docs/                    ARCHITECTURE, ADDONS, DATA_LAYOUT
+docs/                    ARCHITECTURE, ADDONS, DATA_LAYOUT, NETWORKING
 ```
 
 More detail:
@@ -153,10 +170,15 @@ More detail:
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): the sim/render split, rollback, determinism rules and the frame lifecycle.
 - [docs/DATA_LAYOUT.md](docs/DATA_LAYOUT.md): JSON schemas for characters, stages, matchups, economy, holidays and modes.
 - [docs/ADDONS.md](docs/ADDONS.md): how to write an add-on, the hook reference and determinism rules.
+- [docs/NETWORKING.md](docs/NETWORKING.md): online architecture, match flow, hosting, NAT traversal and what the server trusts.
 
-## Known limitations (Milestone 1)
+## Known limitations
 
-- Online play has no real transport yet. The lobby model and rollback session are built and tested over a simulated link (Main Menu → Rollback Test), but WebRTC and signaling are still to come.
+- Online rings are 1v1. Rooms hold 8 players who rotate through the ring, but 3–4 fighter rings need a multi-peer rollback mesh (planned for M4).
+- There is no reconnect in the middle of an online match. A fighter who is silent for 10 s loses by disconnect.
+- Results are reported by the two clients and cross-checked by the server (matching winner and final checksum). The server does not re-simulate matches.
+- Browsers throttle timers in hidden tabs. The game keeps itself awake during online matches, but a fully minimised browser window can still stall. The desktop app is not affected.
+- A browser build served over https needs a `wss://` server (a TLS reverse proxy in front of `npm run server`).
 - The art is procedural. Characters use generated 32x32 sprites that are recoloured through CLUT palettes, and the sprite-sheet import path is defined in the schema but no hand-drawn sheets ship yet.
 - Gamepad slot assignment is chosen per session and is not saved.
 - The story modifier `hazardIntensity` is parsed but not yet applied.
@@ -164,6 +186,6 @@ More detail:
 
 ## Roadmap
 
-- **M2 (online):** WebRTC data-channel transport, a signaling service, an online Rooms UI built on the lobby model, spectator input streams, and rollback network stats in the lobby.
+- ~~**M2 (online):** WebRTC data-channel transport, a signaling service, an online Rooms UI built on the lobby model, spectator input streams, and rollback network stats in the lobby.~~ Done.
 - **M3 (content):** a sprite-sheet pipeline and editor tooling, more fighters and stages, announcer voice and sample packs.
-- **M4 (polish):** tag/FFA rules for 4-player rings, a replay browser with seek, and accessibility options.
+- **M4 (polish):** tag/FFA rules and a rollback mesh for 3–4 fighter rings, mid-match reconnect, spectator replay saving, a replay browser with seek, and accessibility options.

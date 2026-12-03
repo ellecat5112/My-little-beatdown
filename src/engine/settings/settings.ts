@@ -59,6 +59,20 @@ export interface GameplaySettings {
   cpuDifficulty: number;
 }
 
+export interface OnlineSettings {
+  playerName: string;
+  /** Last lobby server address ("host:port" or ws(s):// URL). */
+  serverUrl: string;
+  /** ICE servers: "stun:host:port" or "turn:host:port|user|credential". */
+  iceServers: string[];
+  /** Tunnel game packets through the lobby server when P2P cannot connect. */
+  relayFallback: boolean;
+  /** Port for "Host LAN Server" in the desktop app. */
+  lanPort: number;
+  /** Small ping / rollback readout during online matches. */
+  netHud: boolean;
+}
+
 export interface DebugSettings {
   sandboxUnlockAll: boolean;
   dateOverride: string | null;
@@ -70,6 +84,7 @@ export interface Settings {
   audio: AudioSettings;
   input: InputSettings;
   gameplay: GameplaySettings;
+  online: OnlineSettings;
   debug: DebugSettings;
 }
 
@@ -108,6 +123,14 @@ export function defaultSettings(): Settings {
       inputDelay: 2,
     },
     gameplay: { competitive: false, roundsToWin: 2, roundSeconds: 99, cpuDifficulty: 4 },
+    online: {
+      playerName: 'Player',
+      serverUrl: 'localhost:7380',
+      iceServers: ['stun:stun.l.google.com:19302'],
+      relayFallback: true,
+      lanPort: 7380,
+      netHud: true,
+    },
     debug: { sandboxUnlockAll: false, dateOverride: null },
   };
 }
@@ -147,6 +170,10 @@ export class SettingsManager {
     this.settings = raw ? mergeDeep(base, raw) : base;
     this.settings.input.inputDelay = Math.max(0, Math.min(4, this.settings.input.inputDelay | 0));
     this.settings.input.deadzone = Math.max(0, Math.min(50, this.settings.input.deadzone | 0));
+    const o = this.settings.online;
+    o.lanPort = Math.max(1024, Math.min(65535, o.lanPort | 0)) || 7380;
+    if (!Array.isArray(o.iceServers)) o.iceServers = base.online.iceServers;
+    o.iceServers = o.iceServers.filter((x) => typeof x === 'string').slice(0, 8);
     if (!raw) this.save('*');
   }
 

@@ -27,6 +27,11 @@ export class GameLoop {
   backgroundPaused = false;
   /** Ticks dropped because the machine could not keep up. */
   droppedTicks = 0;
+  /**
+   * Online matches must keep simulating in the background (the opponent
+   * would otherwise stall): ignores "pause" and keeps at least 30 Hz wakeups.
+   */
+  keepAlive = false;
 
   constructor(
     private readonly tick: () => void,
@@ -53,7 +58,10 @@ export class GameLoop {
     if (!this.running) return;
     const cfg = this.config();
     if (this.background()) {
-      if (cfg.backgroundFps === 'pause') {
+      if (this.keepAlive) {
+        this.backgroundPaused = false;
+        setTimeout(() => this.frame(performance.now()), 1000 / Math.max(30, cfg.backgroundFps === 'pause' ? 30 : Number(cfg.backgroundFps)));
+      } else if (cfg.backgroundFps === 'pause') {
         this.backgroundPaused = true;
         setTimeout(() => this.frame(performance.now()), 200);
       } else {

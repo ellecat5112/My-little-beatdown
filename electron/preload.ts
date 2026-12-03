@@ -16,6 +16,11 @@ const api: MlbHostApi = {
   openFolder: (which: UserFolder) => ipcRenderer.invoke('mlb:openFolder', which),
   setDisplayMode: (mode: DisplayMode) => ipcRenderer.invoke('mlb:setDisplayMode', mode),
   quit: () => ipcRenderer.send('mlb:quit'),
+  lanServer: {
+    start: (port: number, name: string) => ipcRenderer.invoke('mlb:lan:start', port, name),
+    stop: () => ipcRenderer.invoke('mlb:lan:stop'),
+    status: () => ipcRenderer.invoke('mlb:lan:status'),
+  },
 };
 
 contextBridge.exposeInMainWorld('mlbHost', api);

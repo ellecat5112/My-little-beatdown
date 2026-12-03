@@ -72,21 +72,50 @@ A `RollbackSession` wraps the sim, GGPO style:
 - When a late remote input differs from the prediction, the session restores
   the snapshot at that frame and re-simulates to the present in one tick.
 - If the local side gets too far ahead of the confirmed frame, it **stalls**
-  for a frame (time sync) instead of exceeding the window.
-- Every 30 confirmed frames the peers exchange checksums. A mismatch records
-  `desyncFrame`.
+  for a frame instead of exceeding the window.
+- **Time sync:** every input packet carries the sender's frame and how far
+  ahead of the remote it thinks it is. The session averages
+  `(localAhead − remoteAhead) / 2` over 40 samples, re-evaluated every 60
+  frames. If the average is 1.5 frames or more, the faster side spends up to 8
+  wait frames, one every 4 frames, so the slowdown isn't visible.
+- Every 30th confirmed frame the peers exchange checksums. Checkpoints that
+  are crossed in one jump are checked from the snapshot ring. A mismatch
+  records `desyncFrame`.
+- `pump()` services the link without advancing: poll, send, apply pending
+  rollbacks. Online drivers use it while waiting for `matchGo`, while holding
+  on a predicted final frame, and for 3 s after the match ends.
+- Stats: ping, rollbacks (count, max, average), stalls, sync waits, frame
+  advantage and time since the last packet.
 
 `net/transport.ts` defines a `Transport` interface and a `SimulatedLink` with
 configurable delay, jitter and loss. `modes/matchDriver.ts → NetTestDriver`
 runs two complete peers in one process (Main Menu → Rollback Test), so
-rollback can be measured with no network at all. WebRTC will implement the
-same `Transport` interface in Milestone 2.
+rollback can be measured with no network at all.
+
+Milestone 2 adds real transports in `net/rtcLink.ts`:
+
+- `RtcLink`, an unordered WebRTC DataChannel with no retransmits
+- `RelayTransport`, through the lobby server
+- `HybridTransport`, which receives on both and sends over WebRTC once it is
+  open
+
+`modes/onlineDrivers.ts` has two drivers:
+
+- `OnlineDriver` runs one rollback peer and only finishes on a *confirmed*
+  final frame.
+- `SpectatorDriver` replays the server's confirmed input stream behind a
+  delay buffer, catching up faster when it falls behind.
+
+The lobby server (`server/`) and the client-side `OnlineService` are
+described in [NETWORKING.md](NETWORKING.md).
 
 `net/lobby.ts` is the transport-agnostic 8-player room model with host
 authority. It has three areas: the Active Ring (2–4 fighters), the Waiting
 Line and the Spectator Stands. Rotation rules are `winnerStays`,
 `loserStays`, `fullRotation` and `random`. Only Active Ring members exchange
-rollback inputs. Spectators would receive the confirmed stream.
+rollback inputs. Spectators receive the confirmed stream. The lobby server
+runs one `BattleRoom` per room, and online rings are currently fixed at 2
+fighters.
 
 ### Replays (`net/replay.ts`)
 
@@ -145,6 +174,7 @@ desync anything.
     and load state.
   - `NetTestDriver`, which runs two rollback peers.
   - `ReplayDriver`.
+  - `OnlineDriver` and `SpectatorDriver` (in `modes/onlineDrivers.ts`).
   - `PlayerSource`, which is `local{device}`, `cpu{difficulty}` or `dummy`.
 - `modes/gameModeController.ts` turns Versus, Training, Arcade and Story into
   a list of `FlowStep`s (dialogue → match → results → done). It also pays out
@@ -188,3 +218,9 @@ desync anything.
   subfolders and copies the sample add-on on first run.
 - In the browser, `platform/host.ts` provides the same API on top of
   `localStorage`.
+- *Host LAN Server* (`mlb:lan:start|stop|status` IPC) runs the
+  `server/wsServer.ts` lobby inside the main process on `0.0.0.0`. It stops
+  when the app quits.
+- While an online match exists, `game/loop.ts` sets `keepAlive`. It then
+  ignores the background-FPS pause and wakes at least 30 times a second, so a
+  backgrounded window doesn't starve the opponent.

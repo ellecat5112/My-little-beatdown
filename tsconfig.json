@@ -15,5 +15,5 @@
     "types": ["vite/client", "node"],
     "baseUrl": "."
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts", "vite.config.ts", "shared/**/*.ts"]
+  "include": ["src/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts", "vite.config.ts", "shared/**/*.ts", "server/**/*.ts"]
 }

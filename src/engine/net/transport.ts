@@ -5,7 +5,11 @@
  */
 
 export type NetMessage =
-  | { t: 'input'; player: number; start: number; inputs: number[]; ack: number }
+  /**
+   * `frame`: sender's current frame; `ahead`: how many frames the sender
+   * thinks it runs ahead of us (used for time sync).
+   */
+  | { t: 'input'; player: number; start: number; inputs: number[]; ack: number; frame: number; ahead: number }
   | { t: 'checksum'; frame: number; sum: number }
   | { t: 'ping'; id: number; sent: number }
   | { t: 'pong'; id: number; sent: number };

@@ -12,5 +12,5 @@
     "types": ["node"],
     "sourceMap": false
   },
-  "include": ["./**/*.ts", "../shared/**/*.ts"]
+  "include": ["./**/*.ts", "../shared/**/*.ts", "../server/**/*.ts", "../src/engine/net/lobby.ts"]
 }

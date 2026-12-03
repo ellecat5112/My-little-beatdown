@@ -142,8 +142,13 @@ with your hooks installed and reports non-deterministic results.
 
 Replays record a **sim fingerprint**: the sorted ids of the add-ons
 with `sim.*` hooks. A replay recorded with a different set shows a warning.
-Netplay rooms will require matching fingerprints. Presentation hooks
-(`hud.draw`) and economy hooks are not part of the fingerprint.
+Online play goes further. Each client sends a **compat fingerprint** when it
+connects: the engine version, a hash of every compiled character, stage and
+matchup chart, and the sim fingerprint. The server refuses joins to rooms with
+a different fingerprint, and the room browser marks those rooms as
+incompatible. Any add-on that adds or changes characters, stages or matchups
+therefore has to be installed by everyone in the room. Presentation hooks
+(`hud.draw`) and economy hooks are not part of either fingerprint.
 
 ## Checklist
 

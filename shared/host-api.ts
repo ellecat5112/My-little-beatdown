@@ -42,6 +42,23 @@ export interface AddonListing {
   baseUrl: string;
 }
 
+export interface LanServerStatus {
+  running: boolean;
+  port: number;
+  /** ws:// addresses other players on the network can connect to. */
+  urls: string[];
+  clients: number;
+  rooms: number;
+  error: string | null;
+}
+
+/** Desktop only: run the lobby server inside the app for LAN play. */
+export interface LanServerApi {
+  start(port: number, name: string): Promise<LanServerStatus>;
+  stop(): Promise<LanServerStatus>;
+  status(): Promise<LanServerStatus>;
+}
+
 export interface MlbHostApi {
   readonly kind: 'electron' | 'web';
   getPaths(): Promise<HostPaths>;
@@ -55,6 +72,8 @@ export interface MlbHostApi {
   openFolder(which: UserFolder): Promise<void>;
   setDisplayMode(mode: DisplayMode): Promise<void>;
   quit(): void;
+  /** Present in the desktop app only. */
+  readonly lanServer?: LanServerApi;
 }
 
 /** Relative user-data paths used by the engine. */

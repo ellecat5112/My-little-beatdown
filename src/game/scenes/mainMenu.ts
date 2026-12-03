@@ -14,6 +14,7 @@ import { backdrop, hint, MenuList, panel, UI, type MenuItem } from '../ui/widget
 import { CharacterSelectScene, type PickResult } from './characterSelect';
 import { AchievementsScene, AddonsScene, EventsScene, ReplaysScene } from './infoScenes';
 import { MenuScene } from './menuScene';
+import { OnlineMenuScene } from './online';
 import { StageSelectScene } from './stageSelect';
 
 type VersusKind = 'pvp' | 'pvc' | 'cvc' | 'training' | 'netTest';
@@ -185,7 +186,7 @@ function launchNetTest(app: App): void {
         const text = [
           'Peer A (you, shown) and peer B each run their own copy of the match and exchange only inputs over a simulated link.',
           'The overlay shows rollback depth, ping, stalls and confirmed checksums; a desync would be flagged immediately.',
-          'Change the profile live from the pause menu. Online rooms (8-player lobby, waiting line, spectators) arrive with the WebRTC transport in a later milestone.',
+          'Change the profile live from the pause menu. Real matches against other players are in ONLINE (same rollback code over WebRTC).',
         ];
         let yy = y;
         for (const p of text) {
@@ -225,6 +226,7 @@ export class MainMenuScene implements Scene {
             }),
           ),
       },
+      { label: 'ONLINE', onConfirm: () => app.push(new OnlineMenuScene(app)), help: 'Rooms for up to 8 players over LAN or the internet (rollback netcode).' },
       { label: 'TRAINING', onConfirm: () => launchVersus(app, 'training'), help: 'Dummy settings, frame data, input history, save/load state, F1 hitboxes.' },
       { label: 'ARCADE', onConfirm: () => launchArcade(app), help: 'Climb a ladder of CPU opponents for a clear reward.' },
       { label: 'STORY', onConfirm: () => launchStory(app), help: 'Branching chapters with dialogue and special fight rules.' },
@@ -236,7 +238,7 @@ export class MainMenuScene implements Scene {
       { label: 'SETTINGS', onConfirm: () => app.push(app.makeSettings()), help: 'Graphics presets, device optimization, audio, controls.' },
     ];
     if (app.svc.info.kind === 'electron') items.push({ label: 'QUIT', onConfirm: () => app.svc.host.quit(), color: UI.bad });
-    this.list = new MenuList(items, 24, 70, 140, 11, app.menuSounds, 11);
+    this.list = new MenuList(items, 24, 70, 140, 12, app.menuSounds, 10);
     this.showcase = [...app.svc.registry.characters.values()].filter((c) => eco.isCharacterUnlocked(c.id)).map((c) => c.id);
   }
 
@@ -265,7 +267,7 @@ export class MainMenuScene implements Scene {
     g.fillRect(24, 54 + bob, 140, 2);
     drawText(g, `v${svc.engineVersion}`, 168, 46 + bob, { color: UI.dim });
 
-    panel(g, 18, 66, 152, 11 * 11 + 8);
+    panel(g, 18, 66, 152, 12 * 10 + 8);
     this.list.draw(g, t);
 
     // Showcase fighters

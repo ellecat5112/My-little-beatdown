@@ -8,6 +8,7 @@
  *   arcade    ladder from arcade_ladders.json, continue on loss, clear reward
  *   story     chapters from story_campaign.json: beats -> fight -> beats
  *   netTest   rollback & latency tester (two in-process peers)
+ *   online / spectate  room matches; run by the online scenes, not this class
  */
 import type { ContentRegistry } from '../data/registry';
 import type { EconomyManager, MatchSummary, RewardLine } from '../economy/economy';
@@ -16,7 +17,7 @@ import { PHASE, type CompiledCharacter, type SimEvent, type WorldState } from '.
 import type { MatchSetup } from './matchFactory';
 import type { MatchModifiers, PlayerSource } from './matchDriver';
 
-export type ModeId = 'versus' | 'training' | 'arcade' | 'story' | 'netTest';
+export type ModeId = 'versus' | 'training' | 'arcade' | 'story' | 'netTest' | 'online' | 'spectate';
 
 export interface Beat {
   speaker: string;
@@ -258,7 +259,7 @@ export class GameModeController {
     const vsCpu = req.sources.some((s) => s.kind === 'cpu');
     const summary: MatchSummary = {
       ...outcome.summary,
-      mode: req.mode === 'netTest' ? 'online' : req.mode === 'training' ? 'training' : req.mode,
+      mode: req.mode === 'netTest' || req.mode === 'spectate' ? 'online' : req.mode,
       won,
       vsCpu,
       playerCharacter: req.setup.characters[playerSlot] ?? null,

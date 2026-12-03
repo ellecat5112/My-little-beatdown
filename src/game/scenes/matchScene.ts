@@ -21,8 +21,29 @@ import { VH, VW } from '../../engine/render/screen';
 import { VfxManager } from '../../engine/render/vfx';
 import { PHASE, type MatchContext, type SimEvent } from '../../engine/sim/types';
 import type { App, Scene } from '../app';
-import { cycle, UI, type MenuItem } from '../ui/widgets';
+import { cycle, panel, UI, type MenuItem } from '../ui/widgets';
 import { MenuScene } from './menuScene';
+
+/** Online matches: no pausing, an external abort signal, net readouts. */
+export interface OnlineMatchHooks {
+  spectating: boolean;
+  /** Called every tick before the driver ticks (feed spectator input, ...). */
+  beforeTick(): void;
+  /** Non-null ends the match scene early (opponent left, desync, ...). */
+  abort(): { title: string; detail?: string; good?: boolean } | null;
+  /** The player chose to leave (forfeit / stop watching). */
+  leave(): void;
+  /** Small net readout lines (ping, rollback, link). */
+  hud(): string[];
+  /** Large centered banner (connecting / waiting for opponent). */
+  banner(): string | null;
+}
+
+export interface MatchSceneOptions {
+  /** Use this driver instead of building one from the request. */
+  driver?: MatchDriver;
+  online?: OnlineMatchHooks;
+}
 
 export interface MatchSceneHooks {
   /** Match finished (not called for training / replays). */
@@ -50,8 +71,13 @@ export class MatchScene implements Scene {
   private showHistory: boolean;
   private latencyIndex = 2;
   private snow: Array<{ x: number; y: number; s: number }> = [];
+  private readonly online: OnlineMatchHooks | null;
+  /** Online "leave match?" prompt (the match keeps running behind it). */
+  private leavePrompt = false;
+  private promptTick = -1;
 
-  constructor(private readonly app: App, readonly request: MatchRequest, private readonly hooks: MatchSceneHooks, replay?: ReplayFile) {
+  constructor(private readonly app: App, readonly request: MatchRequest, private readonly hooks: MatchSceneHooks, replay?: ReplayFile, opts: MatchSceneOptions = {}) {
+    this.online = opts.online ?? null;
     const svc = app.svc;
     this.ctx = createMatchContext(svc.registry, svc.hooks, request.setup);
     this.renderer = new MatchRenderer(this.vfx, app.sprites);
@@ -65,7 +91,10 @@ export class MatchScene implements Scene {
       simAddons: svc.hooks.simFingerprint(),
       modifiers: request.modifiers,
     };
-    if (replay) {
+    if (opts.driver) {
+      this.driver = opts.driver;
+      this.ctx = opts.driver.ctx;
+    } else if (replay) {
       this.driver = new ReplayDriver(this.ctx, replay);
     } else if (request.mode === 'netTest') {
       this.latencyIndex = Math.max(0, LATENCY_PRESETS.findIndex((p) => p.profile === request.latency));
@@ -160,7 +189,8 @@ export class MatchScene implements Scene {
 
   onKey(code: string): boolean {
     if (code === 'Escape') {
-      this.openPause();
+      if (this.online) this.toggleLeavePrompt();
+      else this.openPause();
       return true;
     }
     if (code === 'F12' && this.local?.training) {
@@ -172,15 +202,49 @@ export class MatchScene implements Scene {
 
   // ------------------------------------------------------------- update
 
+  private toggleLeavePrompt(): void {
+    if (this.finished) return;
+    this.leavePrompt = !this.leavePrompt;
+    this.promptTick = this.app.ticks;
+    this.app.sfx(this.leavePrompt ? 'ui_select' : 'ui_back');
+  }
+
   update(): void {
     const local: [number, number] = [this.app.input.sample(0), this.app.input.sample(1)];
     for (const p of [0, 1] as const) {
       const pressed = local[p] & IN_START && !this.prevStart[p];
       this.prevStart[p] = local[p] & IN_START;
       if (pressed && !this.finished) {
+        if (this.online) {
+          this.toggleLeavePrompt();
+          break;
+        }
         this.openPause();
         return;
       }
+    }
+    if (this.online) {
+      const abort = this.finished ? null : this.online.abort();
+      if (abort) {
+        this.finished = true;
+        this.app.toast({ kind: abort.good ? 'info' : 'error', title: abort.title, detail: abort.detail });
+        this.hooks.onQuit();
+        return;
+      }
+      if (this.leavePrompt && this.promptTick !== this.app.ticks) {
+        for (const { action } of this.app.actions) {
+          if (action === 'confirm') {
+            this.leavePrompt = false;
+            this.finished = true;
+            this.online.leave();
+            return;
+          }
+          if (action === 'back') this.toggleLeavePrompt();
+        }
+      }
+      // The match keeps running behind the prompt; the player just stops inputting.
+      if (this.leavePrompt) local[0] = local[1] = 0;
+      this.online.beforeTick();
     }
     if (this.driver instanceof ReplayDriver && this.app.actions.some((a) => a.action === 'back')) {
       this.hooks.onQuit();
@@ -396,6 +460,7 @@ export class MatchScene implements Scene {
       drawText(g, `"${this.request.callout}"`, VW / 2, 124, { color: '#ffffff', align: 'center' });
     }
     if (this.driver instanceof NetTestDriver) this.drawNetPanel(g, this.driver);
+    if (this.online) this.drawOnline(g, this.online);
     if (this.driver instanceof ReplayDriver) drawText(g, `REPLAY  ${this.driver.file.meta.characters.join(' vs ')}  (Esc: exit)`, VW / 2, VH - 20, { color: UI.info, align: 'center' });
   }
 
@@ -423,6 +488,29 @@ export class MatchScene implements Scene {
     g.fillStyle = 'rgba(0,0,0,0.6)';
     g.fillRect(VW / 2 - 70, 150, 140, lines.length * 8 + 4);
     lines.forEach((l, i) => drawText(g, l, VW / 2, 152 + i * 8, { color: i === 3 ? (desync ? UI.bad : UI.good) : UI.text, align: 'center', shadow: null }));
+  }
+
+  private drawOnline(g: CanvasRenderingContext2D, o: OnlineMatchHooks): void {
+    if (this.app.svc.settings.settings.online.netHud && !this.app.debug.open) {
+      const lines = o.hud();
+      // Above the meter bars, left side.
+      lines.forEach((l, i) => drawText(g, l, 4, VH - 34 - (lines.length - 1 - i) * 8, { color: UI.dim }));
+    }
+    const banner = o.banner();
+    if (banner) {
+      g.fillStyle = 'rgba(0,0,0,0.65)';
+      g.fillRect(0, 92, VW, 18);
+      drawText(g, banner, VW / 2, 97, { color: UI.accent, align: 'center' });
+    }
+    if (this.leavePrompt) {
+      const w = 220;
+      g.fillStyle = 'rgba(0,0,0,0.55)';
+      g.fillRect(0, 0, VW, VH);
+      panel(g, (VW - w) / 2, 80, w, 46, UI.select);
+      drawText(g, o.spectating ? 'STOP WATCHING?' : 'FORFEIT THIS MATCH?', VW / 2, 86, { color: UI.accent, align: 'center' });
+      drawText(g, o.spectating ? 'You return to the room.' : 'Your opponent wins. The match keeps running!', VW / 2, 99, { color: UI.dim, align: 'center' });
+      drawText(g, 'Enter/J: leave    Esc/K: keep playing', VW / 2, 112, { color: UI.text, align: 'center' });
+    }
   }
 
   private drawSnow(g: CanvasRenderingContext2D): void {
