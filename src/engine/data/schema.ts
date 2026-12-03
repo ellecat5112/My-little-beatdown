@@ -394,7 +394,7 @@ export interface InteractableJson {
   respawn?: number;
   color?: string;
   /** Presentation: how the prop is drawn (default: a plain block in `color`). */
-  look?: 'block' | 'applecrate' | 'haybale' | 'rope' | 'trampoline' | 'cloud' | 'cake' | 'barrel';
+  look?: 'block' | 'applecrate' | 'haybale' | 'rope' | 'trampoline' | 'cloud' | 'cake' | 'barrel' | 'teacart';
 }
 
 export interface TransitionJson {

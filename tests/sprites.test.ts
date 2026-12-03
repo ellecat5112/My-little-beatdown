@@ -160,3 +160,15 @@ describe('variant pony sprites', () => {
     }
   });
 });
+
+describe('stage prop art', () => {
+  it('every interactable look on a core stage has a sheet cell (or is animated in code)', async () => {
+    const r = await registry();
+    const atlas = r.atlases.get('equestria')!;
+    const codeDrawn = new Set(['block', 'rope', 'trampoline']);
+    const looks = new Set<string>();
+    for (const st of r.stages.values()) for (const l of st.layouts) for (const p of l.interactables) looks.add(p.look ?? 'block');
+    expect(looks.size).toBeGreaterThan(3);
+    for (const look of looks) if (!codeDrawn.has(look)) expect(atlas.cells[`prop.${look}`], `prop.${look}`).toBeDefined();
+  });
+});

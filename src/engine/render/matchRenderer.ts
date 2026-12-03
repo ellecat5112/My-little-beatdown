@@ -175,7 +175,16 @@ export class MatchRenderer {
       const by = y + fpToPx(p.box.y);
       const bw = fpToPx(p.box.w);
       const bh = fpToPx(p.box.h);
-      if (p.look !== 'block') {
+      const art = p.look !== 'block' ? this.sprites.cell('equestria', `prop.${p.look}`) : null;
+      if (art) {
+        // Sheet art, bottom-centred on the hit box; the cake's candle still flickers.
+        const cx = Math.round(bx + bw / 2);
+        g.drawImage(art.img, cx - art.px, by + bh - art.py);
+        if (p.look === 'cake') {
+          g.fillStyle = Math.floor(this.timeSec * 8) % 2 ? '#ffe066' : '#ff9a2a';
+          g.fillRect(cx, by + bh - art.py - 1, 1, 2);
+        }
+      } else if (p.look !== 'block') {
         drawProp(g, p.look, bx, by, bw, bh, p.color, this.timeSec);
       } else {
         g.fillStyle = '#000000';
@@ -640,6 +649,7 @@ function drawProp(g: CanvasRenderingContext2D, look: string, x: number, y: numbe
       g.fillRect(x + Math.floor(w / 2), y - 7, 1, 2);
       break;
     case 'barrel':
+    case 'teacart':
       outline();
       g.fillStyle = color;
       g.fillRect(x, y, w, h);

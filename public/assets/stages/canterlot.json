@@ -105,7 +105,7 @@
     {
      "id": "teacart",
      "name": "Tea Cart",
-     "look": "barrel",
+     "look": "teacart",
      "x": -280,
      "box": [
       -9,

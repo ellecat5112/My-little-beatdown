@@ -14,6 +14,7 @@
  *   bake [--only prefix,prefix]
  *       Regenerate everything below the hand-made art (`generatedFrom`):
  *        - the variant ponies' frames and emblems (scripts/lib/variantArt.ts),
+ *        - the stage props, `prop.<look>` (scripts/lib/propArt.ts),
  *        - the limb-posed fighting frames (scripts/lib/poses.ts) of every pony
  *          with the pose rig (scripts/lib/poseRig.ts), as `<prefix>pose.<name>`.
  *       The art above `generatedFrom` is never touched. A character that
@@ -28,6 +29,7 @@ import { colorMap, cutCell, opaqueBounds, recolor, type Pix, type SheetPixels } 
 import { decodePng, encodePng } from './lib/png';
 import { buildRig, renderPose } from './lib/poseRig';
 import { POSES } from './lib/poses';
+import { PROP_ART } from './lib/propArt';
 import { VARIANTS, variantEmblem, variantFrame } from './lib/variantArt';
 import { readdirSync } from 'fs';
 import { trim } from '../src/engine/render/spriteForge';
@@ -210,7 +212,7 @@ function bake(args: string[]): void {
   const srcH = atlas.generatedFrom ?? full.h;
   const src: SheetPixels = { w: full.w, h: srcH, data: full.data.subarray(0, full.w * srcH) };
   // Start from the hand-made art only: drop everything generated last time.
-  const variantIds = new Set(VARIANTS.map((v) => v.id + '.'));
+  const variantIds = new Set([...VARIANTS.map((v) => v.id + '.'), 'prop.']);
   for (const k of Object.keys(atlas.cells)) {
     if (k.includes('.pose.') || variantIds.has(k.slice(0, k.indexOf('.') + 1))) delete atlas.cells[k];
   }
@@ -230,7 +232,10 @@ function bake(args: string[]): void {
     if (v.emblem && tile) generated.set(`${v.id}.mark`, variantEmblem(tile, v.emblem));
   }
 
-  // 2. Limb-posed fighting frames for every pony (variants included).
+  // 2. Stage props.
+  for (const [look, paint] of Object.entries(PROP_ART)) generated.set(`prop.${look}`, paint());
+
+  // 3. Limb-posed fighting frames for every pony (variants included).
   const charDir = join(PUBLIC, 'assets/characters');
   const template = JSON.parse(readFileSync(join(charDir, '_templates/base_pony.json'), 'utf8')) as CharacterJson;
   const tSprite = template.sprite as SheetSpriteJson;
@@ -266,7 +271,7 @@ function bake(args: string[]): void {
     console.log(`${prefix.padEnd(15)} ${n} poses${kept.length ? ` (keeps its own: ${kept.join(', ')})` : ''}`);
   }
 
-  // 3. Shelf-pack below the art.
+  // 4. Shelf-pack below the art.
   const W = Math.max(full.w, 768);
   let x = 0;
   let y = srcH + 1;
@@ -294,7 +299,7 @@ function bake(args: string[]): void {
   atlas.generatedFrom = srcH;
   writeFileSync(sheetPath, encodePng(out));
   writeFileSync(atlasPath, formatAtlas(atlas));
-  console.log(`generated ${generated.size} variant frames and ${frames.length - generated.size} poses into ${atlas.image} (${W}x${H}, generated from row ${srcH})`);
+  console.log(`generated ${generated.size} variant frames, emblems and props, and ${frames.length - generated.size} poses into ${atlas.image} (${W}x${H}, generated from row ${srcH})`);
 }
 
 const [cmd, ...rest] = process.argv.slice(2);
