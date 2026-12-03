@@ -72,7 +72,11 @@ if (dev) {
 
 if (dev) console.log('DEV edition: developer tools on, separate install and save folder, no updates');
 console.log(url ? `Building ${os} installers that update from ${url.replace(/\/get\/[^/]+/, '/get/<key>')}` : `Building ${os} offline installers (no MLB_UPDATE_URL: no updates)`);
-const r = spawnSync(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['electron-builder', ...cli], { stdio: 'inherit', shell: process.platform === 'win32' });
+// Windows runs npx.cmd through the shell, which splits arguments on spaces:
+// quote the ones that have them ("-c.productName=My Little Beatdown DEV").
+const win = process.platform === 'win32';
+const builderArgs = ['electron-builder', ...cli].map((a) => (win && /\s/.test(a) ? `"${a}"` : a));
+const r = spawnSync(win ? 'npx.cmd' : 'npx', builderArgs, { stdio: 'inherit', shell: win });
 if (r.status === 0) {
   // The web installer lands in release/nsis-web/: move it next to the other
   // files so publishing is always "copy release/* to the server".
