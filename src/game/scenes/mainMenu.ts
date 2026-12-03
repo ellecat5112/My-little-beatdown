@@ -17,7 +17,8 @@ import { MenuScene } from './menuScene';
 import { OnlineMenuScene } from './online';
 import { LINES } from '../announcer';
 import { StageSelectScene } from './stageSelect';
-import { developerMode } from '../../engine/debug/devMode';
+import { devToolsScene } from './devTools';
+import { developerMode, devBuild } from '../../engine/debug/devMode';
 
 type VersusKind = 'pvp' | 'pvc' | 'cvc' | 'training' | 'netTest';
 
@@ -348,6 +349,7 @@ export class MainMenuScene implements Scene {
       { label: 'STORY', onConfirm: () => launchStory(app), help: 'Branching chapters with dialogue and special fight rules.' },
       { label: 'REPLAYS', onConfirm: () => app.push(new ReplaysScene(app)), help: 'Watch saved matches (bit-exact input replays).' },
       // Netcode test bench: developer mode only (see devMode.ts).
+      ...(developerMode() ? [{ label: 'DEV TOOLS', color: UI.accent, value: () => `${app.svc.economy.balance.toLocaleString('en-US')} B`, onConfirm: () => app.push(devToolsScene(app)), help: 'Give yourself any amount of bits and unlock everything for testing.' }] : []),
       ...(developerMode() ? [{ label: 'ROLLBACK TEST', onConfirm: () => launchNetTest(app), help: 'Simulated latency / jitter / packet loss with two rollback peers.' }] : []),
       { label: 'EVENTS & GIFTS', value: () => (giftsReady() ? 'GIFT!' : ''), onConfirm: () => app.push(new EventsScene(app)), help: 'Holiday calendar and claimable gifts.' },
       { label: 'ACHIEVEMENTS', onConfirm: () => app.push(new AchievementsScene(app)) },
@@ -379,7 +381,7 @@ export class MainMenuScene implements Scene {
     // Logo
     const bob = Math.round(Math.sin(t * 2) * 2);
     drawLogo(g, 24, 12 + bob, t);
-    drawText(g, `v${svc.info.appVersion.replace(/-web$/, '')}`, 168, 46 + bob, { color: UI.dim });
+    drawText(g, `v${svc.info.appVersion.replace(/-web$/, '')}${devBuild() ? ' DEV' : ''}`, 168, 46 + bob, { color: devBuild() ? UI.accent : UI.dim });
 
     panel(g, 18, 66, 152, 12 * 10 + 8);
     this.list.draw(g, t);

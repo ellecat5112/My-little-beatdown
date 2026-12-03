@@ -9,7 +9,7 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 export default defineConfig({
   base: './',
   // The app version shown in menus and crash reports (the desktop build also reads it from Electron).
-  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  define: { __APP_VERSION__: JSON.stringify(pkg.version), __DEV_BUILD__: JSON.stringify(process.env.MLB_DEV_BUILD === '1') },
   publicDir: 'public',
   build: {
     outDir: 'dist',

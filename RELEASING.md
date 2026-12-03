@@ -119,9 +119,24 @@ the user data folder (Settings → Data → Open User Data Folder) and returns
 to the menu. The desktop app also logs updater and main-process errors to
 `logs/main.log`. Ask friends for these files when something breaks.
 
-## Developer mode
+## Developer mode and the DEV edition
 
-Testing cheats (F7 bits, F8 forced dates, sandbox unlock-all, Events →
-Testing, Main Menu → Rollback Test) only exist in developer mode: the Vite
-dev server, source builds (`npm start`, `npm run dev:desktop`), `MLB_DEV=1`
-on an installed build, or `?dev` in a browser build's URL.
+Testing cheats (Main Menu → Dev Tools, F7 bits, F8 forced dates, sandbox
+unlock-all, Events → Testing, Main Menu → Rollback Test) only exist in
+developer mode: the Vite dev server, source builds (`npm start`,
+`npm run dev:desktop`), `MLB_DEV=1` on an installed build, `?dev` in a
+browser build's URL, or the DEV edition.
+
+The **DEV edition** is a separate installer with developer mode baked in:
+
+```bash
+npm run dist:win:dev     # -> release/My Little Beatdown DEV Setup <version>.exe
+```
+
+CI builds it on every push into the private draft release
+`windows-dev-exe`. It installs as "My Little Beatdown DEV" next to the
+normal game (own shortcuts, own uninstaller, own save folder
+`%APPDATA%\My Little Beatdown DEV`) and never checks for updates.
+Main Menu → **Dev Tools** sets your bits to any amount (type it, +10,000 /
++100,000 / +1,000,000, Max Out at 999,999,999, or Reset to 0). Keep it to
+yourself: it is meant for testing, not for sharing with friends.

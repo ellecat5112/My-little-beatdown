@@ -96,9 +96,23 @@ export class EconomyManager {
   }
 
   /** Debug tool: adjust balance directly (no multipliers). */
+  /** Most bits the dev tools will hand out (keeps the profile number sane). */
+  static readonly DEBUG_MAX = 999_999_999;
+
+  /** Debug tool: set the balance to an exact amount (dev tools). */
+  debugSet(amount: number): void {
+    const p = this.store.profile;
+    const v = Math.max(0, Math.min(EconomyManager.DEBUG_MAX, Math.floor(amount)));
+    const delta = v - p.currency;
+    if (delta === 0) return;
+    p.currency = v;
+    this.log(delta, 'dev tools');
+    this.store.save();
+  }
+
   debugAdjust(delta: number): void {
     const p = this.store.profile;
-    p.currency = Math.max(0, p.currency + delta);
+    p.currency = Math.max(0, Math.min(EconomyManager.DEBUG_MAX, p.currency + delta));
     this.log(delta, 'debug adjust');
     this.store.save();
   }
