@@ -297,6 +297,8 @@ export interface CompiledCharacter {
   groups: string[];
   lockedByDefault: boolean;
   unlockCost: number;
+  /** Only obtainable as a gift: the shop refuses to sell it. */
+  giftOnly: boolean;
   radar: RadarJson;
   stats: CStats;
   awakening: CAwakening | null;

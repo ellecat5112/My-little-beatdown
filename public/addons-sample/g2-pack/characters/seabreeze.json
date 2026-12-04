@@ -1,0 +1,793 @@
+{
+  "schema": "mlb.character/1",
+  "id": "seabreeze",
+  "name": "Seabreeze",
+  "title": "Shore Flyer",
+  "description": "Brings the tide in. Right over your head.",
+  "extends": "base_pony",
+  "groups": [
+    "g2",
+    "pegasus"
+  ],
+  "lockedByDefault": true,
+  "unlockCost": 600,
+  "radar": {
+    "power": 3,
+    "speed": 4,
+    "range": 4,
+    "defense": 3,
+    "technique": 3
+  },
+  "stats": {
+    "maxHp": 960,
+    "walkSpeed": 1.6,
+    "dashSpeed": 4.5,
+    "jumpVelocity": 5.8,
+    "airJumps": 1,
+    "flight": {
+      "mode": "hover",
+      "speed": 1.5,
+      "maxFrames": 90
+    }
+  },
+  "sprite": {
+    "type": "sheet",
+    "atlas": "g2pack",
+    "prefix": "g2_seabreeze.",
+    "emblem": "g2_seabreeze.mark",
+    "anchors": {
+      "legLine": -12,
+      "front": 6,
+      "rear": -6,
+      "head": [
+        12,
+        -34
+      ],
+      "horn": [
+        18,
+        -46
+      ],
+      "magic": "#2080c0"
+    },
+    "derive": {
+      "charged": {
+        "from": "cast1",
+        "ops": [
+          {
+            "op": "glow",
+            "at": "head",
+            "r": 3,
+            "color": "#2080c0"
+          }
+        ]
+      }
+    }
+  },
+  "resources": [
+    {
+      "id": "meter",
+      "name": "Magic",
+      "kind": "meter",
+      "max": 3000,
+      "start": 0,
+      "segments": 3,
+      "color": "#2080c0"
+    }
+  ],
+  "palettes": [
+    {
+      "id": "default",
+      "name": "Classic",
+      "accent": "#2a90c0",
+      "map": {}
+    },
+    {
+      "id": "alt",
+      "name": "Coral",
+      "accent": "#2ac0be",
+      "lockedByDefault": true,
+      "unlockCost": 200,
+      "map": {
+        "#b8f0e8": "#baeed5",
+        "#33e9cf": "#39e392",
+        "#206c90": "#248c8a",
+        "#2a90c0": "#30bab8",
+        "#93cce7": "#96e4e3",
+        "#78c0e2": "#7cdedd",
+        "#247ba4": "#299f9d",
+        "#98e9de": "#9be6c3",
+        "#54afd9": "#59d4d2",
+        "#1a6090": "#1e848c"
+      }
+    },
+    {
+      "id": "awake",
+      "name": "High Tide (Awakened)",
+      "accent": "#2080c0",
+      "map": {
+        "#b8f0e8": "#dff0fc",
+        "#33e9cf": "#57b8f8",
+        "#206c90": "#1584ce",
+        "#2a90c0": "#33a1ea",
+        "#93cce7": "#b6ddf7",
+        "#78c0e2": "#98d0f5",
+        "#247ba4": "#1792e4",
+        "#98e9de": "#bce0f8",
+        "#54afd9": "#70bdf0",
+        "#1a6090": "#1081cd"
+      }
+    }
+  ],
+  "animations": {
+    "a_g2_tc1": {
+      "frames": [
+        {
+          "sprite": "strikeW",
+          "ticks": 4
+        },
+        {
+          "sprite": "strike1",
+          "ticks": 3,
+          "hit": [
+            [
+              10,
+              -38,
+              24,
+              18
+            ]
+          ],
+          "sfx": "hit_light"
+        },
+        {
+          "sprite": "strike2",
+          "ticks": 11
+        }
+      ]
+    },
+    "a_g2_tc2": {
+      "frames": [
+        {
+          "sprite": "sweepW",
+          "ticks": 6
+        },
+        {
+          "sprite": "sweep",
+          "ticks": 4,
+          "hit": [
+            [
+              0,
+              -14,
+              40,
+              14
+            ]
+          ],
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "crouch",
+          "ticks": 16
+        }
+      ]
+    },
+    "a_g2_sp1": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "g2_sp1_p",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 18
+        }
+      ]
+    },
+    "a_g2_sp2": {
+      "frames": [
+        {
+          "sprite": "diveW",
+          "ticks": 4,
+          "velocity": [
+            0,
+            0.5
+          ]
+        },
+        {
+          "sprite": "dive",
+          "ticks": 30,
+          "velocity": [
+            4,
+            -5
+          ],
+          "hit": [
+            [
+              0,
+              -22,
+              26,
+              22
+            ]
+          ],
+          "vfx": "sparkle",
+          "sfx": "whoosh"
+        }
+      ]
+    },
+    "a_g2_sp3": {
+      "frames": [
+        {
+          "sprite": "riseM",
+          "ticks": 3
+        },
+        {
+          "sprite": "rise1",
+          "ticks": 5,
+          "velocity": [
+            1,
+            5
+          ],
+          "hit": [
+            [
+              -6,
+              -48,
+              30,
+              40
+            ]
+          ],
+          "hitGroup": 0,
+          "sfx": "whoosh",
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "airbuck",
+          "ticks": 5,
+          "hit": [
+            [
+              -6,
+              -52,
+              30,
+              34
+            ]
+          ],
+          "hitGroup": 1
+        },
+        {
+          "sprite": "fall",
+          "ticks": 18
+        }
+      ]
+    },
+    "a_g2_superb": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g2_superb_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 18,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 45,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 45
+        },
+        {
+          "sprite": "stand",
+          "ticks": 45,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 39
+        }
+      ]
+    },
+    "a_g2_supera": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g2_supera_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 18,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 45,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 45
+        },
+        {
+          "sprite": "stand",
+          "ticks": 45,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 39
+        }
+      ]
+    },
+    "p_g2": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "proj",
+          "ticks": 60
+        }
+      ]
+    }
+  },
+  "projectiles": {
+    "g2_sp1_p": {
+      "speed": [
+        5,
+        0
+      ],
+      "life": 90,
+      "durability": 1,
+      "spawnOffset": [
+        20,
+        -30
+      ],
+      "hitbox": [
+        -7,
+        -7,
+        14,
+        14
+      ],
+      "hit": {
+        "damage": 30,
+        "hitstun": 15,
+        "blockstun": 10,
+        "hitstop": 4,
+        "guard": "mid",
+        "pushback": 3,
+        "spark": "special",
+        "sfx": "hit_magic"
+      },
+      "anim": "p_g2"
+    }
+  },
+  "states": {
+    "g2_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g2_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "g2_tc2"
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1,
+        "spark": "medium"
+      }
+    },
+    "g2_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g2_tc2",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 75,
+        "hitstun": 24,
+        "blockstun": 12,
+        "hitstop": 8,
+        "guard": "low",
+        "knockdown": "soft",
+        "launch": [
+          1,
+          1.5
+        ],
+        "spark": "heavy"
+      }
+    },
+    "5L": {
+      "kind": "normal",
+      "posture": "stand",
+      "anim": "a_5L",
+      "chain": [
+        "g2_tc1",
+        "5L",
+        "5M",
+        "2L",
+        "2M"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 30,
+        "hitstun": 12,
+        "blockstun": 8,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1.6,
+        "spark": "light"
+      }
+    },
+    "g2_sp1": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g2_sp1",
+      "cancels": [
+        "super"
+      ]
+    },
+    "g2_sp2": {
+      "kind": "special",
+      "posture": "air",
+      "anim": "a_g2_sp2",
+      "gravity": 0,
+      "afterimage": true,
+      "hit": {
+        "damage": 60,
+        "hitstun": 16,
+        "blockstun": 10,
+        "hitstop": 7,
+        "guard": "high",
+        "pushback": 2.5,
+        "spark": "medium"
+      }
+    },
+    "g2_sp3": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g2_sp3",
+      "invuln": [
+        0,
+        5
+      ],
+      "physics": "keep",
+      "next": "fall",
+      "hits": [
+        {
+          "damage": 35,
+          "hitstun": 20,
+          "blockstun": 10,
+          "hitstop": 5,
+          "guard": "mid",
+          "launch": [
+            0.5,
+            5
+          ],
+          "airLaunch": [
+            0.5,
+            4
+          ],
+          "juggleCost": 0,
+          "spark": "light"
+        },
+        {
+          "damage": 42,
+          "hitstun": 24,
+          "blockstun": 12,
+          "hitstop": 8,
+          "guard": "mid",
+          "airLaunch": [
+            1.6,
+            4
+          ],
+          "knockdown": "soft",
+          "spark": "medium"
+        }
+      ]
+    },
+    "g2_superb": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g2_superb",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g2_superb_cine"
+      },
+      "requiresAwakening": true
+    },
+    "g2_superb_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g2_superb_cine",
+      "invuln": [
+        0,
+        202
+      ],
+      "cinematic": "kit.whirl",
+      "cineParams": {
+        "kind": "water",
+        "prop": [
+          "shell",
+          "drop"
+        ],
+        "colors": [
+          "#2080c0",
+          "#b8f0e8"
+        ],
+        "say": "Into the deep!",
+        "end": "SHIPWRECKED!"
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 400,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 180,
+        "hold": "inPlace"
+      }
+    },
+    "g2_supera": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g2_supera",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g2_supera_cine"
+      }
+    },
+    "g2_supera_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g2_supera_cine",
+      "invuln": [
+        0,
+        202
+      ],
+      "cinematic": "kit.stampede",
+      "cineParams": {
+        "kind": "waves",
+        "colors": [
+          "#2080c0",
+          "#ffffff",
+          "#b8f0e8"
+        ],
+        "say": "Surf's up!",
+        "words": [
+          "SPLASH",
+          "CRASH",
+          "SPLOOSH"
+        ],
+        "end": "WASHED UP!"
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 330,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 180,
+        "hold": "inPlace"
+      }
+    }
+  },
+  "commands": [
+    {
+      "name": "Splash",
+      "input": "M",
+      "state": "g2_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Tide Kick",
+      "input": "H",
+      "state": "g2_tc2",
+      "chainOnly": true
+    },
+    {
+      "name": "Sea Spray",
+      "input": "236L",
+      "state": "g2_sp1"
+    },
+    {
+      "name": "Gull Dive",
+      "input": "j.214M",
+      "state": "g2_sp2"
+    },
+    {
+      "name": "Waterspout",
+      "input": "623M",
+      "state": "g2_sp3"
+    },
+    {
+      "name": "Seashell Whirlpool",
+      "input": "236S",
+      "state": "g2_superb",
+      "requiresAwakening": true
+    },
+    {
+      "name": "Tidal Wave",
+      "input": "236S",
+      "state": "g2_supera"
+    }
+  ],
+  "cpu": {
+    "pokes": [
+      "5M"
+    ],
+    "antiAir": [
+      "g2_sp3"
+    ],
+    "zoning": [
+      "g2_sp1"
+    ],
+    "combos": [
+      [
+        "5L",
+        "g2_tc1",
+        "g2_tc2"
+      ],
+      [
+        "2L",
+        "2M",
+        "g2_sp3"
+      ]
+    ]
+  },
+  "awakening": {
+    "name": "High Tide",
+    "description": "Spend 1 bar: The sea rises with her: 20% less damage taken, +10% damage. Her Super becomes Seashell Whirlpool.",
+    "mode": "boost",
+    "trigger": {
+      "type": "meter",
+      "resource": "meter",
+      "cost": 1000
+    },
+    "durationFrames": 600,
+    "palette": "awake",
+    "auraColor": "#2080c0",
+    "statOverrides": {
+      "defense": 0.8
+    },
+    "damageMultiplier": 1.1
+  }
+}

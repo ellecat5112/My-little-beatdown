@@ -1,0 +1,101 @@
+{
+  "schema": "mlb.holidays/1",
+  "holidays": [
+    {
+      "id": "new_year",
+      "extend": true,
+      "gifts": [
+        {
+          "giftId": "g2_gift_midnightfizz",
+          "name": "Midnight Fizz joins you!",
+          "type": "character",
+          "id": "midnightfizz"
+        }
+      ]
+    },
+    {
+      "id": "hearts_and_hooves",
+      "extend": true,
+      "gifts": [
+        {
+          "giftId": "g2_gift_candyheart",
+          "name": "Candy Heart joins you!",
+          "type": "character",
+          "id": "candyheart"
+        }
+      ]
+    },
+    {
+      "id": "winter_wrap_up",
+      "extend": true,
+      "gifts": [
+        {
+          "giftId": "g2_gift_thawflurry",
+          "name": "Thaw Flurry joins you!",
+          "type": "character",
+          "id": "thawflurry"
+        }
+      ]
+    },
+    {
+      "id": "summer_sun",
+      "extend": true,
+      "gifts": [
+        {
+          "giftId": "g2_gift_solsticeshine",
+          "name": "Solstice Shine joins you!",
+          "type": "character",
+          "id": "solsticeshine"
+        }
+      ]
+    },
+    {
+      "id": "running_of_the_leaves",
+      "extend": true,
+      "gifts": [
+        {
+          "giftId": "g2_gift_mapledash",
+          "name": "Maple Dash joins you!",
+          "type": "character",
+          "id": "mapledash"
+        }
+      ]
+    },
+    {
+      "id": "nightmare_night",
+      "extend": true,
+      "gifts": [
+        {
+          "giftId": "g2_gift_pumpkinhex",
+          "name": "Pumpkin Hex joins you!",
+          "type": "character",
+          "id": "pumpkinhex"
+        }
+      ]
+    },
+    {
+      "id": "hearths_warming",
+      "extend": true,
+      "gifts": [
+        {
+          "giftId": "g2_gift_hollyhearth",
+          "name": "Holly Hearth joins you!",
+          "type": "character",
+          "id": "hollyhearth"
+        }
+      ]
+    },
+    {
+      "id": "lunar_new_year",
+      "extend": true,
+      "gifts": [
+        {
+          "giftId": "g2_gift_jadelantern",
+          "name": "Jade Lantern joins you!",
+          "type": "character",
+          "id": "jadelantern"
+        }
+      ]
+    }
+  ]
+}

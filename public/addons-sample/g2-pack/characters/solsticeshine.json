@@ -1,0 +1,795 @@
+{
+  "schema": "mlb.character/1",
+  "id": "solsticeshine",
+  "name": "Solstice Shine",
+  "title": "Sunrise Herald",
+  "description": "Raises the sun with the princess. Lowers the boom on you.",
+  "extends": "base_pony",
+  "groups": [
+    "holiday",
+    "pegasus"
+  ],
+  "lockedByDefault": true,
+  "giftOnly": true,
+  "radar": {
+    "power": 4,
+    "speed": 3,
+    "range": 4,
+    "defense": 3,
+    "technique": 3
+  },
+  "stats": {
+    "maxHp": 960,
+    "walkSpeed": 1.6,
+    "dashSpeed": 4.5,
+    "jumpVelocity": 5.8,
+    "airJumps": 1,
+    "flight": {
+      "mode": "hover",
+      "speed": 1.5,
+      "maxFrames": 90
+    }
+  },
+  "sprite": {
+    "type": "sheet",
+    "atlas": "g2pack",
+    "prefix": "g2_solsticeshine.",
+    "emblem": "g2_solsticeshine.mark",
+    "anchors": {
+      "legLine": -12,
+      "front": 6,
+      "rear": -6,
+      "head": [
+        11,
+        -36
+      ],
+      "horn": [
+        16,
+        -44
+      ],
+      "magic": "#ffd020"
+    },
+    "derive": {
+      "charged": {
+        "from": "cast1",
+        "ops": [
+          {
+            "op": "glow",
+            "at": "head",
+            "r": 3,
+            "color": "#ffd020"
+          }
+        ]
+      }
+    }
+  },
+  "resources": [
+    {
+      "id": "meter",
+      "name": "Magic",
+      "kind": "meter",
+      "max": 3000,
+      "start": 0,
+      "segments": 3,
+      "color": "#ffd020"
+    }
+  ],
+  "palettes": [
+    {
+      "id": "default",
+      "name": "Classic",
+      "accent": "#ff6a20",
+      "map": {}
+    },
+    {
+      "id": "alt",
+      "name": "Eclipse",
+      "accent": "#206bff",
+      "lockedByDefault": true,
+      "unlockCost": 200,
+      "map": {
+        "#ff6a20": "#266df9",
+        "#ffd880": "#8683fc",
+        "#943100": "#043390",
+        "#f4a900": "#0c06ee",
+        "#2a1a3a": "#21381c",
+        "#ffe08a": "#958dfc",
+        "#ffc43e": "#4843fa",
+        "#c04010": "#1556bb",
+        "#ff5070": "#54e2fb",
+        "#fff2c0": "#c9c2fd",
+        "#40a040": "#9a467e"
+      }
+    },
+    {
+      "id": "awake",
+      "name": "Longest Day (Awakened)",
+      "accent": "#ffd020",
+      "map": {
+        "#ff6a20": "#ffdb53",
+        "#ffd880": "#ffefb3",
+        "#943100": "#c79d00",
+        "#f4a900": "#ffd228",
+        "#2a1a3a": "#766111",
+        "#ffe08a": "#fff1bd",
+        "#ffc43e": "#ffe171",
+        "#c04010": "#ffca04",
+        "#ff5070": "#ffe583",
+        "#fff2c0": "#fffcf3",
+        "#40a040": "#e5be2e"
+      }
+    }
+  ],
+  "animations": {
+    "a_g2_tc1": {
+      "frames": [
+        {
+          "sprite": "strikeW",
+          "ticks": 4
+        },
+        {
+          "sprite": "strike1",
+          "ticks": 3,
+          "hit": [
+            [
+              10,
+              -38,
+              24,
+              18
+            ]
+          ],
+          "sfx": "hit_light"
+        },
+        {
+          "sprite": "strike2",
+          "ticks": 11
+        }
+      ]
+    },
+    "a_g2_tc2": {
+      "frames": [
+        {
+          "sprite": "riseM",
+          "ticks": 6
+        },
+        {
+          "sprite": "rise1",
+          "ticks": 4,
+          "hit": [
+            [
+              4,
+              -60,
+              28,
+              52
+            ]
+          ],
+          "sfx": "whoosh",
+          "vfx": "shockwave"
+        },
+        {
+          "sprite": "fall",
+          "ticks": 16
+        }
+      ]
+    },
+    "a_g2_sp1": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "g2_sp1_p",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 18
+        }
+      ]
+    },
+    "a_g2_sp2": {
+      "frames": [
+        {
+          "sprite": "diveW",
+          "ticks": 4,
+          "velocity": [
+            0,
+            0.5
+          ]
+        },
+        {
+          "sprite": "dive",
+          "ticks": 30,
+          "velocity": [
+            4,
+            -5
+          ],
+          "hit": [
+            [
+              0,
+              -22,
+              26,
+              22
+            ]
+          ],
+          "vfx": "sparkle",
+          "sfx": "whoosh"
+        }
+      ]
+    },
+    "a_g2_sp3": {
+      "frames": [
+        {
+          "sprite": "riseM",
+          "ticks": 3
+        },
+        {
+          "sprite": "rise1",
+          "ticks": 5,
+          "velocity": [
+            1,
+            5
+          ],
+          "hit": [
+            [
+              -6,
+              -48,
+              30,
+              40
+            ]
+          ],
+          "hitGroup": 0,
+          "sfx": "whoosh",
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "airbuck",
+          "ticks": 5,
+          "hit": [
+            [
+              -6,
+              -52,
+              30,
+              34
+            ]
+          ],
+          "hitGroup": 1
+        },
+        {
+          "sprite": "fall",
+          "ticks": 18
+        }
+      ]
+    },
+    "a_g2_superb": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g2_superb_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 17,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 42,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 42
+        },
+        {
+          "sprite": "stand",
+          "ticks": 42,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 39
+        }
+      ]
+    },
+    "a_g2_supera": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g2_supera_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 20,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 50,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 50
+        },
+        {
+          "sprite": "stand",
+          "ticks": 50,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 42
+        }
+      ]
+    },
+    "p_g2": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "proj",
+          "ticks": 60
+        }
+      ]
+    }
+  },
+  "projectiles": {
+    "g2_sp1_p": {
+      "speed": [
+        5.4,
+        0
+      ],
+      "life": 90,
+      "durability": 1,
+      "spawnOffset": [
+        20,
+        -30
+      ],
+      "hitbox": [
+        -7,
+        -7,
+        14,
+        14
+      ],
+      "hit": {
+        "damage": 42,
+        "hitstun": 15,
+        "blockstun": 10,
+        "hitstop": 4,
+        "guard": "mid",
+        "pushback": 1.4,
+        "spark": "special",
+        "sfx": "hit_magic"
+      },
+      "anim": "p_g2"
+    }
+  },
+  "states": {
+    "g2_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g2_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "g2_tc2"
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1,
+        "spark": "medium"
+      }
+    },
+    "g2_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g2_tc2",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 80,
+        "hitstun": 26,
+        "blockstun": 14,
+        "hitstop": 10,
+        "guard": "mid",
+        "launch": [
+          0.8,
+          6
+        ],
+        "airLaunch": [
+          0.8,
+          5
+        ],
+        "spark": "heavy"
+      }
+    },
+    "5L": {
+      "kind": "normal",
+      "posture": "stand",
+      "anim": "a_5L",
+      "chain": [
+        "g2_tc1",
+        "5L",
+        "5M",
+        "2L",
+        "2M"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 30,
+        "hitstun": 12,
+        "blockstun": 8,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1.6,
+        "spark": "light"
+      }
+    },
+    "g2_sp1": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g2_sp1",
+      "cancels": [
+        "super"
+      ]
+    },
+    "g2_sp2": {
+      "kind": "special",
+      "posture": "air",
+      "anim": "a_g2_sp2",
+      "gravity": 0,
+      "afterimage": true,
+      "hit": {
+        "damage": 62,
+        "hitstun": 16,
+        "blockstun": 10,
+        "hitstop": 7,
+        "guard": "high",
+        "pushback": 2.5,
+        "spark": "medium"
+      }
+    },
+    "g2_sp3": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g2_sp3",
+      "invuln": [
+        0,
+        5
+      ],
+      "physics": "keep",
+      "next": "fall",
+      "hits": [
+        {
+          "damage": 36,
+          "hitstun": 20,
+          "blockstun": 10,
+          "hitstop": 5,
+          "guard": "mid",
+          "launch": [
+            0.5,
+            5
+          ],
+          "airLaunch": [
+            0.5,
+            4
+          ],
+          "juggleCost": 0,
+          "spark": "light"
+        },
+        {
+          "damage": 44,
+          "hitstun": 24,
+          "blockstun": 12,
+          "hitstop": 8,
+          "guard": "mid",
+          "airLaunch": [
+            1.6,
+            4
+          ],
+          "knockdown": "soft",
+          "spark": "medium"
+        }
+      ]
+    },
+    "g2_superb": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g2_superb",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g2_superb_cine"
+      },
+      "requiresAwakening": true
+    },
+    "g2_superb_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g2_superb_cine",
+      "invuln": [
+        0,
+        192
+      ],
+      "cinematic": "kit.beam",
+      "cineParams": {
+        "colors": [
+          "#ffd020",
+          "#ff7010",
+          "#fff8c0"
+        ],
+        "prop": [
+          "sun",
+          "crown"
+        ],
+        "say": "Behold the summer sun!",
+        "width": 34,
+        "end": "SCORCHED!"
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 400,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 170,
+        "hold": "inPlace"
+      }
+    },
+    "g2_supera": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g2_supera",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g2_supera_cine"
+      }
+    },
+    "g2_supera_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g2_supera_cine",
+      "invuln": [
+        0,
+        222
+      ],
+      "cinematic": "kit.skyfall",
+      "cineParams": {
+        "sky": "sunset",
+        "prop": "sun",
+        "colors": [
+          "#ffd020",
+          "#ff7010"
+        ],
+        "say": "Celebrate the sun!",
+        "end": "SUNSET!"
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 330,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 200,
+        "hold": "inPlace"
+      }
+    }
+  },
+  "commands": [
+    {
+      "name": "Sunrise",
+      "input": "M",
+      "state": "g2_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Zenith Buck",
+      "input": "H",
+      "state": "g2_tc2",
+      "chainOnly": true
+    },
+    {
+      "name": "Solar Flare",
+      "input": "236L",
+      "state": "g2_sp1"
+    },
+    {
+      "name": "Sunset Dive",
+      "input": "j.214M",
+      "state": "g2_sp2"
+    },
+    {
+      "name": "Daybreak",
+      "input": "623M",
+      "state": "g2_sp3"
+    },
+    {
+      "name": "Solar Crown",
+      "input": "236S",
+      "state": "g2_superb",
+      "requiresAwakening": true
+    },
+    {
+      "name": "Raise the Sun",
+      "input": "236S",
+      "state": "g2_supera"
+    }
+  ],
+  "cpu": {
+    "pokes": [
+      "5M"
+    ],
+    "antiAir": [
+      "g2_sp3"
+    ],
+    "zoning": [
+      "g2_sp1"
+    ],
+    "combos": [
+      [
+        "5L",
+        "g2_tc1",
+        "g2_tc2"
+      ],
+      [
+        "2L",
+        "2M",
+        "g2_sp3"
+      ]
+    ]
+  },
+  "awakening": {
+    "name": "Longest Day",
+    "description": "Spend 1 bar: The sun never sets: +20% damage, faster flight. Her Super becomes Solar Crown.",
+    "mode": "install",
+    "trigger": {
+      "type": "meter",
+      "resource": "meter",
+      "cost": 1000
+    },
+    "durationFrames": 600,
+    "palette": "awake",
+    "auraColor": "#ffd020",
+    "statOverrides": {
+      "dashSpeed": 5.2
+    },
+    "damageMultiplier": 1.2
+  }
+}

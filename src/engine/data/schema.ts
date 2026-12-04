@@ -329,6 +329,8 @@ export interface CharacterJson {
   groups: string[];
   lockedByDefault: boolean;
   unlockCost: number;
+  /** Only obtainable as a gift (a holiday event): never sold in the shop. */
+  giftOnly?: boolean;
   radar?: RadarJson;
   stats: StatsJson;
   resources?: ResourceJson[];
@@ -552,6 +554,9 @@ export interface HolidayJson {
   rule?: { month: number; weekday: number; nth: number; days: number };
   /** Explicit per-year windows, e.g. { "2027": ["02-06", "02-12"] }. */
   dates?: Record<string, [string, string]>;
+  /** Add-ons: add `gifts` to an existing holiday with this id instead of defining a new one
+   *  (no dates, banner or modifiers needed; they are ignored). */
+  extend?: boolean;
   banner: { text: string; color: string; accent?: string };
   modifiers?: { currencyMultiplier?: number; stageTint?: string; snow?: boolean };
   gifts: HolidayGiftJson[];

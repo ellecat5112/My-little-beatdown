@@ -125,6 +125,22 @@ export class ContentRegistry {
 
   addHolidays(data: HolidaysJson, origin: string | null): void {
     for (const h of data.holidays ?? []) {
+      if (h.id && h.extend) {
+        // Add-on gifts for an existing event (e.g. a pony handed out at Nightmare Night).
+        const old = this.holidays.get(h.id);
+        if (!old) {
+          this.issue(origin ?? 'core', `holiday "${h.id}" to extend does not exist`, 'warning');
+          continue;
+        }
+        const have = new Set(old.gifts.map((g) => g.giftId));
+        const gifts = (h.gifts ?? []).filter((g) => {
+          if (!have.has(g.giftId)) return true;
+          this.issue(origin ?? 'core', `duplicate gift "${g.giftId}" for holiday "${h.id}" ignored`, 'warning');
+          return false;
+        });
+        this.holidays.set(h.id, { ...old, gifts: [...old.gifts, ...gifts] });
+        continue;
+      }
       if (!h.id || !(h.start || h.rule || h.dates)) {
         this.issue(origin ?? 'core', `holiday "${h.id}" needs start/end, rule or dates`);
         continue;

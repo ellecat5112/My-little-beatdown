@@ -83,10 +83,11 @@
       "map": {
         "#c4e2ff": "#feeac5",
         "#ff14af": "#1af98b",
-        "#ff3fbe": "#44faa0",
         "#0082ff": "#f9a606",
+        "#ff3fbe": "#44faa0",
         "#ff93da": "#96fcca",
         "#ff86d6": "#89fcc3",
+        "#6fb8ff": "#fbcd73",
         "#4080e0": "#dab846"
       }
     },
@@ -97,10 +98,11 @@
       "map": {
         "#c4e2ff": "#f7fcff",
         "#ff14af": "#47b4ff",
-        "#ff3fbe": "#72c6ff",
         "#0082ff": "#33acff",
+        "#ff3fbe": "#72c6ff",
         "#ff93da": "#c6e8ff",
         "#ff86d6": "#b9e3ff",
+        "#6fb8ff": "#a2d9ff",
         "#4080e0": "#57b9fc"
       }
     }

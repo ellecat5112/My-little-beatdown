@@ -1,0 +1,792 @@
+{
+  "schema": "mlb.character/1",
+  "id": "candyheart",
+  "name": "Candy Heart",
+  "title": "Valentine Courier",
+  "description": "Delivers love letters. Hand-delivered. Very hard.",
+  "extends": "base_pony",
+  "groups": [
+    "holiday",
+    "earth"
+  ],
+  "lockedByDefault": true,
+  "giftOnly": true,
+  "radar": {
+    "power": 3,
+    "speed": 4,
+    "range": 3,
+    "defense": 3,
+    "technique": 4
+  },
+  "stats": {
+    "maxHp": 1020,
+    "walkSpeed": 1.55,
+    "jumpVelocity": 5.7
+  },
+  "sprite": {
+    "type": "sheet",
+    "atlas": "g2pack",
+    "prefix": "g2_candyheart.",
+    "emblem": "g2_candyheart.mark",
+    "anchors": {
+      "legLine": -12,
+      "front": 6,
+      "rear": -6,
+      "head": [
+        12,
+        -37
+      ],
+      "horn": [
+        18,
+        -52
+      ],
+      "magic": "#e02050"
+    },
+    "derive": {
+      "charged": {
+        "from": "cast1",
+        "ops": [
+          {
+            "op": "glow",
+            "at": "head",
+            "r": 3,
+            "color": "#e02050"
+          }
+        ]
+      }
+    }
+  },
+  "resources": [
+    {
+      "id": "meter",
+      "name": "Magic",
+      "kind": "meter",
+      "max": 3000,
+      "start": 0,
+      "segments": 3,
+      "color": "#e02050"
+    }
+  ],
+  "palettes": [
+    {
+      "id": "default",
+      "name": "Classic",
+      "accent": "#e0205a",
+      "map": {}
+    },
+    {
+      "id": "alt",
+      "name": "Rosebud",
+      "accent": "#a620e0",
+      "lockedByDefault": true,
+      "unlockCost": 200,
+      "map": {
+        "#ffd6e8": "#edd7fe",
+        "#89072e": "#610b85",
+        "#e0205a": "#a326da",
+        "#ff58a1": "#b55cfb",
+        "#e64979": "#b44ee1",
+        "#e1265f": "#a62cdb",
+        "#c71c50": "#9122c1",
+        "#ff9ec9": "#d4a0fd",
+        "#2a1a3a": "#1c2a38",
+        "#ff4080": "#bd45fa",
+        "#a01040": "#6f149c",
+        "#c02060": "#7f26ba",
+        "#ffa0c8": "#d7a2fd"
+      }
+    },
+    {
+      "id": "awake",
+      "name": "True Love (Awakened)",
+      "accent": "#ff4080",
+      "map": {
+        "#ffd6e8": "#ffffff",
+        "#89072e": "#c30041",
+        "#e0205a": "#fe3578",
+        "#ff58a1": "#ff8bb2",
+        "#e64979": "#fe6497",
+        "#e1265f": "#fe3c7d",
+        "#c71c50": "#fe1865",
+        "#ff9ec9": "#ffd1e0",
+        "#2a1a3a": "#761133",
+        "#ff4080": "#ff73a2",
+        "#a01040": "#e3004c",
+        "#c02060": "#fb1864",
+        "#ffa0c8": "#ffd3e2"
+      }
+    }
+  ],
+  "animations": {
+    "a_g2_tc1": {
+      "frames": [
+        {
+          "sprite": "jab0",
+          "ticks": 4
+        },
+        {
+          "sprite": "jab1",
+          "ticks": 3,
+          "hit": [
+            [
+              10,
+              -38,
+              24,
+              18
+            ]
+          ],
+          "sfx": "hit_light"
+        },
+        {
+          "sprite": "jab2",
+          "ticks": 11
+        }
+      ]
+    },
+    "a_g2_tc2": {
+      "frames": [
+        {
+          "sprite": "riseM",
+          "ticks": 6
+        },
+        {
+          "sprite": "rise1",
+          "ticks": 4,
+          "hit": [
+            [
+              4,
+              -60,
+              28,
+              52
+            ]
+          ],
+          "sfx": "whoosh",
+          "vfx": "shockwave"
+        },
+        {
+          "sprite": "fall",
+          "ticks": 16
+        }
+      ]
+    },
+    "a_g2_sp1": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "g2_sp1_p",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 18
+        }
+      ]
+    },
+    "a_g2_sp2": {
+      "frames": [
+        {
+          "sprite": "charge",
+          "ticks": 7
+        },
+        {
+          "sprite": "dash",
+          "ticks": 14,
+          "velocity": [
+            6,
+            0
+          ],
+          "hit": [
+            [
+              0,
+              -40,
+              34,
+              36
+            ]
+          ],
+          "sfx": "whoosh",
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 14,
+          "velocity": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "a_g2_sp3": {
+      "frames": [
+        {
+          "sprite": "block",
+          "ticks": 4
+        },
+        {
+          "sprite": "block",
+          "ticks": 22,
+          "guardPoint": true
+        },
+        {
+          "sprite": "crouch",
+          "ticks": 14
+        }
+      ]
+    },
+    "a_g2_sp3_hit": {
+      "frames": [
+        {
+          "sprite": "buckW",
+          "ticks": 3
+        },
+        {
+          "sprite": "buck1",
+          "ticks": 4,
+          "hit": [
+            [
+              6,
+              -40,
+              30,
+              28
+            ]
+          ],
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "buck2",
+          "ticks": 14
+        }
+      ]
+    },
+    "a_g2_superb": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g2_superb_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 18,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 45,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 45
+        },
+        {
+          "sprite": "stand",
+          "ticks": 45,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 39
+        }
+      ]
+    },
+    "a_g2_supera": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g2_supera_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 17,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 42,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 42
+        },
+        {
+          "sprite": "stand",
+          "ticks": 42,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 39
+        }
+      ]
+    },
+    "p_g2": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "proj",
+          "ticks": 60
+        }
+      ]
+    }
+  },
+  "projectiles": {
+    "g2_sp1_p": {
+      "speed": [
+        4.6,
+        0
+      ],
+      "life": 90,
+      "durability": 1,
+      "spawnOffset": [
+        20,
+        -30
+      ],
+      "hitbox": [
+        -7,
+        -7,
+        14,
+        14
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 15,
+        "blockstun": 10,
+        "hitstop": 4,
+        "guard": "mid",
+        "pushback": 1.4,
+        "spark": "special",
+        "sfx": "hit_magic"
+      },
+      "anim": "p_g2"
+    }
+  },
+  "states": {
+    "g2_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g2_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "g2_tc2"
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1,
+        "spark": "medium"
+      }
+    },
+    "g2_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g2_tc2",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 80,
+        "hitstun": 26,
+        "blockstun": 14,
+        "hitstop": 10,
+        "guard": "mid",
+        "launch": [
+          0.8,
+          6
+        ],
+        "airLaunch": [
+          0.8,
+          5
+        ],
+        "spark": "heavy"
+      }
+    },
+    "5L": {
+      "kind": "normal",
+      "posture": "stand",
+      "anim": "a_5L",
+      "chain": [
+        "g2_tc1",
+        "5L",
+        "5M",
+        "2L",
+        "2M"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 30,
+        "hitstun": 12,
+        "blockstun": 8,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1.6,
+        "spark": "light"
+      }
+    },
+    "g2_sp1": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g2_sp1",
+      "cancels": [
+        "super"
+      ]
+    },
+    "g2_sp2": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g2_sp2",
+      "afterimage": true,
+      "friction": 0.92,
+      "cancels": [
+        "super"
+      ],
+      "hit": {
+        "damage": 70,
+        "hitstun": 22,
+        "blockstun": 14,
+        "hitstop": 9,
+        "guard": "mid",
+        "pushback": 2.4,
+        "launch": [
+          3,
+          2.5
+        ],
+        "knockdown": "soft",
+        "spark": "heavy"
+      }
+    },
+    "g2_sp3": {
+      "kind": "parry",
+      "posture": "stand",
+      "anim": "a_g2_sp3",
+      "onGuardPoint": "g2_sp3_hit"
+    },
+    "g2_sp3_hit": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g2_sp3_hit",
+      "invuln": [
+        0,
+        4
+      ],
+      "cancels": [
+        "super"
+      ],
+      "hit": {
+        "damage": 96,
+        "hitstun": 24,
+        "blockstun": 14,
+        "hitstop": 12,
+        "guard": "mid",
+        "launch": [
+          3,
+          3
+        ],
+        "knockdown": "soft",
+        "spark": "heavy",
+        "sfx": "counter"
+      }
+    },
+    "g2_superb": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g2_superb",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g2_superb_cine"
+      },
+      "requiresAwakening": true
+    },
+    "g2_superb_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g2_superb_cine",
+      "invuln": [
+        0,
+        202
+      ],
+      "cinematic": "kit.transform",
+      "cineParams": {
+        "into": "candy",
+        "colors": [
+          "#e02050",
+          "#804020"
+        ],
+        "prop": "heart",
+        "say": "Sweets for my sweet!",
+        "words": [
+          "Mwah!"
+        ],
+        "end": "LOVESICK!"
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 400,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 180,
+        "hold": "inPlace"
+      }
+    },
+    "g2_supera": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g2_supera",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g2_supera_cine"
+      }
+    },
+    "g2_supera_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g2_supera_cine",
+      "invuln": [
+        0,
+        192
+      ],
+      "cinematic": "kit.trap",
+      "cineParams": {
+        "shell": "heart",
+        "colors": [
+          "#e02050",
+          "#ffffff",
+          "#ff90c0"
+        ],
+        "prop": "heart",
+        "say": "Be my valentine!",
+        "finish": "shatter",
+        "end": "HEARTBROKEN!"
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 330,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 170,
+        "hold": "inPlace"
+      }
+    }
+  },
+  "commands": [
+    {
+      "name": "Love Tap",
+      "input": "M",
+      "state": "g2_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Smooch",
+      "input": "H",
+      "state": "g2_tc2",
+      "chainOnly": true
+    },
+    {
+      "name": "Valentine",
+      "input": "236L",
+      "state": "g2_sp1"
+    },
+    {
+      "name": "Special Delivery",
+      "input": "236M",
+      "state": "g2_sp2"
+    },
+    {
+      "name": "Heartbreaker",
+      "input": "214M",
+      "state": "g2_sp3"
+    },
+    {
+      "name": "Box of Chocolates",
+      "input": "236S",
+      "state": "g2_superb",
+      "requiresAwakening": true
+    },
+    {
+      "name": "Love Letter",
+      "input": "236S",
+      "state": "g2_supera"
+    }
+  ],
+  "cpu": {
+    "pokes": [
+      "5M",
+      "g2_sp2"
+    ],
+    "zoning": [
+      "g2_sp1"
+    ],
+    "combos": [
+      [
+        "5L",
+        "g2_tc1",
+        "g2_tc2"
+      ],
+      [
+        "2L",
+        "2M",
+        "g2_sp1"
+      ]
+    ]
+  },
+  "awakening": {
+    "name": "True Love",
+    "description": "Spend 1 bar: Love conquers all: +15% damage and more meter. Her Super becomes Box of Chocolates.",
+    "mode": "install",
+    "trigger": {
+      "type": "meter",
+      "resource": "meter",
+      "cost": 1000
+    },
+    "durationFrames": 600,
+    "palette": "awake",
+    "auraColor": "#ff4080",
+    "damageMultiplier": 1.15,
+    "meterGainMultiplier": 1.3,
+    "look": {
+      "text": "*smooch*",
+      "textColor": "#ff80b0"
+    }
+  }
+}

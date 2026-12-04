@@ -1,0 +1,778 @@
+{
+  "schema": "mlb.character/1",
+  "id": "bluepearl",
+  "name": "Blue Pearl",
+  "title": "Pearl Diver",
+  "description": "Dives deep. Comes up swinging.",
+  "extends": "base_pony",
+  "groups": [
+    "g2",
+    "earth"
+  ],
+  "lockedByDefault": true,
+  "unlockCost": 600,
+  "radar": {
+    "power": 3,
+    "speed": 3,
+    "range": 4,
+    "defense": 4,
+    "technique": 3
+  },
+  "stats": {
+    "maxHp": 1020,
+    "walkSpeed": 1.55,
+    "jumpVelocity": 5.7
+  },
+  "sprite": {
+    "type": "sheet",
+    "atlas": "g2pack",
+    "prefix": "g2_bluepearl.",
+    "emblem": "g2_bluepearl.mark",
+    "anchors": {
+      "legLine": -12,
+      "front": 6,
+      "rear": -6,
+      "head": [
+        10,
+        -32
+      ],
+      "horn": [
+        13,
+        -51
+      ],
+      "magic": "#a0c0e0"
+    },
+    "derive": {
+      "charged": {
+        "from": "cast1",
+        "ops": [
+          {
+            "op": "glow",
+            "at": "head",
+            "r": 3,
+            "color": "#a0c0e0"
+          }
+        ]
+      }
+    }
+  },
+  "resources": [
+    {
+      "id": "meter",
+      "name": "Magic",
+      "kind": "meter",
+      "max": 3000,
+      "start": 0,
+      "segments": 3,
+      "color": "#a0c0e0"
+    }
+  ],
+  "palettes": [
+    {
+      "id": "default",
+      "name": "Classic",
+      "accent": "#4070d0",
+      "map": {}
+    },
+    {
+      "id": "alt",
+      "name": "White Pearl",
+      "accent": "#d0d040",
+      "lockedByDefault": true,
+      "unlockCost": 200,
+      "map": {
+        "#c8e0ff": "#fef8c9",
+        "#0c2453": "#51500e",
+        "#4070d0": "#caca46",
+        "#4a99ff": "#fae94f",
+        "#88bcff": "#fcf08b",
+        "#2040a0": "#919b25"
+      }
+    },
+    {
+      "id": "awake",
+      "name": "Deep Dive (Awakened)",
+      "accent": "#6080c0",
+      "map": {
+        "#c8e0ff": "#fbfcff",
+        "#0c2453": "#103682",
+        "#4070d0": "#618ce2",
+        "#4a99ff": "#80a9fc",
+        "#88bcff": "#bdd2fd",
+        "#2040a0": "#205cd3"
+      }
+    }
+  ],
+  "animations": {
+    "a_g2_tc1": {
+      "frames": [
+        {
+          "sprite": "jab0",
+          "ticks": 4
+        },
+        {
+          "sprite": "jab1",
+          "ticks": 3,
+          "hit": [
+            [
+              10,
+              -38,
+              24,
+              18
+            ]
+          ],
+          "sfx": "hit_light"
+        },
+        {
+          "sprite": "jab2",
+          "ticks": 11
+        }
+      ]
+    },
+    "a_g2_tc2": {
+      "frames": [
+        {
+          "sprite": "riseM",
+          "ticks": 6
+        },
+        {
+          "sprite": "rise1",
+          "ticks": 4,
+          "hit": [
+            [
+              4,
+              -60,
+              28,
+              52
+            ]
+          ],
+          "sfx": "whoosh",
+          "vfx": "shockwave"
+        },
+        {
+          "sprite": "fall",
+          "ticks": 16
+        }
+      ]
+    },
+    "a_g2_sp1": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "g2_sp1_p",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 18
+        }
+      ]
+    },
+    "a_g2_sp2": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "g2_sp2_p",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 22
+        }
+      ]
+    },
+    "a_g2_sp3": {
+      "frames": [
+        {
+          "sprite": "block",
+          "ticks": 4
+        },
+        {
+          "sprite": "block",
+          "ticks": 22,
+          "guardPoint": true
+        },
+        {
+          "sprite": "crouch",
+          "ticks": 14
+        }
+      ]
+    },
+    "a_g2_sp3_hit": {
+      "frames": [
+        {
+          "sprite": "buckW",
+          "ticks": 3
+        },
+        {
+          "sprite": "buck1",
+          "ticks": 4,
+          "hit": [
+            [
+              6,
+              -40,
+              30,
+              28
+            ]
+          ],
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "buck2",
+          "ticks": 14
+        }
+      ]
+    },
+    "a_g2_superb": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g2_superb_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 20,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 50,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 50
+        },
+        {
+          "sprite": "stand",
+          "ticks": 50,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 42
+        }
+      ]
+    },
+    "a_g2_supera": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g2_supera_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 17,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 42,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 42
+        },
+        {
+          "sprite": "stand",
+          "ticks": 42,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 39
+        }
+      ]
+    },
+    "p_g2": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "proj",
+          "ticks": 60
+        }
+      ]
+    }
+  },
+  "projectiles": {
+    "g2_sp1_p": {
+      "speed": [
+        4.8,
+        0
+      ],
+      "life": 90,
+      "durability": 1,
+      "spawnOffset": [
+        20,
+        -30
+      ],
+      "hitbox": [
+        -7,
+        -7,
+        14,
+        14
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 15,
+        "blockstun": 10,
+        "hitstop": 4,
+        "guard": "mid",
+        "pushback": 1.4,
+        "spark": "special",
+        "sfx": "hit_magic"
+      },
+      "anim": "p_g2"
+    },
+    "g2_sp2_p": {
+      "speed": [
+        1,
+        -0.2
+      ],
+      "life": 140,
+      "durability": 3,
+      "rehit": 12,
+      "spawnOffset": [
+        20,
+        -34
+      ],
+      "hitbox": [
+        -9,
+        -9,
+        18,
+        18
+      ],
+      "look": "orb",
+      "hit": {
+        "damage": 16,
+        "hitstun": 16,
+        "blockstun": 10,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1,
+        "airLaunch": [
+          0.8,
+          1.5
+        ],
+        "juggleCost": 0,
+        "minDamage": 8,
+        "spark": "special",
+        "sfx": "hit_magic"
+      },
+      "anim": "p_g2"
+    }
+  },
+  "states": {
+    "g2_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g2_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "g2_tc2"
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1,
+        "spark": "medium"
+      }
+    },
+    "g2_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g2_tc2",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 80,
+        "hitstun": 26,
+        "blockstun": 14,
+        "hitstop": 10,
+        "guard": "mid",
+        "launch": [
+          0.8,
+          6
+        ],
+        "airLaunch": [
+          0.8,
+          5
+        ],
+        "spark": "heavy"
+      }
+    },
+    "5L": {
+      "kind": "normal",
+      "posture": "stand",
+      "anim": "a_5L",
+      "chain": [
+        "g2_tc1",
+        "5L",
+        "5M",
+        "2L",
+        "2M"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 30,
+        "hitstun": 12,
+        "blockstun": 8,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1.6,
+        "spark": "light"
+      }
+    },
+    "g2_sp1": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g2_sp1",
+      "cancels": [
+        "super"
+      ]
+    },
+    "g2_sp2": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g2_sp2",
+      "cancels": [
+        "super"
+      ]
+    },
+    "g2_sp3": {
+      "kind": "parry",
+      "posture": "stand",
+      "anim": "a_g2_sp3",
+      "onGuardPoint": "g2_sp3_hit"
+    },
+    "g2_sp3_hit": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g2_sp3_hit",
+      "invuln": [
+        0,
+        4
+      ],
+      "cancels": [
+        "super"
+      ],
+      "hit": {
+        "damage": 96,
+        "hitstun": 24,
+        "blockstun": 14,
+        "hitstop": 12,
+        "guard": "mid",
+        "launch": [
+          3,
+          3
+        ],
+        "knockdown": "soft",
+        "spark": "heavy",
+        "sfx": "counter"
+      }
+    },
+    "g2_superb": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g2_superb",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g2_superb_cine"
+      },
+      "requiresAwakening": true
+    },
+    "g2_superb_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g2_superb_cine",
+      "invuln": [
+        0,
+        222
+      ],
+      "cinematic": "kit.skyfall",
+      "cineParams": {
+        "sky": "sea",
+        "prop": "shell",
+        "colors": [
+          "#4070d0",
+          "#a0c0e0"
+        ],
+        "say": "Down we go!",
+        "end": "SUNK!"
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 400,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 200,
+        "hold": "inPlace"
+      }
+    },
+    "g2_supera": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g2_supera",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g2_supera_cine"
+      }
+    },
+    "g2_supera_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g2_supera_cine",
+      "invuln": [
+        0,
+        192
+      ],
+      "cinematic": "kit.trap",
+      "cineParams": {
+        "shell": "bubble",
+        "colors": [
+          "#a0c0e0",
+          "#f0f8ff",
+          "#4070d0"
+        ],
+        "prop": "shell",
+        "say": "Hold your breath!",
+        "finish": "pop",
+        "lift": 80
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 330,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 170,
+        "hold": "inPlace"
+      }
+    }
+  },
+  "commands": [
+    {
+      "name": "Clam Snap",
+      "input": "M",
+      "state": "g2_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Pearl Buck",
+      "input": "H",
+      "state": "g2_tc2",
+      "chainOnly": true
+    },
+    {
+      "name": "Pearl Shot",
+      "input": "236L",
+      "state": "g2_sp1"
+    },
+    {
+      "name": "Bubble Trail",
+      "input": "214L",
+      "state": "g2_sp2"
+    },
+    {
+      "name": "Clamshell",
+      "input": "214M",
+      "state": "g2_sp3"
+    },
+    {
+      "name": "Undertow",
+      "input": "236S",
+      "state": "g2_superb",
+      "requiresAwakening": true
+    },
+    {
+      "name": "Pearl of the Deep",
+      "input": "236S",
+      "state": "g2_supera"
+    }
+  ],
+  "cpu": {
+    "pokes": [
+      "5M"
+    ],
+    "zoning": [
+      "g2_sp1",
+      "g2_sp2"
+    ],
+    "combos": [
+      [
+        "5L",
+        "g2_tc1",
+        "g2_tc2"
+      ],
+      [
+        "2L",
+        "2M",
+        "g2_sp2"
+      ]
+    ]
+  },
+  "awakening": {
+    "name": "Deep Dive",
+    "description": "Spend 1 bar: Pressure of the deep: 25% less damage taken, +10% damage. Her Super becomes Undertow.",
+    "mode": "install",
+    "trigger": {
+      "type": "meter",
+      "resource": "meter",
+      "cost": 1000
+    },
+    "durationFrames": 600,
+    "palette": "awake",
+    "auraColor": "#6080c0",
+    "statOverrides": {
+      "defense": 0.75
+    },
+    "damageMultiplier": 1.1
+  }
+}

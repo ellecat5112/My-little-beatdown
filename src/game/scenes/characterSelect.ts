@@ -328,6 +328,10 @@ export class CharacterSelectScene implements Scene {
             p.cursor = this.randomChar();
             this.app.sfx('ui_select');
             this.enterPalette(p);
+          } else if (c && !eco.isCharacterUnlocked(c.id) && c.giftOnly) {
+            const from = eco.giftHolidayFor(c.id);
+            this.app.toast({ kind: 'info', title: 'Holiday gift only', detail: from ? `Log in during ${from}` : 'Comes with a holiday event' });
+            this.app.sfx('ui_back');
           } else if (c && !eco.isCharacterUnlocked(c.id)) {
             p.phase = 'confirmUnlock';
             p.unlockTarget = 'char';
@@ -659,7 +663,7 @@ export class CharacterSelectScene implements Scene {
       }
       if (!unlocked) {
         lockIcon(g, cell.x + 3, cell.y + 5);
-        if (CELL >= 32) drawText(g, String(c.unlockCost), cell.x + CELL - 1, cell.y + CELL - 8, { color: '#ffe066', align: 'right' });
+        if (CELL >= 32) drawText(g, c.giftOnly ? 'GIFT' : String(c.unlockCost), cell.x + CELL - 1, cell.y + CELL - 8, { color: c.giftOnly ? '#ff9ad8' : '#ffe066', align: 'right' });
       }
       if (c.origin) drawText(g, '+', cell.x + 2, cell.y + CELL - 8, { color: '#ff8ad8' });
     }
@@ -739,8 +743,13 @@ export class CharacterSelectScene implements Scene {
     }
     if (!unlocked) {
       lockIcon(g, cx - 3, y + 55, UI.accent);
-      drawText(g, `${c.unlockCost} ${eco.currencyName}`, cx, y + 66, { color: '#ffe066', align: 'center' });
-      drawText(g, 'Confirm to unlock', cx, y + 75, { color: UI.dim, align: 'center' });
+      if (c.giftOnly) {
+        drawText(g, 'Holiday gift', cx, y + 66, { color: '#ff9ad8', align: 'center' });
+        wrapText(eco.giftHolidayFor(c.id) ?? 'Event only', 100).slice(0, 2).forEach((l, i) => drawText(g, l, cx, y + 75 + i * 9, { color: UI.dim, align: 'center' }));
+      } else {
+        drawText(g, `${c.unlockCost} ${eco.currencyName}`, cx, y + 66, { color: '#ffe066', align: 'center' });
+        drawText(g, 'Confirm to unlock', cx, y + 75, { color: UI.dim, align: 'center' });
+      }
     }
     let ly = groundY + 2;
     if (p.awakenPreview && c.awakening) {

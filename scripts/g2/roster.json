@@ -1,0 +1,1072 @@
+[
+ {
+  "id": "lightheart",
+  "name": "Light Heart",
+  "title": "Ponyland Sweetheart",
+  "kind": "earth",
+  "base": "pinkie",
+  "coat": "#ffc4dc",
+  "mane": "#ff4fa0",
+  "eye": "#d0307a",
+  "symbol": {
+   "legend": {
+    "p": "#ff3f8f",
+    "P": "#ffa0c8"
+   },
+   "rows": [
+    ".pp.pp.",
+    "pPpppPp",
+    "ppppppp",
+    ".ppppp.",
+    "..ppp..",
+    "...p..."
+   ]
+  },
+  "blurb": "Kind to everypony. Unless you start something.",
+  "year": 1997
+ },
+ {
+  "id": "ivy",
+  "name": "Ivy",
+  "title": "Garden Climber",
+  "kind": "earth",
+  "base": "rarity",
+  "coat": "#fff4c8",
+  "mane": "#3faa4a",
+  "eye": "#208040",
+  "symbol": {
+   "legend": {
+    "g": "#2a9a3a",
+    "G": "#70d070"
+   },
+   "rows": [
+    "...gg.",
+    "..gGg.",
+    ".g.g..",
+    "gGg...",
+    ".g.gg.",
+    "...gGg"
+   ]
+  },
+  "blurb": "Wraps around a problem until it gives up.",
+  "year": 1997
+ },
+ {
+  "id": "g2_sundance",
+  "name": "Sundance (G2)",
+  "title": "Ray of Sunshine",
+  "kind": "earth",
+  "base": "twilight",
+  "coat": "#ffe070",
+  "mane": "#ff7a2a",
+  "eye": "#c05010",
+  "symbol": {
+   "legend": {
+    "y": "#ffd020",
+    "o": "#ff8020"
+   },
+   "rows": [
+    "y..y..y",
+    ".y.y.y.",
+    "..ooo..",
+    "yyoooyy",
+    "..ooo..",
+    ".y.y.y."
+   ]
+  },
+  "blurb": "Wakes up early and wakes you up harder.",
+  "year": 1997
+ },
+ {
+  "id": "g2_morningglory",
+  "name": "Morning Glory (G2)",
+  "title": "Dawn Bloomer",
+  "kind": "earth",
+  "base": "moonoc",
+  "coat": "#c8b4ff",
+  "mane": "#4a7ae8",
+  "eye": "#3050c0",
+  "symbol": {
+   "legend": {
+    "b": "#4060e0",
+    "w": "#ffffff",
+    "g": "#30a040"
+   },
+   "rows": [
+    ".bbb.",
+    "bbwbb",
+    "bwwwb",
+    "bbwbb",
+    ".bbb.",
+    "..g.."
+   ]
+  },
+  "blurb": "Opens up at sunrise. So does her combo.",
+  "year": 1997
+ },
+ {
+  "id": "berrybright",
+  "name": "Berry Bright",
+  "title": "Berry Picker",
+  "kind": "earth",
+  "base": "pinkie",
+  "coat": "#ffd0e0",
+  "mane": "#c0306a",
+  "eye": "#901a4a",
+  "symbol": {
+   "legend": {
+    "r": "#c02050",
+    "R": "#ff6080",
+    "g": "#30a030"
+   },
+   "rows": [
+    "..g.g..",
+    ".rr.rr.",
+    "rRr.rRr",
+    "rrr.rrr",
+    ".r...r."
+   ]
+  },
+  "blurb": "Picks berries. Picks fights. Wins both.",
+  "year": 1997
+ },
+ {
+  "id": "cleverclover",
+  "name": "Clever Clover",
+  "title": "Lucky Thinker",
+  "kind": "earth",
+  "base": "twilight",
+  "coat": "#d0f0b0",
+  "mane": "#2d8a4a",
+  "eye": "#1a6030",
+  "symbol": {
+   "legend": {
+    "g": "#20903a",
+    "G": "#60d070",
+    "k": "#106020"
+   },
+   "rows": [
+    ".gg.gg.",
+    "gGg.gGg",
+    ".gg.gg.",
+    "gGgkgGg",
+    ".gg.gg.",
+    "...k..."
+   ]
+  },
+  "blurb": "Thinks three moves ahead and lucks into a fourth.",
+  "year": 1997
+ },
+ {
+  "id": "petalblossom",
+  "name": "Petal Blossom",
+  "title": "Flower Dancer",
+  "kind": "earth",
+  "base": "rarity",
+  "coat": "#ffe4f0",
+  "mane": "#ff8ac8",
+  "eye": "#d04090",
+  "symbol": {
+   "legend": {
+    "p": "#ff70b8",
+    "y": "#ffe040"
+   },
+   "rows": [
+    "..p..",
+    ".ppp.",
+    "ppypp",
+    ".ppp.",
+    "..p.."
+   ]
+  },
+  "blurb": "Every spin scatters petals. Every petal stings.",
+  "year": 1997
+ },
+ {
+  "id": "skyskimmer",
+  "name": "Sky Skimmer",
+  "title": "Cloud Racer",
+  "kind": "pegasus",
+  "base": "dash",
+  "coat": "#a8d8ff",
+  "mane": "#6a7aff",
+  "eye": "#3a4ad0",
+  "symbol": {
+   "legend": {
+    "w": "#ffffff",
+    "b": "#4060ff",
+    "k": "#203080"
+   },
+   "rows": [
+    ".ww....",
+    "wwww.k.",
+    "wwwwk.k",
+    ".ww....",
+    "....b.b",
+    ".....b."
+   ]
+  },
+  "blurb": "Skims the clouds and then skims your health bar.",
+  "year": 1997
+ },
+ {
+  "id": "sweetberry",
+  "name": "Sweet Berry",
+  "title": "Strawberry Pony",
+  "kind": "earth",
+  "base": "moonoc",
+  "coat": "#fff0f4",
+  "mane": "#e02a5a",
+  "eye": "#b01a40",
+  "symbol": {
+   "legend": {
+    "r": "#e02040",
+    "y": "#ffe080",
+    "g": "#30a030"
+   },
+   "rows": [
+    ".ggg.",
+    "rrrrr",
+    "ryrry",
+    "rrryr",
+    ".ryr.",
+    "..r.."
+   ]
+  },
+  "blurb": "Sweet as a berry. Tart as a berry too.",
+  "year": 1997
+ },
+ {
+  "id": "cupcake",
+  "name": "Cupcake",
+  "title": "Bakery Pony",
+  "kind": "earth",
+  "base": "pinkie",
+  "coat": "#ffe8c0",
+  "mane": "#ff6ab0",
+  "eye": "#d03080",
+  "symbol": {
+   "legend": {
+    "p": "#ff60b0",
+    "w": "#ffffff",
+    "c": "#c08040",
+    "r": "#e02040"
+   },
+   "rows": [
+    "..r..",
+    ".ppp.",
+    "pwpwp",
+    "ccccc",
+    ".ccc."
+   ]
+  },
+  "blurb": "Always baking. Always has a spare cake to throw.",
+  "year": 1998
+ },
+ {
+  "id": "secrettale",
+  "name": "Secret Tale",
+  "title": "Keeper of Stories",
+  "kind": "earth",
+  "base": "twilight",
+  "coat": "#e0d0ff",
+  "mane": "#7a3ac8",
+  "eye": "#5020a0",
+  "symbol": {
+   "legend": {
+    "b": "#6030b0",
+    "w": "#fff8e0",
+    "y": "#ffd020"
+   },
+   "rows": [
+    "bbb.bbb",
+    "bwwbwwb",
+    "bwwbwwb",
+    "bwwbwwb",
+    "bbbybbb"
+   ]
+  },
+  "blurb": "Knows how every fight ends. Will not spoil it.",
+  "year": 1998
+ },
+ {
+  "id": "sugarbelle",
+  "name": "Sugar Belle",
+  "title": "Bell Ringer",
+  "kind": "earth",
+  "base": "rarity",
+  "coat": "#fff4fa",
+  "mane": "#ff9ad0",
+  "eye": "#d05090",
+  "symbol": {
+   "legend": {
+    "y": "#ffc820",
+    "Y": "#fff090",
+    "r": "#ff4080"
+   },
+   "rows": [
+    "..r..",
+    ".yyy.",
+    ".yYy.",
+    "yyYyy",
+    "yyyyy",
+    "..y.."
+   ]
+  },
+  "blurb": "Rings the bell. Rounds over.",
+  "year": 1998
+ },
+ {
+  "id": "wingsong",
+  "name": "Wingsong",
+  "title": "Singing Flyer",
+  "kind": "pegasus",
+  "base": "fluttershy",
+  "coat": "#f4f0ff",
+  "mane": "#ff7ac0",
+  "eye": "#c03a90",
+  "symbol": {
+   "legend": {
+    "p": "#c040a0",
+    "k": "#602060"
+   },
+   "rows": [
+    "..pppp",
+    "..p..p",
+    "..p..p",
+    "pp.pp.",
+    "pp.pp."
+   ]
+  },
+  "blurb": "Sings while she flies. The high notes hurt.",
+  "year": 1998
+ },
+ {
+  "id": "seabreeze",
+  "name": "Seabreeze",
+  "title": "Shore Flyer",
+  "kind": "pegasus",
+  "base": "goldoc",
+  "coat": "#b8f0e8",
+  "mane": "#2a90c0",
+  "eye": "#1a6090",
+  "symbol": {
+   "legend": {
+    "b": "#2080c0",
+    "w": "#ffffff",
+    "p": "#ffb0c0"
+   },
+   "rows": [
+    "..ppp..",
+    ".ppppp.",
+    "pp.p.pp",
+    "p..p..p",
+    ".......",
+    "bwbwbwb"
+   ]
+  },
+  "blurb": "Brings the tide in. Right over your head.",
+  "year": 1998
+ },
+ {
+  "id": "moonshadow",
+  "name": "Moon Shadow",
+  "title": "Night Watcher",
+  "kind": "unicorn",
+  "base": "moonoc",
+  "coat": "#5a4a9a",
+  "mane": "#e0e0ff",
+  "eye": "#c0c0ff",
+  "symbol": {
+   "legend": {
+    "y": "#ffe060",
+    "w": "#ffffff"
+   },
+   "rows": [
+    "..yyy.",
+    ".yy...",
+    "yy..w.",
+    "yy....",
+    ".yy...",
+    "..yyy."
+   ]
+  },
+  "blurb": "Keeps watch when the moon is up. Hits from the dark.",
+  "year": 1998
+ },
+ {
+  "id": "satinsplash",
+  "name": "Satin Splash",
+  "title": "Rain Dancer",
+  "kind": "earth",
+  "base": "twilight",
+  "coat": "#c0e8ff",
+  "mane": "#4060e0",
+  "eye": "#2040b0",
+  "symbol": {
+   "legend": {
+    "b": "#3070ff",
+    "w": "#e0f0ff"
+   },
+   "rows": [
+    "..b...b",
+    ".bwb.bw",
+    ".bbb.bb",
+    "b.....b",
+    "wb...bw",
+    "bb...bb"
+   ]
+  },
+  "blurb": "Splash first, apologise for the wet mane later.",
+  "year": 1998
+ },
+ {
+  "id": "tipsytulip",
+  "name": "Tipsy Tulip",
+  "title": "Wobbly Gardener",
+  "kind": "earth",
+  "base": "pinkie",
+  "coat": "#fff0c8",
+  "mane": "#ff5070",
+  "eye": "#c02a40",
+  "symbol": {
+   "legend": {
+    "r": "#ff3050",
+    "g": "#30a030"
+   },
+   "rows": [
+    "r.r.r",
+    "rrrrr",
+    "rrrrr",
+    ".rrr.",
+    "..g..",
+    ".gg.."
+   ]
+  },
+  "blurb": "Wobbles everywhere. Somehow always lands the hit.",
+  "year": 1998
+ },
+ {
+  "id": "daintydove",
+  "name": "Dainty Dove",
+  "title": "Peace Flyer",
+  "kind": "pegasus",
+  "base": "fluttershy",
+  "coat": "#ffffff",
+  "mane": "#a0c8ff",
+  "eye": "#4070c0",
+  "symbol": {
+   "legend": {
+    "w": "#f0f4ff",
+    "k": "#7080a0",
+    "g": "#40a040"
+   },
+   "rows": [
+    ".kk....",
+    "kwwk...",
+    ".kwwkkk",
+    "..kwwwk",
+    "...kkg.",
+    ".....gg"
+   ]
+  },
+  "blurb": "Brings peace. By force, if needed.",
+  "year": 1998
+ },
+ {
+  "id": "crystal",
+  "name": "Princess Crystal",
+  "title": "Crystal Princess",
+  "kind": "unicorn",
+  "base": "rarity",
+  "coat": "#e8f8ff",
+  "mane": "#b080ff",
+  "eye": "#6040c0",
+  "symbol": {
+   "legend": {
+    "c": "#80d0ff",
+    "C": "#ffffff",
+    "k": "#4080c0"
+   },
+   "rows": [
+    ".kkk.",
+    "kcCck",
+    "kccck",
+    ".kck.",
+    "..k.."
+   ]
+  },
+  "blurb": "Clear, bright and harder than she looks.",
+  "hat": "tiara",
+  "year": 1999
+ },
+ {
+  "id": "twinklestar",
+  "name": "Princess Twinkle Star",
+  "title": "Wishing Star Princess",
+  "kind": "unicorn",
+  "base": "twilight",
+  "coat": "#fff8c0",
+  "mane": "#ff90c0",
+  "eye": "#d04080",
+  "symbol": {
+   "legend": {
+    "y": "#ffd020",
+    "w": "#ffffff"
+   },
+   "rows": [
+    "...y...",
+    "..yyy..",
+    "yyywyyy",
+    ".yyyyy.",
+    ".yy.yy.",
+    "y.....y"
+   ]
+  },
+  "blurb": "Make a wish. It is probably 'please stop'.",
+  "hat": "tiara",
+  "year": 1999
+ },
+ {
+  "id": "trixiebelle",
+  "name": "Princess Trixiebelle",
+  "title": "Bell Princess",
+  "kind": "unicorn",
+  "base": "moonoc",
+  "coat": "#ffe0f0",
+  "mane": "#c040b0",
+  "eye": "#902080",
+  "symbol": {
+   "legend": {
+    "p": "#e050c0",
+    "y": "#ffd020"
+   },
+   "rows": [
+    ".y...y.",
+    "ppp.ppp",
+    "ppp.ppp",
+    "ppp.ppp",
+    ".y...y."
+   ]
+  },
+  "blurb": "Her bells chime once for hello, twice for goodbye.",
+  "hat": "crown",
+  "year": 1999
+ },
+ {
+  "id": "silverswirl",
+  "name": "Princess Silver Swirl",
+  "title": "Swirling Princess",
+  "kind": "unicorn",
+  "base": "rarity",
+  "coat": "#e8e8f0",
+  "mane": "#9070e0",
+  "eye": "#6040b0",
+  "symbol": {
+   "legend": {
+    "s": "#a0a0c0",
+    "S": "#ffffff",
+    "p": "#a070ff"
+   },
+   "rows": [
+    ".ssss.",
+    "s....s",
+    "s.SS.s",
+    "s.S..s",
+    "s.SSss",
+    ".s...."
+   ]
+  },
+  "blurb": "Spins a silver whirlpool around the arena.",
+  "hat": "tiara",
+  "year": 1999
+ },
+ {
+  "id": "goldenlight",
+  "name": "Princess Golden Light",
+  "title": "Golden Princess",
+  "kind": "unicorn",
+  "base": "twilight",
+  "coat": "#ffeaa0",
+  "mane": "#ff9a20",
+  "eye": "#c06010",
+  "symbol": {
+   "legend": {
+    "y": "#ffc010",
+    "Y": "#fff080",
+    "o": "#ff8010"
+   },
+   "rows": [
+    "y.y.y",
+    ".YYY.",
+    "yYoYy",
+    ".YYY.",
+    "y.y.y"
+   ]
+  },
+  "blurb": "Glows so bright you cannot see her coming.",
+  "hat": "crown",
+  "year": 2000
+ },
+ {
+  "id": "silverrain",
+  "name": "Princess Silver Rain",
+  "title": "Rain Princess",
+  "kind": "unicorn",
+  "base": "moonoc",
+  "coat": "#d8e8ff",
+  "mane": "#6080c0",
+  "eye": "#304080",
+  "symbol": {
+   "legend": {
+    "s": "#90a8d0",
+    "b": "#4070e0"
+   },
+   "rows": [
+    ".sss.",
+    "sssss",
+    ".....",
+    "b.b.b",
+    ".b.b.",
+    "b.b.b"
+   ]
+  },
+  "blurb": "Silver clouds, silver rain, silver lining for nopony.",
+  "hat": "tiara",
+  "year": 2000
+ },
+ {
+  "id": "brightbramley",
+  "name": "Bright Bramley",
+  "title": "Orchard Keeper",
+  "kind": "earth",
+  "base": "rarity",
+  "coat": "#f0ffc0",
+  "mane": "#c03030",
+  "eye": "#902020",
+  "symbol": {
+   "legend": {
+    "g": "#60c030",
+    "G": "#a0e060",
+    "k": "#603010"
+   },
+   "rows": [
+    "..k..",
+    ".gkg.",
+    "gGggg",
+    "ggggg",
+    ".ggg."
+   ]
+  },
+  "blurb": "Green apples, sour attitude, sweet uppercut.",
+  "year": 2000
+ },
+ {
+  "id": "sunsparkle",
+  "name": "Sunsparkle",
+  "title": "Sparkle Flyer",
+  "kind": "pegasus",
+  "base": "dash",
+  "coat": "#ffe8a0",
+  "mane": "#ff70a0",
+  "eye": "#c03070",
+  "symbol": {
+   "legend": {
+    "y": "#ffc020",
+    "w": "#ffffff",
+    "p": "#ff60a0"
+   },
+   "rows": [
+    "p..y..p",
+    "..yyy..",
+    "yyywyyy",
+    "..yyy..",
+    "p..y..p"
+   ]
+  },
+  "blurb": "Sparkles in the sun. Burns in the sun too.",
+  "year": 2000
+ },
+ {
+  "id": "sapphire",
+  "name": "Princess Sapphire",
+  "title": "Jewel Princess",
+  "kind": "unicorn",
+  "base": "rarity",
+  "coat": "#c8d8ff",
+  "mane": "#2040c0",
+  "eye": "#102080",
+  "symbol": {
+   "legend": {
+    "b": "#2050e0",
+    "B": "#80b0ff",
+    "k": "#102070"
+   },
+   "rows": [
+    ".kkkkk.",
+    "kBbBbBk",
+    ".kbbbk.",
+    "..kbk..",
+    "...k..."
+   ]
+  },
+  "blurb": "Rare, blue and worth a fortune in bits.",
+  "hat": "crown",
+  "year": 2001
+ },
+ {
+  "id": "fuchsia",
+  "name": "Princess Fuchsia",
+  "title": "Blossom Princess",
+  "kind": "unicorn",
+  "base": "twilight",
+  "coat": "#ffd0f4",
+  "mane": "#e020a0",
+  "eye": "#a01070",
+  "symbol": {
+   "legend": {
+    "f": "#e01a90",
+    "p": "#a030e0",
+    "g": "#30a040"
+   },
+   "rows": [
+    "..g..",
+    ".fff.",
+    "fffff",
+    "f.f.f",
+    ".p.p.",
+    ".p.p."
+   ]
+  },
+  "blurb": "Dangles from the vine, drops on your head.",
+  "hat": "tiara",
+  "year": 2001
+ },
+ {
+  "id": "nightstar",
+  "name": "Night Star",
+  "title": "Starlight Unicorn",
+  "kind": "unicorn",
+  "base": "moonoc",
+  "coat": "#303070",
+  "mane": "#ffe070",
+  "eye": "#ffd040",
+  "symbol": {
+   "legend": {
+    "y": "#ffe040",
+    "w": "#ffffff"
+   },
+   "rows": [
+    "...w...",
+    "..yyy..",
+    "yyyyyyy",
+    ".yyyyy.",
+    ".yy.yy.",
+    "y.....y"
+   ]
+  },
+  "blurb": "Born under the brightest star. Fights like it.",
+  "year": 2001
+ },
+ {
+  "id": "applepie",
+  "name": "Apple Pie",
+  "title": "Pie Baker",
+  "kind": "earth",
+  "base": "pinkie",
+  "coat": "#ffe0b0",
+  "mane": "#c04020",
+  "eye": "#902a10",
+  "symbol": {
+   "legend": {
+    "c": "#d09040",
+    "C": "#ffd080",
+    "r": "#c02020"
+   },
+   "rows": [
+    ".ccccc.",
+    "cCcCcCc",
+    "crrrrrc",
+    "ccccccc",
+    ".ccccc."
+   ]
+  },
+  "blurb": "Fresh from the oven, straight to your face.",
+  "year": 2002
+ },
+ {
+  "id": "bluepearl",
+  "name": "Blue Pearl",
+  "title": "Pearl Diver",
+  "kind": "earth",
+  "base": "moonoc",
+  "coat": "#c8e0ff",
+  "mane": "#4070d0",
+  "eye": "#2040a0",
+  "symbol": {
+   "legend": {
+    "w": "#f0f8ff",
+    "b": "#a0c0e0",
+    "p": "#6080c0"
+   },
+   "rows": [
+    ".ppppp.",
+    "pbbbbbp",
+    "pbwwbbp",
+    "pbwbbbp",
+    "pbbbbbp",
+    ".ppppp."
+   ]
+  },
+  "blurb": "Dives deep. Comes up swinging.",
+  "year": 2002
+ },
+ {
+  "id": "globetrotter",
+  "name": "Globe Trotter",
+  "title": "World Traveller",
+  "kind": "pegasus",
+  "base": "goldoc",
+  "coat": "#c8f0c0",
+  "mane": "#3060c0",
+  "eye": "#204080",
+  "symbol": {
+   "legend": {
+    "b": "#3080e0",
+    "g": "#40b040",
+    "k": "#204070"
+   },
+   "rows": [
+    ".kkkkk.",
+    "kbbggbk",
+    "kbgggbk",
+    "kbbgbbk",
+    "kbbbbbk",
+    ".kkkkk."
+   ]
+  },
+  "blurb": "Has fought ponies on every continent. You are next.",
+  "year": 2002
+ },
+ {
+  "id": "midnightfizz",
+  "name": "Midnight Fizz",
+  "title": "New Year Countdown",
+  "kind": "unicorn",
+  "base": "twilight",
+  "coat": "#2a3070",
+  "mane": "#ffd040",
+  "eye": "#ffe080",
+  "symbol": {
+   "legend": {
+    "y": "#ffd020",
+    "p": "#ff50c0",
+    "b": "#40c0ff"
+   },
+   "rows": [
+    "p.y.b",
+    ".pyb.",
+    "yy.yy",
+    ".byp.",
+    "b.y.p"
+   ]
+  },
+  "blurb": "Counts down from ten. You will not last to one.",
+  "hat": "party",
+  "holiday": "new_year"
+ },
+ {
+  "id": "candyheart",
+  "name": "Candy Heart",
+  "title": "Valentine Courier",
+  "kind": "earth",
+  "base": "rarity",
+  "coat": "#ffd6e8",
+  "mane": "#e0205a",
+  "eye": "#a01040",
+  "symbol": {
+   "legend": {
+    "r": "#e02050",
+    "w": "#ffffff",
+    "p": "#ff90c0"
+   },
+   "rows": [
+    ".rr.rr.",
+    "rwrrprr",
+    "rrrrrrr",
+    ".rrrrr.",
+    "..rrr..",
+    "...r..."
+   ]
+  },
+  "blurb": "Delivers love letters. Hand-delivered. Very hard.",
+  "hat": "heartband",
+  "holiday": "hearts_and_hooves"
+ },
+ {
+  "id": "thawflurry",
+  "name": "Thaw Flurry",
+  "title": "Spring Sweeper",
+  "kind": "pegasus",
+  "base": "dash",
+  "coat": "#d8f0ff",
+  "mane": "#60c0a0",
+  "eye": "#208070",
+  "symbol": {
+   "legend": {
+    "w": "#ffffff",
+    "b": "#80c0ff",
+    "g": "#40b040"
+   },
+   "rows": [
+    "w.b.w",
+    ".www.",
+    "bw.wb",
+    ".www.",
+    "w.b.g",
+    "...gg"
+   ]
+  },
+  "blurb": "Clears the snow, clears the arena.",
+  "hat": "earmuffs",
+  "holiday": "winter_wrap_up"
+ },
+ {
+  "id": "solsticeshine",
+  "name": "Solstice Shine",
+  "title": "Sunrise Herald",
+  "kind": "pegasus",
+  "base": "fluttershy",
+  "coat": "#ffd880",
+  "mane": "#ff6a20",
+  "eye": "#c04010",
+  "symbol": {
+   "legend": {
+    "y": "#ffd020",
+    "o": "#ff7010",
+    "r": "#e02020"
+   },
+   "rows": [
+    "o.o.o",
+    ".yyy.",
+    "oyryo",
+    ".yyy.",
+    "o.o.o"
+   ]
+  },
+  "blurb": "Raises the sun with the princess. Lowers the boom on you.",
+  "hat": "sunhat",
+  "holiday": "summer_sun"
+ },
+ {
+  "id": "mapledash",
+  "name": "Maple Dash",
+  "title": "Leaf Runner",
+  "kind": "earth",
+  "base": "pinkie",
+  "coat": "#d0743a",
+  "mane": "#ffc040",
+  "eye": "#803010",
+  "symbol": {
+   "legend": {
+    "r": "#e04010",
+    "o": "#ff9020",
+    "k": "#602010"
+   },
+   "rows": [
+    "...r...",
+    ".r.r.r.",
+    "rrorrrr",
+    ".rrorr.",
+    "rrrorrr",
+    "...k..."
+   ]
+  },
+  "blurb": "First across the line at the Running of the Leaves. Every year.",
+  "hat": "leafcrown",
+  "holiday": "running_of_the_leaves"
+ },
+ {
+  "id": "pumpkinhex",
+  "name": "Pumpkin Hex",
+  "title": "Nightmare Night Witch",
+  "kind": "unicorn",
+  "base": "moonoc",
+  "coat": "#3a2a50",
+  "mane": "#ff8a20",
+  "eye": "#ffa040",
+  "symbol": {
+   "legend": {
+    "o": "#ff8010",
+    "O": "#ffb040",
+    "k": "#201010",
+    "g": "#40a040"
+   },
+   "rows": [
+    "..g..",
+    ".ooo.",
+    "oOkOo",
+    "oookoo",
+    ".ooo."
+   ]
+  },
+  "blurb": "Trick or treat? Trick. Always trick.",
+  "hat": "witch",
+  "holiday": "nightmare_night"
+ },
+ {
+  "id": "hollyhearth",
+  "name": "Holly Hearth",
+  "title": "Hearth's Warming Spirit",
+  "kind": "earth",
+  "base": "twilight",
+  "coat": "#ffffff",
+  "mane": "#d02030",
+  "eye": "#208040",
+  "symbol": {
+   "legend": {
+    "g": "#208a30",
+    "G": "#40c050",
+    "r": "#e02030"
+   },
+   "rows": [
+    "gg...gg",
+    "gGg.gGg",
+    ".gGrGg.",
+    "..rrr..",
+    "...r..."
+   ]
+  },
+  "blurb": "Brings warmth to every hearth. And every face.",
+  "hat": "santa",
+  "holiday": "hearths_warming"
+ },
+ {
+  "id": "jadelantern",
+  "name": "Jade Lantern",
+  "title": "Lantern Festival Dancer",
+  "kind": "unicorn",
+  "base": "rarity",
+  "coat": "#e83030",
+  "mane": "#ffd040",
+  "eye": "#30a060",
+  "symbol": {
+   "legend": {
+    "g": "#20a060",
+    "G": "#70e0a0",
+    "y": "#ffd020"
+   },
+   "rows": [
+    "...y...",
+    "..ggg..",
+    ".gGGGg.",
+    "gGGyGGg",
+    ".gGGGg.",
+    "..ggg.."
+   ]
+  },
+  "blurb": "Lights the lanterns. Then lights you up.",
+  "hat": "lantern",
+  "holiday": "lunar_new_year"
+ }
+]

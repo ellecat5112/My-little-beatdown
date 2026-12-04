@@ -1,0 +1,774 @@
+{
+  "schema": "mlb.character/1",
+  "id": "mapledash",
+  "name": "Maple Dash",
+  "title": "Leaf Runner",
+  "description": "First across the line at the Running of the Leaves. Every year.",
+  "extends": "base_pony",
+  "groups": [
+    "holiday",
+    "earth"
+  ],
+  "lockedByDefault": true,
+  "giftOnly": true,
+  "radar": {
+    "power": 3,
+    "speed": 5,
+    "range": 3,
+    "defense": 3,
+    "technique": 3
+  },
+  "stats": {
+    "maxHp": 1020,
+    "walkSpeed": 1.55,
+    "jumpVelocity": 5.7
+  },
+  "sprite": {
+    "type": "sheet",
+    "atlas": "g2pack",
+    "prefix": "g2_mapledash.",
+    "emblem": "g2_mapledash.mark",
+    "anchors": {
+      "legLine": -12,
+      "front": 6,
+      "rear": -6,
+      "head": [
+        12,
+        -36
+      ],
+      "horn": [
+        16,
+        -46
+      ],
+      "magic": "#d0743a"
+    },
+    "derive": {
+      "charged": {
+        "from": "cast1",
+        "ops": [
+          {
+            "op": "glow",
+            "at": "head",
+            "r": 3,
+            "color": "#d0743a"
+          }
+        ]
+      }
+    }
+  },
+  "resources": [
+    {
+      "id": "meter",
+      "name": "Magic",
+      "kind": "meter",
+      "max": 3000,
+      "start": 0,
+      "segments": 3,
+      "color": "#d0743a"
+    }
+  ],
+  "palettes": [
+    {
+      "id": "default",
+      "name": "Classic",
+      "accent": "#ffc040",
+      "map": {}
+    },
+    {
+      "id": "alt",
+      "name": "Sugar Maple",
+      "accent": "#ff6040",
+      "lockedByDefault": true,
+      "unlockCost": 200,
+      "map": {
+        "#d0743a": "#ca4050",
+        "#ffc040": "#fa6445",
+        "#db9300": "#d62905",
+        "#a15627": "#9c2c39",
+        "#ffb113": "#f93f19",
+        "#c0662e": "#ba3444",
+        "#2a1a3a": "#1c1c38",
+        "#c03010": "#bb154a",
+        "#ff9030": "#fa353c",
+        "#e06010": "#da162d",
+        "#803010": "#7c142a",
+        "#ffc020": "#f95426"
+      }
+    },
+    {
+      "id": "awake",
+      "name": "Full Gallop (Awakened)",
+      "accent": "#d0743a",
+      "map": {
+        "#d0743a": "#e88e55",
+        "#ffc040": "#ffa973",
+        "#db9300": "#ff6c0f",
+        "#a15627": "#dd681e",
+        "#ffb113": "#ff8e46",
+        "#c0662e": "#e57d3c",
+        "#2a1a3a": "#6d3a1a",
+        "#c03010": "#f4670f",
+        "#ff9030": "#ff9f63",
+        "#e06010": "#f77a2c",
+        "#803010": "#b64e0d",
+        "#ffc020": "#ff9653"
+      }
+    }
+  ],
+  "animations": {
+    "a_g2_tc1": {
+      "frames": [
+        {
+          "sprite": "jab0",
+          "ticks": 4
+        },
+        {
+          "sprite": "jab1",
+          "ticks": 3,
+          "hit": [
+            [
+              10,
+              -38,
+              24,
+              18
+            ]
+          ],
+          "sfx": "hit_light"
+        },
+        {
+          "sprite": "jab2",
+          "ticks": 11
+        }
+      ]
+    },
+    "a_g2_tc2": {
+      "frames": [
+        {
+          "sprite": "stomp0",
+          "ticks": 8
+        },
+        {
+          "sprite": "stomp2",
+          "ticks": 4,
+          "hit": [
+            [
+              0,
+              -30,
+              40,
+              30
+            ]
+          ],
+          "sfx": "hit_heavy",
+          "vfx": "quake"
+        },
+        {
+          "sprite": "stomp1",
+          "ticks": 16
+        }
+      ]
+    },
+    "a_g2_sp1": {
+      "frames": [
+        {
+          "sprite": "charge",
+          "ticks": 7
+        },
+        {
+          "sprite": "dash",
+          "ticks": 14,
+          "velocity": [
+            7,
+            0
+          ],
+          "hit": [
+            [
+              0,
+              -40,
+              34,
+              36
+            ]
+          ],
+          "sfx": "whoosh",
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 14,
+          "velocity": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "a_g2_sp2": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "g2_sp2_p",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 18
+        }
+      ]
+    },
+    "a_g2_sp3": {
+      "frames": [
+        {
+          "sprite": "crouch",
+          "ticks": 5
+        },
+        {
+          "sprite": "jump",
+          "ticks": 14,
+          "velocity": [
+            2.6,
+            5
+          ]
+        },
+        {
+          "sprite": "stomp2",
+          "ticks": 12,
+          "hit": [
+            [
+              0,
+              -26,
+              30,
+              26
+            ]
+          ],
+          "sfx": "boing"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 10
+        }
+      ]
+    },
+    "a_g2_superb": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g2_superb_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 18,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 45,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 45
+        },
+        {
+          "sprite": "stand",
+          "ticks": 45,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 39
+        }
+      ]
+    },
+    "a_g2_supera": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g2_supera_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 19,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 48,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 48
+        },
+        {
+          "sprite": "stand",
+          "ticks": 48,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 39
+        }
+      ]
+    },
+    "p_g2": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "proj",
+          "ticks": 60
+        }
+      ]
+    }
+  },
+  "projectiles": {
+    "g2_sp2_p": {
+      "speed": [
+        5.6,
+        0
+      ],
+      "life": 90,
+      "durability": 1,
+      "spawnOffset": [
+        20,
+        -30
+      ],
+      "hitbox": [
+        -7,
+        -7,
+        14,
+        14
+      ],
+      "hit": {
+        "damage": 34,
+        "hitstun": 15,
+        "blockstun": 10,
+        "hitstop": 4,
+        "guard": "mid",
+        "pushback": 1.4,
+        "spark": "special",
+        "sfx": "hit_magic"
+      },
+      "anim": "p_g2"
+    }
+  },
+  "states": {
+    "g2_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g2_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "g2_tc2"
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1,
+        "spark": "medium"
+      }
+    },
+    "g2_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g2_tc2",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 88,
+        "hitstun": 26,
+        "blockstun": 14,
+        "hitstop": 12,
+        "guard": "mid",
+        "launch": [
+          1.4,
+          -4
+        ],
+        "groundBounce": true,
+        "shake": 6,
+        "spark": "heavy"
+      }
+    },
+    "5L": {
+      "kind": "normal",
+      "posture": "stand",
+      "anim": "a_5L",
+      "chain": [
+        "g2_tc1",
+        "5L",
+        "5M",
+        "2L",
+        "2M"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 30,
+        "hitstun": 12,
+        "blockstun": 8,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1.6,
+        "spark": "light"
+      }
+    },
+    "g2_sp1": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g2_sp1",
+      "afterimage": true,
+      "friction": 0.92,
+      "cancels": [
+        "super"
+      ],
+      "hit": {
+        "damage": 70,
+        "hitstun": 22,
+        "blockstun": 14,
+        "hitstop": 9,
+        "guard": "mid",
+        "pushback": 2.4,
+        "launch": [
+          3,
+          2.5
+        ],
+        "knockdown": "soft",
+        "spark": "heavy"
+      }
+    },
+    "g2_sp2": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g2_sp2",
+      "cancels": [
+        "super"
+      ]
+    },
+    "g2_sp3": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g2_sp3",
+      "physics": "keep",
+      "hit": {
+        "damage": 68,
+        "hitstun": 20,
+        "blockstun": 12,
+        "hitstop": 8,
+        "guard": "overhead",
+        "launch": [
+          1,
+          2
+        ],
+        "knockdown": "soft",
+        "spark": "heavy",
+        "sfx": "hit_heavy"
+      }
+    },
+    "g2_superb": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g2_superb",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g2_superb_cine"
+      },
+      "requiresAwakening": true
+    },
+    "g2_superb_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g2_superb_cine",
+      "invuln": [
+        0,
+        202
+      ],
+      "cinematic": "kit.whirl",
+      "cineParams": {
+        "kind": "wind",
+        "prop": "leaf",
+        "colors": [
+          "#e04010",
+          "#ffc040",
+          "#a05020"
+        ],
+        "say": "Fall is here!",
+        "end": "RAKED!"
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 400,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 180,
+        "hold": "inPlace"
+      }
+    },
+    "g2_supera": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g2_supera",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g2_supera_cine"
+      }
+    },
+    "g2_supera_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g2_supera_cine",
+      "invuln": [
+        0,
+        212
+      ],
+      "cinematic": "kit.stampede",
+      "cineParams": {
+        "kind": "ponies",
+        "colors": [
+          "#d0743a",
+          "#ffc040",
+          "#e04010",
+          "#a05020"
+        ],
+        "say": "And they're off!",
+        "count": 40,
+        "words": [
+          "GALLOP",
+          "CRUNCH",
+          "RUSTLE"
+        ],
+        "end": "FINISH LINE!"
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 330,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 190,
+        "hold": "inPlace"
+      }
+    }
+  },
+  "commands": [
+    {
+      "name": "Leaf Kick",
+      "input": "M",
+      "state": "g2_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Pile Jump",
+      "input": "H",
+      "state": "g2_tc2",
+      "chainOnly": true
+    },
+    {
+      "name": "Running Start",
+      "input": "236M",
+      "state": "g2_sp1"
+    },
+    {
+      "name": "Maple Seed",
+      "input": "236L",
+      "state": "g2_sp2"
+    },
+    {
+      "name": "Leaf Pile Leap",
+      "input": "214M",
+      "state": "g2_sp3"
+    },
+    {
+      "name": "Autumn Gust",
+      "input": "236S",
+      "state": "g2_superb",
+      "requiresAwakening": true
+    },
+    {
+      "name": "Running of the Leaves",
+      "input": "236S",
+      "state": "g2_supera"
+    }
+  ],
+  "cpu": {
+    "pokes": [
+      "5M",
+      "g2_sp1",
+      "g2_sp3"
+    ],
+    "zoning": [
+      "g2_sp2"
+    ],
+    "combos": [
+      [
+        "5L",
+        "g2_tc1",
+        "g2_tc2"
+      ],
+      [
+        "2L",
+        "2M",
+        "g2_sp2"
+      ]
+    ]
+  },
+  "awakening": {
+    "name": "Full Gallop",
+    "description": "Spend 1 bar: First across the line: much faster, +10% damage. Her Super becomes Autumn Gust.",
+    "mode": "boost",
+    "trigger": {
+      "type": "meter",
+      "resource": "meter",
+      "cost": 1000
+    },
+    "durationFrames": 600,
+    "palette": "awake",
+    "auraColor": "#d0743a",
+    "statOverrides": {
+      "walkSpeed": 2.2,
+      "dashSpeed": 6
+    },
+    "damageMultiplier": 1.1,
+    "look": {
+      "text": "*crunch*",
+      "textColor": "#ffc040"
+    }
+  }
+}

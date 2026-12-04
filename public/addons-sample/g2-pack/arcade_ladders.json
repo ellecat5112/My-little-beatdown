@@ -1,0 +1,70 @@
+{
+  "schema": "mlb.arcade/1",
+  "ladders": [
+    {
+      "id": "ponyland",
+      "name": "Ponyland Royal Tour",
+      "description": "Eight Ponyland ponies, then Princess Sapphire.",
+      "stages": [
+        {
+          "opponent": "lightheart",
+          "stage": "ponyville",
+          "difficulty": 2,
+          "rivalCallout": "Let's be friends! After this."
+        },
+        {
+          "opponent": "ivy",
+          "stage": "sweet_apple_acres",
+          "difficulty": 2,
+          "rivalCallout": "You look tangled up."
+        },
+        {
+          "opponent": "skyskimmer",
+          "stage": "cloudsdale",
+          "difficulty": 3,
+          "rivalCallout": "Try to keep up!"
+        },
+        {
+          "opponent": "cupcake",
+          "stage": "everfree",
+          "difficulty": 3,
+          "rivalCallout": "Fresh out of the oven!"
+        },
+        {
+          "opponent": "secrettale",
+          "stage": "ponyville",
+          "difficulty": 4,
+          "rivalCallout": "I know how this ends."
+        },
+        {
+          "opponent": "moonshadow",
+          "stage": "everfree",
+          "difficulty": 4,
+          "rivalCallout": "The moon is up. So am I."
+        },
+        {
+          "opponent": "crystal",
+          "stage": "canterlot",
+          "difficulty": 5,
+          "rivalCallout": "Crystal clear: you lose."
+        },
+        {
+          "opponent": "goldenlight",
+          "stage": "cloudsdale",
+          "difficulty": 5,
+          "rivalCallout": "All that glitters is mine."
+        },
+        {
+          "opponent": "sapphire",
+          "stage": "canterlot",
+          "difficulty": 8,
+          "rivalCallout": "Ponyland's treasure is not for you."
+        }
+      ],
+      "clearReward": {
+        "type": "currency",
+        "amount": 600
+      }
+    }
+  ]
+}

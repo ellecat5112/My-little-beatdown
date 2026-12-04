@@ -506,7 +506,8 @@ export function compileCharacter(
     description: def.description ?? '',
     groups: def.groups,
     // Add-on fighters always have to be bought with bits earned in play.
-    lockedByDefault: origin !== null || !!def.lockedByDefault,
+    lockedByDefault: origin !== null || !!def.lockedByDefault || !!def.giftOnly,
+    giftOnly: !!def.giftOnly,
     unlockCost: origin !== null ? Math.max(ADDON_MIN_UNLOCK_COST, (def.unlockCost ?? 0) | 0) : (def.unlockCost ?? 0) | 0,
     radar: def.radar ?? { power: 3, speed: 3, range: 3, defense: 3, technique: 3 },
     stats,

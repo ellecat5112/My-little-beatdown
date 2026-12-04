@@ -2,7 +2,7 @@
   "schema": "mlb.addon/1",
   "id": "g1-pack",
   "name": "G1 Pack",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "My Little Beatdown",
   "description": "32 classic ponies from Dream Valley: 13 earth ponies, 10 pegasi and 9 unicorns, each with a personal combo, three specials, an awakening and two cinematic supers.",
   "engine": ">=0.1.0 <1.0.0",

@@ -2,7 +2,7 @@
 """
 Generates the G1 Pack add-on: 32 character files, addon.json, matchup chart,
 arcade ladder and achievements, from the table below and scripts/g1/roster.json
-(names, colours, marks; the sprites come from scripts/g1-bake.ts).
+(names, colours, marks; the sprites come from scripts/pack-bake.ts g1).
 
     python3 scripts/g1/kits.py
 
@@ -12,25 +12,17 @@ hop, blink) with their own names and numbers, an awakening, and two
 cinematic supers (default + awakened) that use the data-driven cutscene
 templates (render/cineTemplates.ts) with their own settings.
 """
-import colorsys
 import json
 import os
-from PIL import Image
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib'))
+from ponykit import R, configure, write_characters  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 PACK = os.path.join(ROOT, 'public', 'addons-sample', 'g1-pack')
 ROSTER = json.load(open(os.path.join(os.path.dirname(__file__), 'roster.json')))
 BY_ID = {p['id']: p for p in ROSTER}
-
-ANCHORS = {
-    'twilight': {'head': [12, -36], 'horn': [20, -49]},
-    'rarity': {'head': [12, -37], 'horn': [18, -52]},
-    'moonoc': {'head': [10, -32], 'horn': [13, -51]},
-    'pinkie': {'head': [12, -36], 'horn': [16, -46]},
-    'dash': {'head': [15, -36], 'horn': [18, -46]},
-    'fluttershy': {'head': [11, -36], 'horn': [16, -44]},
-    'goldoc': {'head': [12, -34], 'horn': [18, -46]},
-}
 
 # ------------------------------------------------------------- the table
 # tc:  (tc1 name, tc1 style, tc2 name, tc2 finisher)
@@ -43,8 +35,6 @@ K = {}
 
 def kit(id, radar, tc, sp, aw, A, B, alt, stats=None):
     K[id] = dict(radar=radar, tc=tc, sp=sp, aw=aw, A=A, B=B, alt=alt, stats=stats or {})
-
-R = lambda p, s, r, d, t: {'power': p, 'speed': s, 'range': r, 'defense': d, 'technique': t}
 
 # ---------------- Earth ponies
 kit('applejack', R(4, 2, 3, 4, 2),
@@ -406,299 +396,14 @@ assert len(K) == 32 and set(K) == set(BY_ID), set(BY_ID) ^ set(K)
 # Bits to unlock (a win pays about 120). Majesty is the Gauntlet's final boss.
 PRICES = {'twilightg1': 1000, 'galaxy': 1000, 'rosedust': 1200, 'majesty': 1500}
 
-# ------------------------------------------------------------ colours
-
-ATLAS = json.load(open(os.path.join(PACK, 'sprites', 'g1.atlas.json')))
-SHEET = Image.open(os.path.join(PACK, 'sprites', ATLAS['image'])).convert('RGBA')
-
-
-def hexc(rgb):
-    return '#%02x%02x%02x' % tuple(int(round(v)) for v in rgb[:3])
-
-
-def frame_colors(pid):
-    """Colours of the pony's stand frame, most common first."""
-    x, y, w, h = ATLAS['cells'][f'g1_{pid}.stand']['rect']
-    counts = {}
-    for px in SHEET.crop((x, y, x + w, y + h)).get_flattened_data():
-        if px[3] < 16:
-            continue
-        counts[px[:3]] = counts.get(px[:3], 0) + 1
-    return [c for c, _ in sorted(counts.items(), key=lambda kv: -kv[1])]
-
-
-def shift(rgb, dh=0.0, ds=0.0, dl=0.0, toward=None, amt=0.0):
-    r, g, b = (v / 255 for v in rgb)
-    h, l, s = colorsys.rgb_to_hls(r, g, b)
-    if toward is not None:
-        th, tl, ts = colorsys.rgb_to_hls(*(int(toward[i:i + 2], 16) / 255 for i in (1, 3, 5)))
-        h = th
-        s = s + (ts - s) * amt
-    h = (h + dh) % 1
-    s = max(0, min(1, s + ds))
-    l = max(0, min(1, l + dl))
-    return tuple(v * 255 for v in colorsys.hls_to_rgb(h, l, s))
-
-
-def palette_map(pid, fn):
-    """Recolour every coat / mane / eye shade (not outlines, whites or the mark)."""
-    mark = {c.lower() for c in BY_ID[pid]['symbol']['legend'].values()}
-    out = {}
-    for c in frame_colors(pid):
-        hx = hexc(c)
-        r, g, b = (v / 255 for v in c)
-        h, l, s = colorsys.rgb_to_hls(r, g, b)
-        if hx in mark or l < 0.12 or (l > 0.94 and s < 0.3) or s < 0.08:
-            continue
-        out[hx] = hexc(fn(c))
-    return out
-
-# ---------------------------------------------------------- move shapes
-
-def hit(dmg, stun=16, block=10, stop=6, guard='mid', **kw):
-    h = {'damage': dmg, 'hitstun': stun, 'blockstun': block, 'hitstop': stop, 'guard': guard}
-    h.update(kw)
-    return h
-
-
-class Builder:
-    def __init__(self, pid, p):
-        self.pid, self.p = pid, p
-        self.anims, self.states, self.cmds, self.projs = {}, {}, [], {}
-        self.cpu = {'pokes': ['5M'], 'antiAir': [], 'zoning': [], 'combos': []}
-        self.ice = False
-
-    def tc(self, spec, accent):
-        n1, style, n2, fin = spec
-        s1 = {'jab': ('jab0', 'jab1', 'jab2'), 'strike': ('strikeW', 'strike1', 'strike2'), 'headbutt': ('strike0', 'strike1', 'strike2'),
-              'stomp': ('stomp0', 'stomp1', 'stomp2'), 'cast': ('cast0', 'cast1', 'cast2')}[style]
-        self.anims['a_g1_tc1'] = {'frames': [{'sprite': s1[0], 'ticks': 4}, {'sprite': s1[1], 'ticks': 3, 'hit': [[10, -38, 24, 18]], 'sfx': 'hit_magic' if style == 'cast' else 'hit_light', **({'vfx': 'sparkle'} if style == 'cast' else {})}, {'sprite': s1[2], 'ticks': 11}]}
-        self.states['g1_tc1'] = {'kind': 'command', 'posture': 'stand', 'anim': 'a_g1_tc1', 'cancels': ['special', 'super'], 'chain': ['g1_tc2'],
-                                 'hit': hit(40, 17, 12, 5, pushback=1, spark='medium')}
-        f = {'launch': ([{'sprite': 'riseM', 'ticks': 6}, {'sprite': 'rise1', 'ticks': 4, 'hit': [[4, -60, 28, 52]], 'sfx': 'whoosh', 'vfx': 'shockwave'}, {'sprite': 'fall', 'ticks': 16}],
-                        hit(80, 26, 14, 10, launch=[0.8, 6], airLaunch=[0.8, 5], spark='heavy')),
-             'bounce': ([{'sprite': 'stomp0', 'ticks': 8}, {'sprite': 'stomp2', 'ticks': 4, 'hit': [[0, -30, 40, 30]], 'sfx': 'hit_heavy', 'vfx': 'quake'}, {'sprite': 'stomp1', 'ticks': 16}],
-                        hit(88, 26, 14, 12, launch=[1.4, -4], groundBounce=True, shake=6, spark='heavy')),
-             'wall': ([{'sprite': 'buckW', 'ticks': 8}, {'sprite': 'buck1', 'ticks': 4, 'hit': [[6, -38, 32, 26]], 'sfx': 'whoosh', 'vfx': 'shockwave'}, {'sprite': 'buck3', 'ticks': 4}, {'sprite': 'buck2', 'ticks': 14}],
-                      hit(95, 26, 16, 12, pushback=3, launch=[4.5, 2.5], wallBounce=True, knockdown='soft', shake=5, spark='heavy')),
-             'sweep': ([{'sprite': 'sweepW', 'ticks': 6}, {'sprite': 'sweep', 'ticks': 4, 'hit': [[0, -14, 40, 14]], 'sfx': 'whoosh'}, {'sprite': 'crouch', 'ticks': 16}],
-                       hit(75, 24, 12, 8, guard='low', knockdown='soft', launch=[1, 1.5], spark='heavy')),
-             'multi': ([{'sprite': 'buckW', 'ticks': 6}, {'sprite': 'buck1', 'ticks': 3, 'hit': [[6, -38, 30, 24]], 'hitGroup': 0, 'sfx': 'hit_light'}, {'sprite': 'buck3', 'ticks': 3}, {'sprite': 'buck1', 'ticks': 3, 'hit': [[6, -38, 30, 24]], 'hitGroup': 1, 'sfx': 'hit_light'}, {'sprite': 'buck3', 'ticks': 3}, {'sprite': 'buck1', 'ticks': 3, 'hit': [[6, -38, 32, 26]], 'hitGroup': 2, 'sfx': 'hit_heavy', 'vfx': 'shockwave'}, {'sprite': 'buck2', 'ticks': 14}],
-                       None),
-             'spin': ([{'sprite': 'strikeW', 'ticks': 5}, {'sprite': 'strike1', 'ticks': 4, 'hit': [[-14, -40, 50, 34]], 'hitGroup': 0, 'sfx': 'whoosh', 'vfx': 'sparkle'}, {'sprite': 'buck1', 'ticks': 4, 'hit': [[-14, -40, 50, 34]], 'hitGroup': 1, 'sfx': 'whoosh'}, {'sprite': 'strike2', 'ticks': 14}],
-                      None)}[fin]
-        self.anims['a_g1_tc2'] = {'frames': f[0]}
-        st = {'kind': 'command', 'posture': 'stand', 'anim': 'a_g1_tc2', 'cancels': ['special', 'super']}
-        if fin == 'multi':
-            st['hits'] = [hit(30, 16, 10, 4, pushback=0.4, spark='light'), hit(30, 16, 10, 4, pushback=0.4, spark='light'), hit(50, 26, 12, 10, launch=[2.5, 3], knockdown='soft', spark='heavy')]
-        elif fin == 'spin':
-            st['hits'] = [hit(40, 18, 10, 5, spark='medium'), hit(55, 24, 12, 9, launch=[2, 3.5], knockdown='soft', spark='heavy')]
-        else:
-            st['hit'] = f[1]
-        self.states['g1_tc2'] = st
-        self.cmds += [{'name': n1, 'input': 'M', 'state': 'g1_tc1', 'chainOnly': True}, {'name': n2, 'input': 'H', 'state': 'g1_tc2', 'chainOnly': True}]
-        # 5L opens the personal combo (override the template's 5L to add the route)
-        self.states['5L'] = {'kind': 'normal', 'posture': 'stand', 'anim': 'a_5L', 'chain': ['g1_tc1', '5L', '5M', '2L', '2M'], 'cancels': ['special', 'super'],
-                             'hit': hit(30, 12, 8, 5, pushback=1.6, spark='light')}
-        self.cpu['combos'].append(['5L', 'g1_tc1', 'g1_tc2'])
-
-    def special(self, shape, name, inp, o, idx):
-        sid = f'g1_sp{idx}'
-        an = f'a_{sid}'
-        dmg = o.get('dmg', 50)
-        sfx_hit = 'hit_ice' if o.get('ice') else 'hit_magic'
-        if shape in ('shot', 'lob', 'orb', 'sky'):
-            pj = f'{sid}_p'
-            if shape == 'shot':
-                proj = {'speed': [o.get('vx', 4.5), o.get('up', 0)], 'life': 90, 'durability': 1, 'spawnOffset': [20, -30], 'hitbox': [-7, -7, 14, 14],
-                        'hit': hit(dmg, 15, 10, 4, pushback=o.get('push', 1.4), spark='special', sfx=sfx_hit)}
-            elif shape == 'lob':
-                proj = {'speed': [2.8, 4.2], 'gravity': o.get('g', 0.12), 'life': 120, 'durability': 1, 'spawnOffset': [16, -40], 'hitbox': [-7, -7, 14, 14],
-                        'hit': hit(dmg, 20, 10, 6, guard='overhead', launch=[0.8, 2.5], knockdown='soft', spark='medium', sfx='thud')}
-            elif shape == 'orb':
-                near = o.get('near')
-                proj = {'speed': [o.get('vx', 1.4), o.get('up', 0)], 'life': o.get('life', 110), 'durability': 3, 'rehit': o.get('rehit', 12),
-                        'spawnOffset': [10 if near else 20, -34], 'hitbox': [-12 if near else -9, -9, 24 if near else 18, 18], 'look': 'orb',
-                        'hit': hit(dmg, o.get('stun', 16), 10, 5, pushback=o.get('push', 1), airLaunch=[0.8, 1.5], juggleCost=0, minDamage=8, spark='special', sfx=sfx_hit)}
-            else:
-                proj = {'speed': [2.4, -4.4], 'gravity': 0.05, 'life': 80, 'durability': 2, 'spawnOffset': [60, -120], 'hitbox': [-8, -10, 16, 20],
-                        'hit': hit(dmg, 22, 10, 4, guard='overhead', launch=[0.4, 3], juggleCost=0, minDamage=20, spark='special', sfx='thud')}
-            if o.get('look') == 'star':
-                proj['look'] = 'star'
-            proj['anim'] = 'p_g1'
-            self.projs[pj] = proj
-            frames = [{'sprite': 'cast0', 'ticks': 8 if shape != 'sky' else 12}, {'sprite': 'charged', 'ticks': 3, 'spawn': pj, 'sfx': 'magic'}]
-            for _ in range(o.get('count', 1) - 1):
-                frames += [{'sprite': 'cast1', 'ticks': 6}, {'sprite': 'charged', 'ticks': 3, 'spawn': pj, 'sfx': 'magic'}]
-            frames.append({'sprite': 'cast1', 'ticks': 18 if shape == 'shot' else 22})
-            self.anims[an] = {'frames': frames}
-            self.states[sid] = {'kind': 'special', 'posture': 'stand', 'anim': an, 'cancels': ['super']}
-            (self.cpu['zoning'] if shape != 'sky' else self.cpu['pokes']).append(sid)
-        elif shape == 'rush':
-            sp = o.get('sprite', 'dash')
-            self.anims[an] = {'frames': [{'sprite': 'buckW' if o.get('armor') else 'charge', 'ticks': 10 if o.get('armor') else 7, **({'armor': True} if o.get('armor') else {})},
-                                         {'sprite': sp, 'ticks': 14, 'velocity': [o.get('vx', 5), 0], 'hit': [[0, -24 if o.get('low') else -40, 34, 24 if o.get('low') else 36]], 'sfx': 'whoosh', 'vfx': 'sparkle'},
-                                         {'sprite': 'stand', 'ticks': 14, 'velocity': [0, 0]}]}
-            st = {'kind': 'special', 'posture': 'stand', 'anim': an, 'afterimage': True, 'friction': 0.92, 'cancels': ['super'],
-                  'hit': hit(dmg, 22, 14, 9, guard='low' if o.get('low') else 'mid', pushback=2.4, launch=[3, 2.5], knockdown='soft', spark='heavy')}
-            if o.get('armor'):
-                st['armorHits'] = 1
-                st['hit']['wallBounce'] = True
-            if o.get('invuln'):
-                st['invuln'] = [0, 10]
-            self.states[sid] = st
-            self.cpu['pokes'].append(sid)
-        elif shape == 'rising':
-            self.anims[an] = {'frames': [{'sprite': 'riseM', 'ticks': 3},
-                                         {'sprite': 'rise1', 'ticks': 5, 'velocity': [1, 5], 'hit': [[-6, -48, 30, 40]], 'hitGroup': 0, 'sfx': 'whoosh', 'vfx': 'sparkle'},
-                                         {'sprite': 'airbuck', 'ticks': 5, 'hit': [[-6, -52, 30, 34]], 'hitGroup': 1}, {'sprite': 'fall', 'ticks': 18}]}
-            self.states[sid] = {'kind': 'special', 'posture': 'stand', 'anim': an, 'invuln': [0, 5], 'physics': 'keep', 'next': 'fall',
-                                'hits': [hit(int(dmg * 0.45), 20, 10, 5, launch=[0.5, 5], airLaunch=[0.5, 4], juggleCost=0, spark='light'),
-                                         hit(int(dmg * 0.55), 24, 12, 8, airLaunch=[1.6, 4], knockdown='soft', spark='medium')]}
-            self.cpu['antiAir'].append(sid)
-        elif shape == 'dive':
-            self.anims[an] = {'frames': [{'sprite': 'diveW', 'ticks': 4, 'velocity': [0, 0.5]}, {'sprite': 'dive', 'ticks': 30, 'velocity': [4, -5], 'hit': [[0, -22, 26, 22]], 'vfx': 'sparkle', 'sfx': 'whoosh'}]}
-            self.states[sid] = {'kind': 'special', 'posture': 'air', 'anim': an, 'gravity': 0, 'afterimage': True,
-                                'hit': hit(dmg, 16, 10, 7, guard='high', pushback=2.5, spark='medium')}
-        elif shape == 'quake':
-            reach = o.get('reach', 64)
-            self.anims[an] = {'frames': [{'sprite': 'stomp0', 'ticks': 12}, {'sprite': 'stomp2', 'ticks': 5, 'hit': [[0, -14, reach, 14]], 'vfx': 'quake', 'sfx': 'rumble'}, {'sprite': 'stomp1', 'ticks': 20}]}
-            self.states[sid] = {'kind': 'special', 'posture': 'stand', 'anim': an, 'cancels': ['super'],
-                                'hit': hit(dmg, 24, 12, 8, guard='low', otg=True, launch=[0.6, 3], knockdown='soft', spark='heavy', sfx='hit_ice' if o.get('ice') else 'hit_earth', shake=4)}
-            self.cpu['pokes'].append(sid)
-        elif shape == 'counter':
-            ctr = f'{sid}_hit'
-            self.anims[an] = {'frames': [{'sprite': 'block', 'ticks': 4}, {'sprite': 'block', 'ticks': 22, 'guardPoint': True}, {'sprite': 'crouch', 'ticks': 14}]}
-            self.anims[f'a_{ctr}'] = {'frames': [{'sprite': 'buckW', 'ticks': 3}, {'sprite': 'buck1', 'ticks': 4, 'hit': [[6, -40, 30, 28]], 'vfx': 'sparkle'}, {'sprite': 'buck2', 'ticks': 14}]}
-            self.states[sid] = {'kind': 'parry', 'posture': 'stand', 'anim': an, 'onGuardPoint': ctr}
-            self.states[ctr] = {'kind': 'special', 'posture': 'stand', 'anim': f'a_{ctr}', 'invuln': [0, 4], 'cancels': ['super'],
-                                'hit': hit(dmg, 24, 14, 12, launch=[3, 3], knockdown='soft', spark='heavy', sfx='counter')}
-        elif shape == 'hop':
-            self.anims[an] = {'frames': [{'sprite': 'crouch', 'ticks': 5}, {'sprite': 'jump', 'ticks': 14, 'velocity': [2.6, 5]},
-                                         {'sprite': 'stomp2', 'ticks': 12, 'hit': [[0, -26, 30, 26]], 'sfx': 'boing'}, {'sprite': 'stand', 'ticks': 10}]}
-            self.states[sid] = {'kind': 'special', 'posture': 'stand', 'anim': an, 'physics': 'keep',
-                                'hit': hit(dmg, 20, 12, 8, guard='overhead', launch=[1, 2], knockdown='soft', spark='heavy', sfx='hit_heavy')}
-            self.cpu['pokes'].append(sid)
-        elif shape == 'blink':
-            self.anims[an] = {'frames': [{'sprite': 'cast0', 'ticks': 6, 'sfx': 'shimmer'}, {'sprite': 'dash', 'ticks': 8, 'velocity': [7, 0], 'invuln': True, 'vfx': 'sparkle'},
-                                         {'sprite': 'strike1', 'ticks': 4, 'velocity': [0, 0], 'hit': [[8, -40, 28, 30]], 'sfx': 'hit_magic'}, {'sprite': 'strike2', 'ticks': 14}]}
-            self.states[sid] = {'kind': 'special', 'posture': 'stand', 'anim': an, 'afterimage': True, 'invuln': [6, 13], 'friction': 0.8, 'cancels': ['super'],
-                                'hit': hit(dmg, 20, 12, 8, launch=[2, 3], knockdown='soft', spark='special')}
-            self.cpu['pokes'].append(sid)
-        else:
-            raise ValueError(shape)
-        self.cmds.append({'name': name, 'input': inp, 'state': sid})
-        return sid
-
-    def super(self, key, spec, awakened):
-        name, tpl, params, hold = spec
-        sid = f'g1_{key}'
-        cine = f'{sid}_cine'
-        dmg = 400 if awakened else 330
-        reach = 200 if tpl in ('beam', 'portal', 'skyfall', 'rain', 'drop') else 150
-        self.anims[f'a_{sid}'] = {'frames': [
-            {'sprite': 'super0', 'ticks': 18, 'telegraph': [[0, -64, reach, 64]], 'camera': {'zoom': 1.2, 'focus': 'self'}},
-            {'sprite': 'throw0', 'ticks': 4, 'throw': [[0, -64, reach, 64]], 'telegraph': [[0, -64, reach, 64]]},
-            {'sprite': 'throw1', 'ticks': 24}]}
-        # The attacker's own pose during the cutscene: a short act-out that settles into a victory pose.
-        seq = [('cast0', 0.1, 'magic'), ('cast1', 0.25, 'whoosh'), ('cast2', 0.25, None), ('stand', 0.25, 'boom'), ('win0', 0.15 + 12 / hold, None)]
-        frames, used = [], 0
-        for i, (spr, frac, sfx) in enumerate(seq):
-            t = max(4, round(hold * frac)) if i < len(seq) - 1 else hold + 12 - used
-            fr = {'sprite': spr, 'ticks': t}
-            if sfx:
-                fr['sfx'] = sfx
-            if i == 0:
-                fr['camera'] = {'zoom': 1.2, 'focus': 'target'}
-            if i == 3:
-                fr['camera'] = {'zoom': 1.0, 'focus': 'mid'}
-            frames.append(fr)
-            used += t
-        self.anims[f'a_{cine}'] = {'frames': frames}
-        self.states[sid] = {'kind': 'super', 'posture': 'stand', 'anim': f'a_{sid}', 'cost': {'resource': 'meter', 'amount': 1000}, 'superFreeze': 24, 'invuln': [0, 22],
-                            'throw': {'techWindow': 0, 'damage': 0, 'holdFrames': 1, 'hold': 'inPlace', 'anyState': True, 'onGrab': cine}}
-        if awakened:
-            self.states[sid]['requiresAwakening'] = True
-        self.states[cine] = {'kind': 'super', 'posture': 'stand', 'anim': f'a_{cine}', 'invuln': [0, hold + 22], 'cinematic': f'kit.{tpl}', 'cineParams': params,
-                             'throw': {'techWindow': 0, 'damage': dmg, 'launch': [1, 3.6], 'holdFrames': hold, 'hold': 'inPlace'}}
-        c = {'name': name, 'input': '236S', 'state': sid}
-        if awakened:
-            c['requiresAwakening'] = True
-        return c
-
-
-def build(pid):
-    p, k = BY_ID[pid], K[pid]
-    b = Builder(pid, p)
-    accent = list(k['A'][2].get('colors', [p['mane']]))[0]
-    b.tc(k['tc'], accent)
-    for i, (shape, name, inp, o) in enumerate(k['sp']):
-        b.special(shape, name, inp, o, i + 1)
-    cmd_b = b.super('superb', k['B'], True)
-    cmd_a = b.super('supera', k['A'], False)
-    b.cmds += [cmd_b, cmd_a]
-    b.anims['p_g1'] = {'loop': True, 'frames': [{'sprite': 'proj', 'ticks': 60}]}
-
-    kind = p['kind']
-    stats = {'earth': {'maxHp': 1020, 'walkSpeed': 1.55, 'jumpVelocity': 5.7},
-             'pegasus': {'maxHp': 960, 'walkSpeed': 1.6, 'dashSpeed': 4.5, 'jumpVelocity': 5.8, 'airJumps': 1, 'flight': {'mode': 'hover', 'speed': 1.5, 'maxFrames': 90}},
-             'unicorn': {'maxHp': 960, 'walkSpeed': 1.45, 'jumpVelocity': 5.6}}[kind]
-    stats = {**stats, **k['stats']}
-
-    # Palettes: the sheet is already in the pony's colours; the alt recolours coat/mane/eyes,
-    # the awakened one brightens them toward the awakening's aura.
-    alt_name, alt_hue = k['alt']
-    aw = k['aw']
-    aura = aw.get('aura') or accent
-    palettes = [
-        {'id': 'default', 'name': 'Classic', 'accent': p['mane'], 'map': {}},
-        {'id': 'alt', 'name': alt_name, 'accent': hexc(shift(tuple(int(p['mane'][i:i + 2], 16) for i in (1, 3, 5)), dh=alt_hue / 360)), 'lockedByDefault': True, 'unlockCost': 200,
-         'map': palette_map(pid, lambda c: shift(c, dh=alt_hue / 360, ds=-0.05))},
-        {'id': 'awake', 'name': f"{aw['name']} (Awakened)", 'accent': aura, 'map': palette_map(pid, lambda c: shift(c, dl=0.1, ds=0.15, toward=aura, amt=0.35))},
-    ]
-
-    awakening = {'name': aw['name'], 'description': f"Spend 1 bar: {aw['desc']} Her Super becomes {k['B'][0]}.", 'mode': aw['mode'],
-                 'trigger': {'type': 'meter', 'resource': 'meter', 'cost': 1000}, 'durationFrames': 600, 'palette': 'awake', 'auraColor': aura}
-    for src, dst in (('statOverrides', 'statOverrides'), ('mult', 'damageMultiplier'), ('meter', 'meterGainMultiplier'), ('scale', 'bodyScale'), ('look', 'look')):
-        if aw.get(src):
-            awakening[dst] = aw[src]
-    if aw.get('look') and 'jaw' in aw['look']:
-        pass
-
-    cpu = b.cpu
-    cpu['pokes'] = list(dict.fromkeys(cpu['pokes']))
-    cpu['combos'].append(['2L', '2M', cpu['antiAir'][0] if cpu['antiAir'] else (cpu['zoning'] or cpu['pokes'])[-1]])
-    for key in ('antiAir', 'zoning'):
-        if not cpu[key]:
-            del cpu[key]
-
-    anchors = {'legLine': -12, 'front': 6, 'rear': -6, **ANCHORS[p['base']], 'magic': accent}
-    return {
-        'schema': 'mlb.character/1', 'id': f'g1_{pid}' if pid == 'applejack' else pid,
-        'name': p['name'], 'title': p['title'], 'description': p['blurb'], 'extends': 'base_pony',
-        'groups': ['g1', kind], 'lockedByDefault': True, 'unlockCost': PRICES.get(pid, 600), 'radar': k['radar'], 'stats': stats,
-        'sprite': {'type': 'sheet', 'atlas': 'g1pack', 'prefix': f'g1_{pid}.', 'emblem': f'g1_{pid}.mark', 'anchors': anchors,
-                   'derive': {'charged': {'from': 'cast1', 'ops': [{'op': 'glow', 'at': 'horn' if kind == 'unicorn' else 'head', 'r': 3, 'color': accent}]}}},
-        'resources': [{'id': 'meter', 'name': 'Magic', 'kind': 'meter', 'max': 3000, 'start': 0, 'segments': 3, 'color': accent}],
-        'palettes': palettes, 'animations': b.anims, 'projectiles': b.projs, 'states': b.states, 'commands': b.cmds,
-        'cpu': cpu, 'awakening': awakening,
-    }
-
 
 def char_id(pid):
     return f'g1_{pid}' if pid == 'applejack' else pid
 
 
 def main():
-    os.makedirs(os.path.join(PACK, 'characters'), exist_ok=True)
-    files = []
-    for p in ROSTER:
-        c = build(p['id'])
-        fn = f"characters/{c['id']}.json"
-        with open(os.path.join(PACK, fn), 'w') as f:
-            json.dump(c, f, indent=2)
-            f.write('\n')
-        files.append(fn)
+    configure('g1', PACK, ROSTER, K, char_id, lambda pid: {'unlockCost': PRICES.get(pid, 600)}, lambda pid: 'g1')
+    files = write_characters(ROSTER)
 
     groups = [{'id': 'g1', 'name': 'G1', 'color': '#ff9ad8', 'description': 'Classic Dream Valley ponies (G1 Pack).'}]
     rel = [
@@ -721,7 +426,7 @@ def main():
     }]}
     json.dump(ladder, open(os.path.join(PACK, 'arcade_ladders.json'), 'w'), indent=2)
     manifest = {
-        'schema': 'mlb.addon/1', 'id': 'g1-pack', 'name': 'G1 Pack', 'version': '1.0.1', 'author': 'My Little Beatdown',
+        'schema': 'mlb.addon/1', 'id': 'g1-pack', 'name': 'G1 Pack', 'version': '1.0.2', 'author': 'My Little Beatdown',
         'description': '32 classic ponies from Dream Valley: 13 earth ponies, 10 pegasi and 9 unicorns, each with a personal combo, three specials, an awakening and two cinematic supers.',
         'engine': '>=0.1.0 <1.0.0', 'dependencies': {},
         'contributes': {'atlases': ['sprites/g1.atlas.json'], 'characters': files, 'matchups': 'matchup_chart.json', 'arcadeLadders': 'arcade_ladders.json'},

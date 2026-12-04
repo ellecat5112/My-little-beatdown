@@ -43,6 +43,7 @@ right, with y pointing down. A standing hurtbox is therefore
 | `announce` | optional ARPAbet pronunciation of the name for the announcer, e.g. `"F R AO1 S T B AY2 T"`. Without it the name is looked up in the announcer's dictionary or guessed from its spelling |
 | `groups` | matchup groups. The first one decides the Character Select tab (`mane6`, `friends`, `oc`, `rivals`, `newgen`), the second is the pony race used for type matchups (`earth`, `pegasus`, `unicorn`, `dragon`) |
 | `lockedByDefault`, `unlockCost` | economy lock |
+| `giftOnly` | can't be bought; only unlocked by a gift (holiday gift or achievement reward). Implies locked |
 | `radar` | 1–5 bars for power/speed/range/defense/technique (display only) |
 | `stats` | `maxHp`, `weight` (100 = average), walk/back-walk/dash/backdash speeds and frames, jump velocity, gravity, `airJumps`, `airDashes`, `wallJump`, `wallCling`, optional `flight`, `pushWidth`, `attack` / `defense` multipliers |
 | `resources` | meters/stacks/fuel/gauges: `max`, `start`, regen/decay, `gainOnHit`/`OnBlock`/`OnHurt`, segments |
@@ -367,6 +368,8 @@ copied into the match config when a match starts.
   Each holiday also has a `banner`, `modifiers` (`currencyMultiplier`,
   `stageTint`, `snow`) and `gifts` (rewards with a `giftId`, which can be
   claimed once per year).
+  An entry with `"extend": true` and an existing `id` only adds its `gifts`
+  to that holiday (how add-ons hand out characters at core events).
 - `achievements.json`: each achievement watches a profile stat counter
   (`stat`, `goal`) and can have a `reward` and a `category`. It can also be
   `hidden`.

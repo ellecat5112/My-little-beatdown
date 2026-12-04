@@ -174,7 +174,7 @@ public/assets/           Bundled, read-only core content
   characters/            fighters (+ _templates/ for inheritance)
   stages/                stages: parallax layers, hazards, props, transitions
   data/                  presets, matchups, economy, holidays, achievements, arcade, story
-public/addons-sample/    Sample add-on (Winter Frost Pack) copied into <userData>/addons
+public/addons-sample/    Bundled add-ons (Winter Frost, G1 Pack, G2 Pack) copied into <userData>/addons
 
 src/engine/              Engine (no DOM in sim/ or core/)
   core/                  fixed point, PRNG, input word, checksum

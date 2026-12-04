@@ -32,7 +32,7 @@ export interface RewardLine {
   amount: number;
 }
 
-export type UnlockResult = { ok: true } | { ok: false; reason: 'unknown' | 'already' | 'funds' };
+export type UnlockResult = { ok: true } | { ok: false; reason: 'unknown' | 'already' | 'funds' | 'gift' };
 
 export class EconomyManager {
   readonly clock = new CalendarClock();
@@ -125,10 +125,19 @@ export class EconomyManager {
     return this.sandboxUnlockAll || !c.lockedByDefault || this.store.profile.unlockedCharacters.includes(id);
   }
 
+  /** Name of the holiday that gives this character away, if any. */
+  giftHolidayFor(id: string): string | null {
+    for (const h of this.registry.holidays.values()) {
+      if (h.gifts.some((g) => g.type === 'character' && g.id === id)) return h.name;
+    }
+    return null;
+  }
+
   unlockCharacter(id: string, free = false): UnlockResult {
     const c = this.registry.characters.get(id);
     if (!c) return { ok: false, reason: 'unknown' };
     if (!c.lockedByDefault || this.store.profile.unlockedCharacters.includes(id)) return { ok: false, reason: 'already' };
+    if (!free && c.giftOnly) return { ok: false, reason: 'gift' };
     if (!free && !this.spend(c.unlockCost, `unlock character ${id}`)) return { ok: false, reason: 'funds' };
     this.store.profile.unlockedCharacters.push(id);
     this.bumpStat('unlocks', 1);

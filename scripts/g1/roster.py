@@ -1,6 +1,6 @@
 """The G1 Pack roster: who they are, which base body they are baked from,
 their colours and cutie mark pixel art. Writes scripts/g1/roster.json, read by
-scripts/g1-bake.ts (sprites) and scripts/g1/kits.py (move sets)."""
+scripts/pack-bake.ts g1 (sprites) and scripts/g1/kits.py (move sets)."""
 import json, os
 
 # id, name, title, kind, base, coat, mane, eye, symbol legend, symbol rows

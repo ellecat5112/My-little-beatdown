@@ -1,17 +1,18 @@
 /**
- * G1 Pack sprite baker: `npx vite-node scripts/g1-bake.ts`
+ * Pony pack sprite baker: `npx vite-node scripts/pack-bake.ts <pack>` (g1, g2)
  *
- * Builds the add-on's own sprite sheet (public/addons-sample/g1-pack/sprites)
- * from the core sheet, for every pony in scripts/g1/roster.json:
+ * Builds an add-on's own sprite sheet (public/addons-sample/<pack>-pack/sprites)
+ * from the core sheet, for every pony in scripts/<pack>/roster.json:
  *  - their base pony's stand / walk (/ fly) frames, horn removed for earth
  *    ponies built on a unicorn body, the old cutie mark painted over,
  *  - recoloured coat, mane and eyes (shades follow the base pony's own
  *    lightness steps, so outlines and shading survive),
- *  - their G1 cutie mark stamped on the flank,
+ *  - their cutie mark stamped on the flank, and an optional hat (crowns,
+ *    holiday hats) on the head that every frame and pose carries,
  *  - every limb-posed fighting frame (the same pose rig as the core ponies),
  *  - an emblem (`<prefix>mark`) and a projectile icon (`<prefix>proj`, the
  *    cutie mark drawn large with an outline).
- * Cells are named `g1_<id>.<frame>`; characters use `"prefix": "g1_<id>."`.
+ * Cells are named `<pack>_<id>.<frame>`; characters use `"prefix": "<pack>_<id>."`.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join, resolve } from 'path';
@@ -20,11 +21,14 @@ import type { AtlasJson, CharacterJson, SheetSpriteJson } from '../src/engine/da
 import { decodePng, encodePng } from './lib/png';
 import { buildRig, renderPose } from './lib/poseRig';
 import { POSES } from './lib/poses';
-import { clearMark, matchOffset, stampOnto, variantEmblem, type Stamp } from './lib/variantArt';
+import { HEADROOM, clearMark, matchOffset, stampOnto, variantEmblem, type Stamp } from './lib/variantArt';
 
 const ROOT = resolve(__dirname, '..');
 const PUBLIC = join(ROOT, 'public');
-const OUT_DIR = join(PUBLIC, 'addons-sample/g1-pack/sprites');
+const PACK = process.argv[2] ?? 'g1';
+const PACKS: Record<string, { width: number }> = { g1: { width: 1024 }, g2: { width: 2048 } };
+if (!PACKS[PACK]) throw new Error(`unknown pack ${PACK}; one of ${Object.keys(PACKS).join(', ')}`);
+const OUT_DIR = join(PUBLIC, `addons-sample/${PACK}-pack/sprites`);
 
 interface Pony {
   id: string;
@@ -34,6 +38,8 @@ interface Pony {
   mane: string;
   eye: string;
   symbol: { legend: Record<string, string>; rows: string[] };
+  /** A hat from HATS, worn on the head. */
+  hat?: string;
 }
 
 /** What each base body is made of (stand-frame coordinates). */
@@ -51,39 +57,134 @@ interface Base {
 
 const BASES: Record<string, Base> = {
   twilight: {
-    coat: ['#c0a6c6', '#b89bbd', '#5f4266'], mane: ['#8a43a9', '#312b4f', '#433a6b', '#ac3cbd'], eye: ['#770077'],
+    coat: ['#c0a6c6', '#b89bbd', '#5f4266', '#9c73a4'], mane: ['#8a43a9', '#312b4f', '#433a6b', '#ac3cbd'], eye: ['#770077'],
     mark: [19, 28, 26, 35], horn: { rect: [44, 2, 51, 7], colors: ['#5f4266', '#b89bbd', '#c0a6c6'] },
     frames: ['stand', 'walk1', 'walk2'], anchors: { legLine: -12, front: 6, rear: -6, head: [12, -36], horn: [20, -49] },
   },
   rarity: {
-    coat: ['#ffffff', '#e7e7e7', '#c0c0c0'], mane: ['#42268a', '#1f043c', '#362073', '#593186', '#6d3ca3'], eye: ['#409fff'],
+    coat: ['#ffffff', '#e7e7e7', '#c0c0c0', '#e3e3e3'], mane: ['#42268a', '#1f043c', '#362073', '#593186', '#6d3ca3'], eye: ['#409fff'],
     mark: [23, 29, 32, 37], horn: { rect: [46, 0, 55, 8], colors: ['#ffffff', '#e7e7e7', '#c0c0c0'] },
     frames: ['stand', 'walk1', 'walk2'], anchors: { legLine: -12, front: 6, rear: -6, head: [12, -37], horn: [18, -52] },
   },
   moonoc: {
-    coat: ['#ffffff', '#f3f3f3', '#c0c0c0'], mane: ['#4174fa', '#042886', '#031c5a'], eye: ['#7398fb'],
+    coat: ['#ffffff', '#f3f3f3', '#c0c0c0', '#dfdfdf'], mane: ['#4174fa', '#042886', '#031c5a'], eye: ['#7398fb'],
     mark: [22, 28, 30, 35], horn: { rect: [47, 2, 54, 8], colors: ['#ffffff', '#c0c0c0'] },
     frames: ['stand', 'walk1', 'walk2'], anchors: { legLine: -12, front: 6, rear: -6, head: [10, -32], horn: [13, -51] },
   },
   pinkie: {
-    coat: ['#ffb7db', '#ec88bf'], mane: ['#f271ab', '#e91675', '#ee4893'], eye: ['#55aaff'],
+    coat: ['#ffb7db', '#ec88bf', '#ff9bcd'], mane: ['#f271ab', '#e91675', '#ee4893'], eye: ['#55aaff'],
     mark: [23, 28, 31, 35], frames: ['stand', 'walk1', 'walk2'], anchors: { legLine: -12, front: 6, rear: -6, head: [12, -36], horn: [16, -46] },
   },
   dash: {
-    coat: ['#62cef2', '#0f9ac8'], mane: ['#c5184d', '#fcfa94', '#ff8000', '#008000', '#0b6c8c', '#400040'], eye: [],
+    coat: ['#62cef2', '#0f9ac8', '#24baec'], mane: ['#c5184d', '#fcfa94', '#ff8000', '#008000', '#0b6c8c', '#400040'], eye: [],
     maneL: { '#fcfa94': 0.2, '#ff8000': 0.1, '#c5184d': 0, '#008000': -0.06, '#0b6c8c': -0.14, '#400040': -0.28 },
     mark: [24, 28, 31, 36], frames: ['stand', 'walk1', 'walk2', 'fly0', 'fly1', 'fly2', 'fly3', 'fly4'],
     anchors: { legLine: -12, front: 6, rear: -6, head: [15, -36], horn: [18, -46] },
   },
   fluttershy: {
-    coat: ['#fcfa94', '#f0e615'], mane: ['#faabf3', '#f228e3'], eye: ['#00b0b0'],
+    coat: ['#fcfa94', '#f0e615', '#fbf753'], mane: ['#faabf3', '#f228e3'], eye: ['#00b0b0'],
     mark: [22, 28, 31, 35], frames: ['stand', 'walk1', 'walk2', 'fly'], anchors: { legLine: -12, front: 6, rear: -6, head: [11, -36], horn: [16, -44] },
   },
   goldoc: {
-    coat: ['#e9d798', '#c9a62c'], mane: ['#cb7d0a', '#945b07', '#e9c27c', '#e4b761', '#aa6909', '#dea53a'], eye: ['#0080ff'],
+    coat: ['#e9d798', '#c9a62c', '#e2cb78'], mane: ['#cb7d0a', '#945b07', '#e9c27c', '#e4b761', '#aa6909', '#dea53a'], eye: ['#0080ff'],
     mark: [24, 27, 36, 37], frames: ['stand', 'walk1', 'walk2'], anchors: { legLine: -12, front: 6, rear: -6, head: [12, -34], horn: [18, -46] },
   },
 };
+
+// ------------------------------------------------------------------- hats
+
+/** Pixel-art hats. `foot` is the hat's bottom-centre pixel: it sits on the top of the head. */
+const HATS: Record<string, { rows: string[]; legend: Record<string, string>; foot: [number, number] }> = {
+  crown: {
+    legend: { y: '#ffd030', Y: '#fff090', o: '#d09010', r: '#e02050', b: '#40a0ff' },
+    rows: ['y...y...y', 'yY.yYy.Yy', 'yYyyYyyYy', 'yyyryryyy', 'ooobobooo'],
+    foot: [4, 4],
+  },
+  tiara: {
+    legend: { s: '#c8d0f0', S: '#ffffff', p: '#ff60c0', b: '#60c0ff' },
+    rows: ['....S....', '...sps...', '.S.sSs.S.', 'sbsssssbs'],
+    foot: [4, 3],
+  },
+  party: {
+    legend: { y: '#ffe040', p: '#ff50b0', b: '#40c0ff', w: '#ffffff' },
+    rows: ['...ww...', '...yy...', '..pyyp..', '..ybby..', '.pyyyyp.', '.ybbbby.', 'pyyyyyyp'],
+    foot: [4, 6],
+  },
+  santa: {
+    legend: { r: '#d02030', R: '#ff4050', w: '#ffffff', g: '#d8d8e8' },
+    rows: ['.........ww', '......rrrww', '....rRRRr..', '...rRRRRr..', '..rRRRRRRr.', 'wwwwwwwwwww', 'gwwwwwwwwwg'],
+    foot: [5, 6],
+  },
+  witch: {
+    legend: { p: '#4a2070', P: '#7a4aa8', o: '#ff9020' },
+    rows: ['.......pp.', '......pPp.', '.....pPPp.', '....pPPp..', '...pPPPp..', '...poooop.', 'pppppppppp'],
+    foot: [5, 6],
+  },
+  sunhat: {
+    legend: { y: '#ffe08a', Y: '#fff2c0', r: '#ff5070', g: '#40a040' },
+    rows: ['...yyyyyy...', '..yYYYYYYy..', '..rrrrgrrr..', 'yyyyyyyyyyyy'],
+    foot: [6, 3],
+  },
+  earmuffs: {
+    legend: { k: '#4050a0', b: '#60a0ff', w: '#ffffff', W: '#d0e8ff' },
+    rows: ['...kkkkkkk...', '..k.......k..', '.k.........k.', 'wWw.......wWw', 'wbw.......wbw', 'wWw.......wWw'],
+    foot: [6, 3],
+  },
+  leafcrown: {
+    legend: { o: '#e06010', O: '#ff9030', y: '#ffc020', r: '#c03010' },
+    rows: ['.O..y..O.', 'oOo.y.oOo', 'oOryyyrOo', 'rrrrrrrrr'],
+    foot: [4, 3],
+  },
+  lantern: {
+    legend: { r: '#e02020', R: '#ff6040', y: '#ffd030' },
+    rows: ['...y...', '..yyy..', '.rRRRr.', 'rRRyRRr', 'rRyyyRr', '.rRRRr.', '..yyy..', '...y...'],
+    foot: [3, 7],
+  },
+  heartband: {
+    legend: { p: '#ff4080', P: '#ffa0c8', r: '#c02060' },
+    rows: ['.pp.pp.', 'pPpppPp', 'ppppppp', '.ppppp.', '..ppp..', 'rrrprrr'],
+    foot: [3, 5],
+  },
+};
+
+const HAT_INK = hexToRgba32('#2a1a3a');
+
+/** Put the pony's hat on a (headroom-padded) frame, on the top of the head just behind the horn, outlined so it reads against any mane. */
+function wearHat(p: Pix, pony: Pony, base: Base, head: [number, number]): void {
+  if (!pony.hat) return;
+  const hat = HATS[pony.hat];
+  if (!hat) throw new Error(`${pony.id}: unknown hat ${pony.hat}`);
+  const cx = p.px + base.anchors.horn[0] + head[0] - 5;
+  // Top of the head: the highest opaque pixel near that column.
+  let top = p.h;
+  for (let x = cx - 2; x <= cx + 2; x++) {
+    for (let y = 0; y < p.h; y++) {
+      if (x >= 0 && x < p.w && opaque(p.data[y * p.w + x]!)) {
+        top = Math.min(top, y);
+        break;
+      }
+    }
+  }
+  const hp = blankPix(hat.rows[0]!.length + 2, hat.rows.length + 2, 0, 0);
+  stampOnto(hp, { on: 'head', at: [0, 0], rows: hat.rows, legend: hat.legend }, 1, 1);
+  const src = hp.data.slice();
+  for (let y = 0; y < hp.h; y++) for (let x = 0; x < hp.w; x++) {
+    if (src[y * hp.w + x]) continue;
+    let near = false;
+    for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const X = x + ox, Y = y + oy;
+      if (X >= 0 && Y >= 0 && X < hp.w && Y < hp.h && src[Y * hp.w + X]) near = true;
+    }
+    if (near) hp.data[y * hp.w + x] = HAT_INK;
+  }
+  const x0 = cx - hat.foot[0] - 1;
+  const y0 = top + 3 - hat.foot[1] - 1;
+  for (let y = 0; y < hp.h; y++) for (let x = 0; x < hp.w; x++) {
+    const c = hp.data[y * hp.w + x]!;
+    const X = x0 + x, Y = y0 + y;
+    if (c && X >= 0 && Y >= 0 && X < p.w && Y < p.h) p.data[Y * p.w + X] = c;
+  }
+}
 
 // ----------------------------------------------------------------- colour
 
@@ -180,17 +281,20 @@ function markStamp(pony: Pony, base: Base): Stamp {
 }
 
 function buildFrame(pony: Pony, base: Base, stand: Pix, frame: Pix): Pix {
-  const out = { ...frame, data: frame.data.slice() };
+  const top = pony.hat ? HEADROOM : 0;
+  const out = blankPix(frame.w, frame.h + top, frame.px, frame.py + top);
+  out.data.set(frame.data, top * frame.w);
   const headRows = stand.py - 26;
   const head = matchOffset(stand, frame, 0, headRows);
   const body = matchOffset(stand, frame, headRows, stand.py - 13, 8, stand.w - 8);
-  if (pony.kind === 'earth' && base.horn) eraseHorn(out, base.horn, head[0], head[1]);
-  clearMark(out, base.mark, body[0], body[1], 0);
+  if (pony.kind === 'earth' && base.horn) eraseHorn(out, base.horn, head[0], head[1] + top);
+  clearMark(out, base.mark, body[0], body[1], top);
   const pairs = [...roleMap(base.coat, pony.coat), ...roleMap(base.mane, pony.mane, base.maneL), ...roleMap(base.eye, pony.eye)];
   const col = recolorPix(out, pairs);
   const s = markStamp(pony, base);
-  stampOnto(col, s, s.at[0] + body[0], s.at[1] + body[1]);
-  return col;
+  stampOnto(col, s, s.at[0] + body[0], s.at[1] + body[1] + top);
+  wearHat(col, pony, base, head);
+  return top ? trim(col) : col;
 }
 
 /** The cutie mark drawn 2x with a dark outline: the pony's projectile. */
@@ -222,7 +326,7 @@ function loadSheet(path: string): SheetPixels {
 }
 
 function main(): void {
-  const roster = JSON.parse(readFileSync(join(ROOT, 'scripts/g1/roster.json'), 'utf8')) as Pony[];
+  const roster = JSON.parse(readFileSync(join(ROOT, `scripts/${PACK}/roster.json`), 'utf8')) as Pony[];
   const atlasPath = join(PUBLIC, 'assets/sprites/equestria.atlas.json');
   const atlas = JSON.parse(readFileSync(atlasPath, 'utf8')) as AtlasJson;
   const sheet = loadSheet(join(dirname(atlasPath), atlas.image));
@@ -238,7 +342,7 @@ function main(): void {
   for (const pony of roster) {
     const base = BASES[pony.base];
     if (!base) throw new Error(`${pony.id}: unknown base ${pony.base}`);
-    const pre = `g1_${pony.id}.`;
+    const pre = `${PACK}_${pony.id}.`;
     const bStand = cell(`${pony.base}.stand`);
     const stand = buildFrame(pony, base, bStand, bStand);
     for (const f of base.frames) frames.push({ name: pre + f, pix: f === 'stand' ? stand : buildFrame(pony, base, bStand, cell(`${pony.base}.${f}`)) });
@@ -252,7 +356,7 @@ function main(): void {
   }
 
   // Shelf-pack.
-  const W = 1024;
+  const W = PACKS[PACK]!.width;
   let x = 0, y = 0, rowH = 0;
   const placed: Array<{ name: string; pix: Pix; x: number; y: number; center?: boolean }> = [];
   for (const f of frames) {
@@ -273,13 +377,11 @@ function main(): void {
     cells[p.name] = { rect: [p.x, p.y, p.pix.w, p.pix.h], pivot: p.center ? 'center' : [p.pix.px, p.pix.py] };
   }
   mkdirSync(OUT_DIR, { recursive: true });
-  writeFileSync(join(OUT_DIR, 'g1_sheet.png'), encodePng({ width: W, height: H, data: new Uint8Array(view.buffer) }));
-  const out: AtlasJson = { schema: 'mlb.atlas/1', id: 'g1pack', image: 'g1_sheet.png', size: [W, H], cells } as AtlasJson;
+  writeFileSync(join(OUT_DIR, `${PACK}_sheet.png`), encodePng({ width: W, height: H, data: new Uint8Array(view.buffer) }));
   // One cell per line keeps the file diffable.
   const lines = Object.entries(cells).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`);
-  writeFileSync(join(OUT_DIR, 'g1.atlas.json'), `{\n "schema": "mlb.atlas/1",\n "id": "g1pack",\n "image": "g1_sheet.png",\n "size": [${W}, ${H}],\n "cells": {\n${lines.join(',\n')}\n }\n}\n`);
-  void out;
-  console.log(`g1 sheet ${W}x${H}, ${placed.length} cells for ${roster.length} ponies`);
+  writeFileSync(join(OUT_DIR, `${PACK}.atlas.json`), `{\n "schema": "mlb.atlas/1",\n "id": "${PACK}pack",\n "image": "${PACK}_sheet.png",\n "size": [${W}, ${H}],\n "cells": {\n${lines.join(',\n')}\n }\n}\n`);
+  console.log(`${PACK} sheet ${W}x${H}, ${placed.length} cells for ${roster.length} ponies`);
 }
 
 main();

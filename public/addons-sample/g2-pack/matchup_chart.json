@@ -1,0 +1,38 @@
+{
+  "schema": "mlb.matchups/1",
+  "groups": [
+    {
+      "id": "g2",
+      "name": "G2",
+      "color": "#9ad8ff",
+      "description": "Ponyland ponies of 1997-2002 (G2 Pack)."
+    },
+    {
+      "id": "holiday",
+      "name": "Holiday",
+      "color": "#ffd040",
+      "description": "Holiday ponies, gifted during events (G2 Pack)."
+    }
+  ],
+  "bonuses": {},
+  "relationships": [
+    {
+      "attacker": "g2",
+      "defender": "g1",
+      "bonus": "slight",
+      "note": "The next generation learned from the classics"
+    },
+    {
+      "attacker": "friends",
+      "defender": "g2",
+      "bonus": "slight",
+      "note": "Friendship is magic"
+    },
+    {
+      "attacker": "holiday",
+      "defender": "friends",
+      "bonus": "slight",
+      "note": "Holiday spirit"
+    }
+  ]
+}
