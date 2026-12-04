@@ -1,0 +1,32 @@
+{
+  "schema": "mlb.addon/1",
+  "id": "g1b-pack",
+  "name": "G1 Pack Part 2",
+  "version": "1.0.0",
+  "author": "My Little Beatdown",
+  "description": "13 non-pony characters from the 1980s cartoons: Lavan, the Mimic, Ruff, His Royal Elevated Eminence, Grogar, G'Nash, Erebus, the Dragon Gang, Crunch, Crank, Captain Crabnasty, Bray and Catrina.",
+  "engine": ">=0.1.0 <1.0.0",
+  "dependencies": {},
+  "contributes": {
+    "atlases": [
+      "sprites/g1b.atlas.json"
+    ],
+    "characters": [
+      "characters/lavan.json",
+      "characters/mimic.json",
+      "characters/ruff.json",
+      "characters/eminence.json",
+      "characters/grogar.json",
+      "characters/gnash.json",
+      "characters/erebus.json",
+      "characters/dragongang.json",
+      "characters/crunch.json",
+      "characters/crank.json",
+      "characters/crabnasty.json",
+      "characters/bray.json",
+      "characters/catrina.json"
+    ],
+    "matchups": "matchup_chart.json",
+    "arcadeLadders": "arcade_ladders.json"
+  }
+}

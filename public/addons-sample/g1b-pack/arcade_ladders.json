@@ -1,0 +1,94 @@
+{
+  "schema": "mlb.arcade/1",
+  "ladders": [
+    {
+      "id": "villains_gauntlet",
+      "name": "Villains' Gauntlet",
+      "description": "Twelve foes of the 1980s, then Grogar himself.",
+      "stages": [
+        {
+          "opponent": "crabnasty",
+          "stage": "everfree",
+          "difficulty": 2,
+          "rivalCallout": "Arr, a landlubber!"
+        },
+        {
+          "opponent": "catrina",
+          "stage": "maretime_bay",
+          "difficulty": 2,
+          "rivalCallout": "One sip and I'm twice your size."
+        },
+        {
+          "opponent": "bray",
+          "stage": "everfree",
+          "difficulty": 3,
+          "rivalCallout": "Troggles, take them!"
+        },
+        {
+          "opponent": "crank",
+          "stage": "maretime_bay",
+          "difficulty": 3,
+          "rivalCallout": "Snip snap!"
+        },
+        {
+          "opponent": "ruff",
+          "stage": "sweet_apple_acres",
+          "difficulty": 4,
+          "rivalCallout": "SCREEE!"
+        },
+        {
+          "opponent": "crunch",
+          "stage": "cloudsdale",
+          "difficulty": 4,
+          "rivalCallout": "Grrrr..."
+        },
+        {
+          "opponent": "dragongang",
+          "stage": "canterlot",
+          "difficulty": 5,
+          "rivalCallout": "Three on one, sounds fair."
+        },
+        {
+          "opponent": "erebus",
+          "stage": "ponyville",
+          "difficulty": 5,
+          "rivalCallout": "The wind takes all."
+        },
+        {
+          "opponent": "mimic",
+          "stage": "everfree",
+          "difficulty": 6,
+          "rivalCallout": "Hey, that's my face!"
+        },
+        {
+          "opponent": "gnash",
+          "stage": "canterlot",
+          "difficulty": 6,
+          "rivalCallout": "You look cold."
+        },
+        {
+          "opponent": "lavan",
+          "stage": "cloudsdale",
+          "difficulty": 7,
+          "rivalCallout": "Burn."
+        },
+        {
+          "opponent": "eminence",
+          "stage": "canterlot",
+          "difficulty": 7,
+          "rivalCallout": "Kneel before the mountain."
+        },
+        {
+          "opponent": "grogar",
+          "stage": "canterlot",
+          "difficulty": 9,
+          "rivalCallout": "Bow, little pony. Bow to Grogar."
+        }
+      ],
+      "clearReward": {
+        "type": "currency",
+        "amount": 800
+      }
+    }
+  ]
+}

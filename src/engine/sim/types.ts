@@ -285,6 +285,8 @@ export interface CAwakening {
   bodyScale: [number, number] | null;
   /** Render-only extras while awakened (caption over the head, jawline colour). */
   look: { text: string; textColor: string; jaw: string } | null;
+  /** Render-only: sprite prefix of the awakened body, or ''. */
+  spritePrefix: string;
 }
 
 export interface CompiledCharacter {
@@ -299,6 +301,10 @@ export interface CompiledCharacter {
   unlockCost: number;
   /** Only obtainable as a gift: the shop refuses to sell it. */
   giftOnly: boolean;
+  /** Copies its opponent when a match starts (see createMatchContext). */
+  mimic: boolean;
+  /** In a match: the id of the fighter this mimic is copying. */
+  mimicOf?: string;
   radar: RadarJson;
   stats: CStats;
   awakening: CAwakening | null;

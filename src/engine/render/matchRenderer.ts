@@ -68,6 +68,8 @@ export class MatchRenderer {
   readonly stage = new StageRenderer();
   readonly cam: Camera = { left: -VW / 2, yOff: 0, groundY: 196 };
   private ghosts: Ghost[][] = [];
+  /** Awakened bodies (a copy of the character with another sprite prefix). */
+  private forms = new WeakMap<CompiledCharacter, CompiledCharacter>();
   private hpTrail: number[] = [];
   private lastLayout = -1;
   private timeSec = 0;
@@ -476,8 +478,20 @@ export class MatchRenderer {
     g.drawImage(cell.img, Math.round(x - cell.px + shake), Math.round(y - cell.py));
   }
 
+  /** The character as drawn right now: an awakening with its own body swaps the sprite prefix. */
+  private formOf(c: CompiledCharacter, f: FighterState): CompiledCharacter {
+    const pre = f.awakened !== 0 ? c.awakening?.spritePrefix : '';
+    if (!pre || c.sprite.type !== 'sheet') return c;
+    let form = this.forms.get(c);
+    if (!form) {
+      form = { ...c, id: `${c.id}#awake`, sprite: { ...c.sprite, prefix: pre } };
+      this.forms.set(c, form);
+    }
+    return form;
+  }
+
   private drawFighter(g: CanvasRenderingContext2D, ctx: MatchContext, w: WorldState, f: FighterState, paletteId: string): void {
-    const c = ctx.chars[f.slot]!;
+    const c = this.formOf(ctx.chars[f.slot]!, f);
     const anim = c.anims[f.anim]!;
     const fr = anim.frames[Math.min(f.animFrame, anim.frames.length - 1)]!;
     if (f.state === CS.TRANSITION) return;
@@ -491,7 +505,7 @@ export class MatchRenderer {
     const sd = f.state >= MOVE_BASE ? c.states[f.state - MOVE_BASE] : null;
     const launched = f.hitstun > 0 && !f.grounded && Math.abs(f.vx) + Math.abs(f.vy) > 3 << 8;
     const trailing =
-      this.vfx.settings.afterimages && (sd?.afterimage || launched || f.state === CS.DASH || f.state === CS.AIRDASH || f.state === CS.BACKDASH || (awakened && f.state >= MOVE_BASE));
+      this.vfx.settings.afterimages && !fx?.rot && !fx?.squash && (sd?.afterimage || launched || f.state === CS.DASH || f.state === CS.AIRDASH || f.state === CS.BACKDASH || (awakened && f.state >= MOVE_BASE));
     if (trailing && w.frame % 2 === 0) {
       const [gpx, gpy] = this.sprites.framePivot(c, fr);
       ghosts.push({ x: px, y: py, sprite: fr.sprite, facing: f.facing, pivotX: gpx, pivotY: gpy, life: 10 });
@@ -545,6 +559,16 @@ export class MatchRenderer {
     }
     if (fx?.alpha !== undefined) g.globalAlpha = Math.max(0, Math.min(1, fx.alpha));
     this.blit(g, img, px, py, f.facing, pvx, pvy, fr.offX + shakeX, fr.offY);
+    if (c.mimicOf && !flashing) {
+      // A mimic is a copy with a violet shimmer running over it.
+      const over = this.sprites.get(c, fr.sprite, { kind: 'tint', color: '#9a50ff', alpha: 1 });
+      if (over) {
+        const a = g.globalAlpha;
+        g.globalAlpha = a * (0.28 + 0.12 * Math.sin(this.timeSec * 5));
+        this.blit(g, over, px, py, f.facing, pvx, pvy, fr.offX + shakeX, fr.offY);
+        g.globalAlpha = a;
+      }
+    }
     if (fx?.tint && (fx.tintAlpha ?? 1) > 0) {
       const over = this.sprites.get(c, fr.sprite, { kind: 'tint', color: fx.tint, alpha: 1 });
       if (over) {

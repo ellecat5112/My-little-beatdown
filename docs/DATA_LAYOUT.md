@@ -44,6 +44,7 @@ right, with y pointing down. A standing hurtbox is therefore
 | `groups` | matchup groups. The first one decides the Character Select tab (`mane6`, `friends`, `oc`, `rivals`, `newgen`), the second is the pony race used for type matchups (`earth`, `pegasus`, `unicorn`, `dragon`) |
 | `lockedByDefault`, `unlockCost` | economy lock |
 | `giftOnly` | can't be bought; only unlocked by a gift (holiday gift or achievement reward). Implies locked |
+| `mimic` | in a match the character becomes a copy of its first opponent (not another mimic): their states, commands, stats, sprites and supers, under the mimic's own name, drawn with a violet shimmer. Character Select still shows its own sprite |
 | `radar` | 1–5 bars for power/speed/range/defense/technique (display only) |
 | `stats` | `maxHp`, `weight` (100 = average), walk/back-walk/dash/backdash speeds and frames, jump velocity, gravity, `airJumps`, `airDashes`, `wallJump`, `wallCling`, optional `flight`, `pushWidth`, `attack` / `defense` multipliers |
 | `resources` | meters/stacks/fuel/gauges: `max`, `start`, regen/decay, `gainOnHit`/`OnBlock`/`OnHurt`, segments |
@@ -205,7 +206,7 @@ bake so the generated copy is skipped or overwritten.
   | `kit.rain` | props rain down and bury them | `finish`: giant, burst, bury; `count` |
   | `kit.trap` | a shell traps and lifts them, then breaks | `shell`: bubble, ice, crystal, cotton, bud, box, heart, balloon, ribbon; `finish`: pop, shatter, drop; `lift` |
   | `kit.beam` | a charge, then a huge beam | `width`; `char`: yes, no |
-  | `kit.stampede` | a crowd charges over them | `kind`: ponies, butterflies, birds, waves, prop; `count` |
+  | `kit.stampede` | a crowd charges over them | `kind`: ponies, butterflies, birds, waves, prop, cell (`cell`: one of the attacker's own cells); `count` |
   | `kit.barrage` | hit after hit from every side | `hits`; `style`: teleport, dash |
   | `kit.skyfall` | up into the sky and back down hard | `sky`: day, night, space, sunset, dream, sea |
   | `kit.whirl` | a whirlwind spins and flings them | `kind`: wind, water, petals, snow, fizz, notes |
@@ -214,6 +215,22 @@ bake so the generated copy is skipped or overwritten.
   | `kit.concert` | a stage, spotlights and sound waves | none |
   | `kit.portal` | a rift swallows them; hits in the void | none |
   | `kit.bloom` | vines and a giant flower that squeezes | `prop` (the flower) |
+  | `kit.wave` | the attacker leaps off screen and surfs a wave across the arena | `colors` (default lava); `ride` (pose); `char`: yes, no |
+  | `kit.pour` | gripped and fed molten stuff until they glow and melt | `colors` (default lava) |
+  | `kit.flood` | a portal overhead drops an ocean on them | `colors` (portal rim) |
+  | `kit.insideout` | a spell twists them until they turn inside out | none |
+  | `kit.freeze` | gripped, frozen solid, lifted, dropped and shattered | `colors` (default ice) |
+  | `kit.eons` | helpers raise an iceberg; years fly by; a skeleton thaws out | `helper` (attacker cell), `years` |
+  | `kit.engulf` | the attacker turns into a cloud and smothers them | none |
+  | `kit.wrath` | the attacker grows huge; lightning strikes again and again | `hits` |
+  | `kit.toss` | a helper is hurled at them on a stream of fire | `cell` (attacker cell thrown); `colors` (fire) |
+  | `kit.crush` | the attacker squashes them flat | `style`: sit, topple |
+  | `kit.maul` | a pounce and a savage dust-up | none |
+  | `kit.landslide` | rocks pour down, or a whole landmass falls | `kind`: slide, continent |
+  | `kit.pin` | speared, pinned to a wall and pecked over and over | `hits` |
+
+  Melting, smears, shattering and the inside-out finish only show blood with
+  Cutscene Gore on; otherwise they end charred, flattened or pink.
 
   Example (`public/addons-sample/g1-pack/characters/minty.json`):
   `"cinematic": "kit.drop", "cineParams": { "prop": "sock", "size": 60, "say": "Found my sock!", "end": "DARNED!" }`.
@@ -262,6 +279,9 @@ When several commands match, the higher priority wins.
 - `stateOverrides` swaps moves while awakened.
 - `bodyScale: [x, y]` (visual only) draws the fighter wider/taller while
   awakened, growing in over the first 24 frames (Spike's Greed Mode).
+- `spritePrefix` (visual only) draws the fighter from cells with this prefix
+  while awakened, for a different body (`"g1b_eminence.awake."`: the Mountain
+  on legs). The prefix needs the same frames as the normal one.
 - `look: { text?, textColor?, jaw? }` (visual only) floats a caption over the
   head now and then and draws a sharp jawline at the `head` anchor (Derpy's
   Locked In: `"*mewing*"`).

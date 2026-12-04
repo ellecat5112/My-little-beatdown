@@ -1,0 +1,960 @@
+{
+  "schema": "mlb.character/1",
+  "id": "gnash",
+  "name": "G'Nash",
+  "title": "The Ice Orc",
+  "description": "A hulking ice orc with slow, crushing blows. Awakened, his three brothers join in.",
+  "extends": "base_pony",
+  "groups": [
+    "g1villain"
+  ],
+  "lockedByDefault": true,
+  "unlockCost": 1000,
+  "radar": {
+    "power": 5,
+    "speed": 1,
+    "range": 3,
+    "defense": 5,
+    "technique": 2
+  },
+  "stats": {
+    "maxHp": 1180,
+    "weight": 140,
+    "walkSpeed": 1.15,
+    "dashSpeed": 3.2,
+    "jumpVelocity": 5,
+    "pushWidth": 30,
+    "attack": 1.15
+  },
+  "sprite": {
+    "type": "sheet",
+    "atlas": "g1bpack",
+    "prefix": "g1b_gnash.",
+    "emblem": "g1b_gnash.mark",
+    "anchors": {
+      "legLine": -12,
+      "front": 6,
+      "rear": -6,
+      "head": [
+        8,
+        -62
+      ],
+      "horn": [
+        24,
+        -60
+      ],
+      "magic": "#a8d8f0"
+    },
+    "derive": {
+      "charged": {
+        "from": "cast1",
+        "ops": [
+          {
+            "op": "glow",
+            "at": "horn",
+            "r": 3,
+            "color": "#a8d8f0"
+          }
+        ]
+      }
+    }
+  },
+  "resources": [
+    {
+      "id": "meter",
+      "name": "Power",
+      "kind": "meter",
+      "max": 3000,
+      "start": 0,
+      "segments": 3,
+      "color": "#a8d8f0"
+    }
+  ],
+  "palettes": [
+    {
+      "id": "default",
+      "name": "Classic",
+      "accent": "#a8d8f0",
+      "map": {}
+    },
+    {
+      "id": "alt",
+      "name": "Glacier",
+      "accent": "#f0cca8",
+      "lockedByDefault": true,
+      "unlockCost": 200,
+      "map": {
+        "#a8d8f0": "#edccab",
+        "#8eb7cc": "#c8ad92",
+        "#b9dff3": "#f1d7bb",
+        "#e8e8f8": "#f5f7e9",
+        "#354056": "#534e38",
+        "#2d3649": "#464330",
+        "#c8f0ff": "#fee0c9",
+        "#e0f6ff": "#feeee1",
+        "#47495b": "#56574b",
+        "#514c5b": "#545750",
+        "#40485b": "#575544",
+        "#4a4559": "#505549",
+        "#648190": "#8a7a6a",
+        "#383448": "#404537",
+        "#203060": "#5d5823",
+        "#b0b0c8": "#c2c5b3"
+      }
+    },
+    {
+      "id": "awake",
+      "name": "Orc Entourage (Awakened)",
+      "accent": "#a8d8f0",
+      "map": {}
+    }
+  ],
+  "animations": {
+    "a_g1b_tc1": {
+      "frames": [
+        {
+          "sprite": "strikeW",
+          "ticks": 4
+        },
+        {
+          "sprite": "strike1",
+          "ticks": 3,
+          "hit": [
+            [
+              10,
+              -38,
+              24,
+              18
+            ]
+          ],
+          "sfx": "hit_light"
+        },
+        {
+          "sprite": "strike2",
+          "ticks": 11
+        }
+      ]
+    },
+    "a_g1b_tc2": {
+      "frames": [
+        {
+          "sprite": "stomp0",
+          "ticks": 8
+        },
+        {
+          "sprite": "stomp2",
+          "ticks": 4,
+          "hit": [
+            [
+              0,
+              -30,
+              40,
+              30
+            ]
+          ],
+          "sfx": "hit_heavy",
+          "vfx": "quake"
+        },
+        {
+          "sprite": "stomp1",
+          "ticks": 16
+        }
+      ]
+    },
+    "a_g1b_sp1": {
+      "frames": [
+        {
+          "sprite": "buckW",
+          "ticks": 10,
+          "armor": true
+        },
+        {
+          "sprite": "dash",
+          "ticks": 14,
+          "velocity": [
+            4,
+            0
+          ],
+          "hit": [
+            [
+              0,
+              -40,
+              34,
+              36
+            ]
+          ],
+          "sfx": "whoosh",
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 14,
+          "velocity": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "a_g1b_sp2": {
+      "frames": [
+        {
+          "sprite": "stomp0",
+          "ticks": 12
+        },
+        {
+          "sprite": "stomp2",
+          "ticks": 5,
+          "hit": [
+            [
+              0,
+              -14,
+              90,
+              14
+            ]
+          ],
+          "vfx": "quake",
+          "sfx": "rumble"
+        },
+        {
+          "sprite": "stomp1",
+          "ticks": 20
+        }
+      ]
+    },
+    "a_g1b_sp3": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "g1b_sp3_p",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 18
+        }
+      ]
+    },
+    "p_g1b_icicle": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "icicle",
+          "ticks": 60
+        }
+      ]
+    },
+    "a_g1b_sp4": {
+      "frames": [
+        {
+          "sprite": "buckW",
+          "ticks": 10,
+          "armor": true
+        },
+        {
+          "sprite": "dash",
+          "ticks": 14,
+          "velocity": [
+            4.6,
+            0
+          ],
+          "hit": [
+            [
+              0,
+              -40,
+              34,
+              36
+            ]
+          ],
+          "sfx": "whoosh",
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 14,
+          "velocity": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "a_g1b_sp5": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "g1b_sp5_p",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 18
+        }
+      ]
+    },
+    "p_g1b_orc": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "orc",
+          "ticks": 60
+        }
+      ]
+    },
+    "a_g1b_sp6": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "g1b_sp6_p",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 22
+        }
+      ]
+    },
+    "p_g1b_orcb": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "orcb",
+          "ticks": 60
+        }
+      ]
+    },
+    "a_g1b_superb": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g1b_superb_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 26,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 65,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 65
+        },
+        {
+          "sprite": "stand",
+          "ticks": 65,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 51
+        }
+      ]
+    },
+    "a_g1b_supera": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g1b_supera_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 19,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 48,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 48
+        },
+        {
+          "sprite": "stand",
+          "ticks": 48,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 39
+        }
+      ]
+    },
+    "p_g1b": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "icicle",
+          "ticks": 60
+        }
+      ]
+    }
+  },
+  "projectiles": {
+    "g1b_sp3_p": {
+      "speed": [
+        3.6,
+        0
+      ],
+      "life": 90,
+      "durability": 1,
+      "spawnOffset": [
+        20,
+        -30
+      ],
+      "hitbox": [
+        -7,
+        -7,
+        14,
+        14
+      ],
+      "hit": {
+        "damage": 52,
+        "hitstun": 15,
+        "blockstun": 10,
+        "hitstop": 4,
+        "guard": "mid",
+        "pushback": 1.4,
+        "spark": "special",
+        "sfx": "hit_ice"
+      },
+      "anim": "p_g1b_icicle"
+    },
+    "g1b_sp5_p": {
+      "speed": [
+        3.8,
+        0
+      ],
+      "life": 90,
+      "durability": 1,
+      "spawnOffset": [
+        20,
+        -30
+      ],
+      "hitbox": [
+        -7,
+        -7,
+        14,
+        14
+      ],
+      "hit": {
+        "damage": 70,
+        "hitstun": 15,
+        "blockstun": 10,
+        "hitstop": 4,
+        "guard": "mid",
+        "pushback": 1.4,
+        "spark": "special",
+        "sfx": "hit_magic"
+      },
+      "anim": "p_g1b_orc"
+    },
+    "g1b_sp6_p": {
+      "speed": [
+        1.6,
+        0
+      ],
+      "life": 110,
+      "durability": 3,
+      "rehit": 10,
+      "spawnOffset": [
+        10,
+        -34
+      ],
+      "hitbox": [
+        -12,
+        -9,
+        24,
+        18
+      ],
+      "hit": {
+        "damage": 28,
+        "hitstun": 16,
+        "blockstun": 10,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1,
+        "airLaunch": [
+          0.8,
+          1.5
+        ],
+        "juggleCost": 0,
+        "minDamage": 8,
+        "spark": "special",
+        "sfx": "hit_magic"
+      },
+      "anim": "p_g1b_orcb"
+    }
+  },
+  "states": {
+    "g1b_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g1b_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "g1b_tc2"
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1,
+        "spark": "medium"
+      }
+    },
+    "g1b_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g1b_tc2",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 88,
+        "hitstun": 26,
+        "blockstun": 14,
+        "hitstop": 12,
+        "guard": "mid",
+        "launch": [
+          1.4,
+          -4
+        ],
+        "groundBounce": true,
+        "shake": 6,
+        "spark": "heavy"
+      }
+    },
+    "5L": {
+      "kind": "normal",
+      "posture": "stand",
+      "anim": "a_5L",
+      "chain": [
+        "g1b_tc1",
+        "5L",
+        "5M",
+        "2L",
+        "2M"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 30,
+        "hitstun": 12,
+        "blockstun": 8,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1.6,
+        "spark": "light"
+      }
+    },
+    "g1b_sp1": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g1b_sp1",
+      "afterimage": true,
+      "friction": 0.92,
+      "cancels": [
+        "super"
+      ],
+      "hit": {
+        "damage": 96,
+        "hitstun": 22,
+        "blockstun": 14,
+        "hitstop": 9,
+        "guard": "mid",
+        "pushback": 2.4,
+        "launch": [
+          3,
+          2.5
+        ],
+        "knockdown": "soft",
+        "spark": "heavy",
+        "wallBounce": true
+      },
+      "armorHits": 1
+    },
+    "g1b_sp2": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g1b_sp2",
+      "cancels": [
+        "super"
+      ],
+      "hit": {
+        "damage": 90,
+        "hitstun": 24,
+        "blockstun": 12,
+        "hitstop": 8,
+        "guard": "low",
+        "otg": true,
+        "launch": [
+          0.6,
+          3
+        ],
+        "knockdown": "soft",
+        "spark": "heavy",
+        "sfx": "hit_ice",
+        "shake": 4
+      }
+    },
+    "g1b_sp3": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g1b_sp3",
+      "cancels": [
+        "super"
+      ]
+    },
+    "g1b_sp4": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g1b_sp4",
+      "afterimage": true,
+      "friction": 0.92,
+      "cancels": [
+        "super"
+      ],
+      "hit": {
+        "damage": 110,
+        "hitstun": 22,
+        "blockstun": 14,
+        "hitstop": 9,
+        "guard": "mid",
+        "pushback": 2.4,
+        "launch": [
+          3,
+          2.5
+        ],
+        "knockdown": "soft",
+        "spark": "heavy",
+        "wallBounce": true
+      },
+      "armorHits": 1
+    },
+    "g1b_sp5": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g1b_sp5",
+      "cancels": [
+        "super"
+      ]
+    },
+    "g1b_sp6": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g1b_sp6",
+      "cancels": [
+        "super"
+      ]
+    },
+    "g1b_superb": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g1b_superb",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g1b_superb_cine"
+      },
+      "requiresAwakening": true
+    },
+    "g1b_superb_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g1b_superb_cine",
+      "invuln": [
+        0,
+        282
+      ],
+      "cinematic": "kit.eons",
+      "cineParams": {
+        "helper": "orc",
+        "years": 1000,
+        "say": "Boys! ICEBERG!",
+        "end": "THAWED OUT!"
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 400,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 260,
+        "hold": "inPlace"
+      }
+    },
+    "g1b_supera": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g1b_supera",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g1b_supera_cine"
+      }
+    },
+    "g1b_supera_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g1b_supera_cine",
+      "invuln": [
+        0,
+        212
+      ],
+      "cinematic": "kit.freeze",
+      "cineParams": {
+        "say": "Stay cold.",
+        "end": "SHATTERED!"
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 330,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 190,
+        "hold": "inPlace"
+      }
+    }
+  },
+  "commands": [
+    {
+      "name": "Club Swing",
+      "input": "M",
+      "state": "g1b_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Glacier Smash",
+      "input": "H",
+      "state": "g1b_tc2",
+      "chainOnly": true
+    },
+    {
+      "name": "Avalanche Charge",
+      "input": "236M",
+      "state": "g1b_sp1"
+    },
+    {
+      "name": "Permafrost",
+      "input": "214M",
+      "state": "g1b_sp2"
+    },
+    {
+      "name": "Icicle Hurl",
+      "input": "236L",
+      "state": "g1b_sp3"
+    },
+    {
+      "name": "Thousand-Year Iceberg",
+      "input": "236S",
+      "state": "g1b_superb",
+      "requiresAwakening": true
+    },
+    {
+      "name": "Deep Freeze",
+      "input": "236S",
+      "state": "g1b_supera"
+    }
+  ],
+  "cpu": {
+    "pokes": [
+      "5M",
+      "g1b_sp1",
+      "g1b_sp2"
+    ],
+    "zoning": [
+      "g1b_sp3"
+    ],
+    "combos": [
+      [
+        "5L",
+        "g1b_tc1",
+        "g1b_tc2"
+      ],
+      [
+        "2L",
+        "2M",
+        "g1b_sp3"
+      ]
+    ]
+  },
+  "awakening": {
+    "name": "Orc Entourage",
+    "description": "Spend 1 bar: Three more ice orcs join him: team-up specials, and he hits faster. The Super becomes Thousand-Year Iceberg.",
+    "mode": "install",
+    "trigger": {
+      "type": "meter",
+      "resource": "meter",
+      "cost": 1000
+    },
+    "durationFrames": 600,
+    "palette": "awake",
+    "auraColor": "#a8d8f0",
+    "statOverrides": {
+      "walkSpeed": 1.4
+    },
+    "damageMultiplier": 1.15,
+    "look": {
+      "text": "*the boys are here*",
+      "textColor": "#c8f0ff"
+    },
+    "spritePrefix": "g1b_gnash.awake.",
+    "stateOverrides": {
+      "g1b_sp1": "g1b_sp4",
+      "g1b_sp2": "g1b_sp5",
+      "g1b_sp3": "g1b_sp6"
+    }
+  }
+}

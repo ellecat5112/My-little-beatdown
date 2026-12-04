@@ -19,7 +19,7 @@
  * Gore follows the Cutscene Gore setting like the hand-made cutscenes.
  */
 import { beam, clamp01, easeOut, epx4, lerp, type CineEnv, type Cinematic } from './cineKit';
-import { TAU, bleed, disc, easeIn, flashScreen, gore, hash, oval, rect, speech, spot } from './cineMane';
+import { TAU, bleed, disc, easeIn, fireBreath, flashScreen, gore, hash, oval, rect, speech, spot } from './cineMane';
 import { drawText } from './font';
 import { VH, VW } from './screen';
 
@@ -775,6 +775,8 @@ const stampede: Cinematic = {
       const col = pick(cs, i);
       if (kind === 'ponies') {
         poseAt(e, (e.t >> 2) % 2 ? 'walk1' : 'walk2', x, lane * 0.3, dir, { tint: col, alpha: 0.95 });
+      } else if (kind === 'cell') {
+        poseAt(e, str(e, 'cell', 'proj'), x, lane * 0.3 - 10, dir, { rot: Math.sin(e.t * 0.6 + i) * 0.15 });
       } else if (kind === 'birds' || kind === 'butterflies') {
         const fy = -20 - hash(i + 2) * 50 + Math.sin(e.t * 0.5 + i) * 4;
         drawProp(g, kind === 'birds' ? 'bolt' : 'butterfly', e.sx(x), e.sy(fy), 6 + hash(i) * 3, Math.sin(e.t * 0.8 + i) * 0.3, col);
@@ -1361,6 +1363,706 @@ const bloom: Cinematic = {
   },
 };
 
+// ============================================================ monster templates (G1 Pack 2)
+
+const LAVA = ['#ff4a10', '#ff9a20', '#ffe060', '#a01808'];
+const WATER = ['#0a5a98', '#1a7ab8', '#3aa0d8', '#8ad8f8'];
+const ICE = ['#7ac8f0', '#b0e4ff', '#e0f6ff', '#ffffff'];
+
+/** A wavy liquid band from screen x0 to x1 with its crest at screen y. */
+function liquid(g: CanvasRenderingContext2D, x0: number, x1: number, crest: number, base: number, t: number, cs: string[], layers = 3): void {
+  for (let L = 0; L < layers; L++) {
+    g.fillStyle = cs[Math.min(L, cs.length - 1)]!;
+    g.beginPath();
+    g.moveTo(x0, base);
+    for (let i = 0; i <= 24; i++) {
+      const x = lerp(x0, x1, i / 24);
+      g.lineTo(x, crest + L * 5 + Math.sin(i * 0.8 + t * 0.35 + L * 1.7) * 4);
+    }
+    g.lineTo(x1, base);
+    g.fill();
+  }
+}
+
+/** A zigzag lightning bolt between two screen points. */
+function bolt(g: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, seed: number, col = '#ffff90'): void {
+  g.strokeStyle = col;
+  g.lineWidth = 2;
+  g.beginPath();
+  g.moveTo(x0, y0);
+  for (let i = 1; i < 8; i++) {
+    const k = i / 8;
+    g.lineTo(lerp(x0, x1, k) + (hash(seed + i) - 0.5) * 18, lerp(y0, y1, k));
+  }
+  g.lineTo(x1, y1);
+  g.stroke();
+  g.strokeStyle = '#ffffff';
+  g.lineWidth = 1;
+  g.stroke();
+}
+
+/** A puffy cloud of discs centred at screen (x, y). */
+function cloud(g: CanvasRenderingContext2D, x: number, y: number, r: number, col: string, t = 0): void {
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * TAU + t * 0.02;
+    disc(g, x + Math.cos(a) * r * 0.7, y + Math.sin(a) * r * 0.35, r * (0.45 + hash(i) * 0.2), col);
+  }
+  disc(g, x, y, r * 0.6, col);
+}
+
+/** A pony skeleton lying on its side, feet at screen (x, y). */
+function skeleton(g: CanvasRenderingContext2D, x: number, y: number, dir: number): void {
+  const B = '#f0ead8', D = '#5a5040';
+  const r = (px: number, py: number, w: number, h: number, c = B) => rect(g, x + (dir > 0 ? px : -px - w), y + py, w, h, c);
+  r(-18, -5, 30, 3, D); r(-17, -5, 28, 2);                       // spine
+  for (let i = 0; i < 6; i++) { r(-12 + i * 4, -11, 2, 7, D); r(-12 + i * 4, -10, 1, 6); }  // ribs
+  r(12, -10, 11, 8, D); r(13, -9, 9, 6);                          // skull
+  rect(g, x + dir * 18 - 1, y - 7, 3, 3, '#201810');              // eye socket
+  r(20, -4, 6, 3, D); r(21, -4, 4, 2);                            // jaw
+  for (const lx of [-16, -12, 4, 8]) { r(lx, -2, 2, 3, D); r(lx - 4, 0, 8, 1); }  // legs splayed
+  r(-26, -4, 9, 2, D); r(-26, -4, 8, 1);                          // tail bone
+}
+
+/* wave: the attacker leaps off screen and surfs a wave right across the arena. ride (pose), char: yes | no. */
+const wave: Cinematic = {
+  letterbox: true,
+  self(e) {
+    const c = clock(e);
+    if (c.in(0.08, 0.22)) return { dy: -easeIn(c.p(0.08, 0.22)) * 220 };
+    if (c.in(0.22, 0.9)) return { hide: true };
+    return null;
+  },
+  victim(e) {
+    const c = clock(e);
+    if (c.in(0.45, 0.82)) {
+      const k = c.p(0.45, 0.82);
+      const burn = str(e, 'char', 'yes') === 'yes';
+      return { dy: -30 - Math.sin(k * Math.PI) * 30, dx: spot(e).dir * k * 40, rot: k * TAU * 1.5, tint: burn ? '#200805' : undefined, tintAlpha: burn ? k * 0.7 : 0 };
+    }
+    if (c.in(0.82, 1)) return { dx: spot(e).dir * 40, rot: Math.PI / 2, squash: [1, 0.8], tint: str(e, 'char', 'yes') === 'yes' ? '#200805' : undefined, tintAlpha: 0.6 };
+    return null;
+  },
+  front(e) {
+    const c = clock(e);
+    const { v, dir } = spot(e);
+    const { g, vfx } = e;
+    const cs = e.params.colors ? colors(e) : LAVA;
+    sayLine(e, 0.12);
+    if (c.in(0.22, 0.4) && e.t % 8 < 5) drawText(g, 'RUMBLE', VW / 2, 40, { color: cs[1]!, align: 'center', scale: 2 });
+    if (c.in(0.22, 0.4) && e.t % 6 === 0) vfx.shake(3, 'v');
+    if (c.in(0.3, 0.9)) {
+      // The wave front sweeps across the whole screen in the attacker's facing.
+      const k = c.p(0.3, 0.8);
+      const front = dir > 0 ? lerp(-140, VW + 140, k) : lerp(VW + 140, -140, k);
+      const tail = dir > 0 ? -20 : VW + 20;
+      const crest = e.sy(0) - 70 - Math.sin(k * Math.PI) * 20;
+      const recede = c.p(0.8, 0.9);
+      liquid(g, tail, front, crest + recede * 80, VH + 10, e.t, [cs[3] ?? cs[0]!, cs[0]!, cs[1]!, cs[2] ?? cs[1]!], 4);
+      // The rider on the crest.
+      if (recede < 0.5) {
+        const sx = front - dir * 22;
+        const stageX = v + (sx - e.sx(v));
+        poseAt(e, str(e, 'ride', 'p.lean'), stageX, (crest - e.sy(0)) + 4, dir);
+      }
+      if (e.t % 3 === 0) vfx.puff(v + (Math.random() - 0.5) * 60, -10 - Math.random() * 40, dir * 2, -2, pick(cs, e.t), 24, 2, 0.12);
+    }
+    if (c.at(0.5)) { vfx.shake(12, 'h'); flashScreen(e, 3, cs[2]); }
+    endWord(e, 0.82, 1.05, 'WIPED OUT!');
+  },
+};
+
+/* pour: the attacker grips them and pours molten stuff down their throat; they glow, then melt. colors. */
+const pour: Cinematic = {
+  letterbox: true,
+  self(e) {
+    const c = clock(e);
+    const { a, v, dir } = spot(e);
+    const close = v - dir * 26 - a;
+    if (c.u < 0.15) return { dx: close * easeOut(c.p(0, 0.15)) };
+    return { dx: close };
+  },
+  victim(e) {
+    const c = clock(e);
+    const cs = e.params.colors ? colors(e) : LAVA;
+    if (c.in(0.12, 0.25)) return { dy: -c.p(0.12, 0.25) * 22 };
+    if (c.in(0.25, 0.68)) return { dy: -22, dx: Math.sin(e.t * 1.5) * 1.5, tint: cs[1], tintAlpha: c.p(0.25, 0.68) * 0.75 };
+    if (c.in(0.68, 1)) {
+      const k = c.p(0.68, 0.9);
+      if (gore(e)) return { squash: [1 + k * 1.2, Math.max(0.06, 1 - k)], tint: cs[0], tintAlpha: 0.8, dy: -22 * (1 - k) };
+      return { rot: Math.PI / 2 * k, dy: -22 * (1 - k), tint: '#201010', tintAlpha: 0.7 };
+    }
+    return null;
+  },
+  front(e) {
+    const c = clock(e);
+    const { v, dir } = spot(e);
+    const { g, vfx } = e;
+    const cs = e.params.colors ? colors(e) : LAVA;
+    sayLine(e, 0.14);
+    if (c.in(0.25, 0.68)) {
+      const mx = e.sx(v + dir * 6), my = e.sy(-60);
+      const hx = mx - dir * 8, hy = my - 30;
+      g.fillStyle = cs[0]!;
+      g.fillRect(Math.min(hx, mx) - 1, hy, Math.abs(mx - hx) + 3, 4);
+      for (let i = 0; i < 4; i++) rect(g, mx - 2 + Math.sin(e.t * 0.6 + i) * 1, hy + i * 8, 4, 9, pick(cs, i + (e.t >> 1)));
+      if (e.t % 4 === 0) vfx.puff(v + dir * 6, -58, (Math.random() - 0.5) * 2, -1.5, pick(cs, e.t), 20, 2, 0.06);
+      if (e.t % 16 < 9) drawText(g, 'GLUG', e.sx(v - dir * 30), e.sy(-80), { color: cs[2] ?? '#ffe060', align: 'center' });
+      const glow = c.p(0.4, 0.68);
+      if (glow > 0) for (let i = 0; i < 3; i++) rect(g, e.sx(v) - 8 + hash(i + (e.t >> 3)) * 16, e.sy(-40) + hash(i + 7) * 20, 2, 2, '#fff6a0');
+    }
+    if (c.at(0.68)) { vfx.shake(8, 'h'); flashScreen(e, 3, cs[1]); }
+    if (c.in(0.7, 1) && gore(e)) {
+      const k = c.p(0.7, 0.9);
+      oval(g, e.sx(v), e.sy(0) - 4, 10 + k * 26, 2 + k * 3, cs[0]!);
+      oval(g, e.sx(v), e.sy(0) - 5, 6 + k * 16, 1 + k * 2, cs[2] ?? cs[1]!);
+      if (e.t % 5 === 0) vfx.puff(v + (Math.random() - 0.5) * 30, -4, 0, -1, '#606060', 30, 2, -0.02);
+    }
+    endWord(e, 0.72, 1.05, gore(e) ? 'MELTED!' : 'TOASTED!');
+  },
+};
+
+/* flood: a portal opens over them and pours an entire ocean down. colors (portal). */
+const flood: Cinematic = {
+  letterbox: true,
+  victim(e) {
+    const c = clock(e);
+    if (c.in(0.36, 0.78)) return { dy: -10 - c.p(0.36, 0.78) * 40 + Math.sin(e.t * 0.2) * 6, rot: Math.sin(e.t * 0.12) * 1.2, tint: '#2060a0', tintAlpha: 0.35 };
+    if (c.in(0.78, 1)) return { rot: Math.PI / 2, squash: [1.1, 0.8] };
+    return null;
+  },
+  front(e) {
+    const c = clock(e);
+    const { v } = spot(e);
+    const { g, vfx } = e;
+    const cs = colors(e);
+    sayLine(e, 0.14);
+    const px = e.sx(v), py = e.sy(-150);
+    const open = c.p(0.08, 0.26) * (1 - c.p(0.82, 0.92));
+    if (open > 0) {
+      oval(g, px, py, 50 * open + 4, 12 * open + 2, cs[0]!);
+      oval(g, px, py, 44 * open, 9 * open, '#0a0418');
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * TAU + e.t * 0.08;
+        rect(g, px + Math.cos(a) * 50 * open, py + Math.sin(a) * 12 * open, 2, 2, pick(cs, i));
+      }
+    }
+    if (c.in(0.26, 0.8)) {
+      const fall = c.p(0.26, 0.36);
+      const w = 70 * open;
+      g.fillStyle = WATER[1]!;
+      g.fillRect(px - w / 2, py, w, (e.sy(0) - py) * fall);
+      for (let i = 0; i < 6; i++) rect(g, px - w / 2 + hash(i) * w, py + ((e.t * 6 + i * 30) % Math.max(1, (e.sy(0) - py) * fall)), 2, 10, WATER[3]!);
+      // Sea level rises to fill the screen.
+      const lvl = lerp(e.sy(0) + 8, 10, easeOut(c.p(0.32, 0.6))) + c.p(0.72, 0.84) * (e.sy(0) - 2);
+      g.globalAlpha = 0.72;
+      liquid(g, -10, VW + 10, lvl, VH + 10, e.t, WATER, 3);
+      g.globalAlpha = 1;
+      if (e.t % 3 === 0) vfx.puff(v + (Math.random() - 0.5) * 120, -Math.random() * 120, 0, -1.4, '#c0f0ff', 30, 2, -0.02);
+      if (c.in(0.4, 0.7) && e.t % 20 < 12) drawText(g, 'BLUB', px + 30, e.sy(-60), { color: '#ffffff', align: 'center' });
+    }
+    if (c.at(0.34)) { vfx.shake(14, 'v'); flashScreen(e, 3, WATER[3]); }
+    endWord(e, 0.82, 1.05, 'WASHED UP!');
+  },
+};
+
+/* insideout: a spell twists them round and round until they're inside out. */
+const insideout: Cinematic = {
+  letterbox: true,
+  victim(e) {
+    const c = clock(e);
+    if (c.in(0.15, 0.6)) {
+      const k = c.p(0.15, 0.6);
+      return { dy: -10 - k * 20, squash: [Math.cos(e.t * (0.2 + k * 0.6)), 1 + k * 0.2], rot: Math.sin(e.t * 0.5) * k * 0.6 };
+    }
+    if (c.in(0.6, 1)) {
+      const k = c.p(0.6, 0.7);
+      return { dy: -30 * (1 - c.p(0.85, 0.95)), squash: [1 + (1 - k) * 0.4, 1], tint: gore(e) ? '#b01028' : '#ff80c0', tintAlpha: 0.85, rot: c.p(0.85, 0.95) * Math.PI / 2 };
+    }
+    return null;
+  },
+  front(e) {
+    const c = clock(e);
+    const { v } = spot(e);
+    const { g, vfx } = e;
+    const cs = colors(e);
+    sayLine(e, 0.14);
+    if (c.in(0.1, 0.62)) {
+      const r = 30 + Math.sin(e.t * 0.2) * 3;
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * TAU - e.t * 0.1;
+        rect(g, e.sx(v) + Math.cos(a) * r, e.sy(-30) + Math.sin(a) * r * 0.4, 3, 3, pick(cs, i));
+      }
+      if (e.t % 14 < 8) drawText(g, pick(['TWIST', 'TURN', 'WRING'], e.t / 14), e.sx(v), e.sy(-80), { color: cs[0]!, align: 'center' });
+    }
+    if (c.at(0.6)) {
+      flashScreen(e, 5, gore(e) ? '#ff2040' : '#ffffff');
+      vfx.shake(10, 'h');
+      bleed(e, v, -40, gore(e) ? 30 : 16, 3, 2);
+    }
+    if (c.in(0.62, 0.9)) {
+      // Veins / lining pattern over the turned body.
+      for (let i = 0; i < 10; i++) rect(g, e.sx(v) - 12 + hash(i) * 24, e.sy(-50) + hash(i + 3) * 40 + c.p(0.85, 0.95) * 20, 1 + (i % 2), 3, gore(e) ? '#ffd0d0' : pick(cs, i));
+    }
+    endWord(e, 0.62, 1.05, 'INSIDE OUT!');
+  },
+};
+
+/* freeze: they're gripped, frozen solid, lifted and dropped so they shatter. */
+const freeze: Cinematic = {
+  letterbox: true,
+  self(e) {
+    const c = clock(e);
+    const { a, v, dir } = spot(e);
+    const close = v - dir * 28 - a;
+    return { dx: close * easeOut(c.p(0, 0.12)) };
+  },
+  victim(e) {
+    const c = clock(e);
+    if (c.in(0.12, 0.45)) return { tint: '#a0e0ff', tintAlpha: c.p(0.12, 0.45) * 0.8, dx: c.u < 0.3 ? Math.sin(e.t * 1.6) : 0 };
+    if (c.in(0.45, 0.62)) return { tint: '#a0e0ff', tintAlpha: 0.8, dy: c.u < 0.56 ? -c.p(0.45, 0.56) * 60 : lerp(-60, 0, easeIn(c.p(0.56, 0.62))) };
+    if (c.in(0.62, 1)) return gore(e) ? { hide: true } : { rot: Math.PI / 2, tint: '#a0e0ff', tintAlpha: 0.5, dx: Math.sin(e.t * 2) * 0.8 };
+    return null;
+  },
+  front(e) {
+    const c = clock(e);
+    const { v } = spot(e);
+    const { g, vfx } = e;
+    const cs = e.params.colors ? colors(e) : ICE;
+    sayLine(e, 0.14);
+    const lift = c.in(0.45, 0.62) ? (c.u < 0.56 ? -c.p(0.45, 0.56) * 60 : lerp(-60, 0, easeIn(c.p(0.56, 0.62)))) : 0;
+    if (c.in(0.14, 0.62)) {
+      const k = c.p(0.14, 0.42);
+      const h = 64 * k;
+      g.globalAlpha = 0.55;
+      rect(g, e.sx(v) - 20, e.sy(lift) - h, 40, h, cs[0]!);
+      g.globalAlpha = 0.8;
+      rect(g, e.sx(v) - 18, e.sy(lift) - h, 3, h, cs[3] ?? '#ffffff');
+      rect(g, e.sx(v) + 10, e.sy(lift) - h + 4, 2, h * 0.6, cs[2] ?? '#ffffff');
+      g.globalAlpha = 1;
+      if (e.t % 5 === 0) vfx.puff(v + (Math.random() - 0.5) * 40, -Math.random() * 60, 0, -0.5, '#ffffff', 20, 1, -0.01);
+    }
+    if (c.at(0.62)) {
+      vfx.shake(14, 'v');
+      flashScreen(e, 4, '#e0f6ff');
+      for (let i = 0; i < 26; i++) vfx.puff(v, -20, (Math.random() - 0.5) * 9, -Math.random() * 6, pick(cs, i), 40, 3, 0.2);
+      if (gore(e)) bleed(e, v, -14, 18, 4, 2);
+    }
+    if (c.in(0.62, 1)) for (let i = 0; i < 12; i++) {
+      const k = Math.min(1, c.p(0.62, 0.72));
+      const x = e.sx(v) + (hash(i) - 0.5) * 90 * k;
+      const y = e.sy(0) - 3 - Math.sin(k * Math.PI) * 30 * hash(i + 2);
+      g.fillStyle = pick(cs, i);
+      g.beginPath();
+      g.moveTo(x - 4, y + 2); g.lineTo(x + 3, y + 2); g.lineTo(x, y - 5 - (i % 3) * 2);
+      g.fill();
+    }
+    endWord(e, 0.64, 1.05, 'SHATTERED!');
+  },
+};
+
+/* eons: the helpers raise a giant iceberg around them; a thousand years pass; a skeleton thaws out.
+   helper (a cell of the attacker drawn three times), years. */
+const eons: Cinematic = {
+  letterbox: true,
+  victim(e) {
+    const c = clock(e);
+    if (c.in(0.2, 0.45)) return { tint: '#a0e0ff', tintAlpha: c.p(0.2, 0.45) * 0.7, dx: Math.sin(e.t * 1.4) * (1 - c.p(0.2, 0.45)) };
+    if (c.in(0.45, 0.7)) return { tint: '#a0e0ff', tintAlpha: 0.7 };
+    if (c.u >= 0.7 && c.u < 1) return { hide: true };
+    return null;
+  },
+  self(e) {
+    const c = clock(e);
+    return c.in(0.45, 0.7) ? { hide: true } : null;
+  },
+  back(e) {
+    const c = clock(e);
+    if (!c.in(0.45, 0.7)) return;
+    // Time-lapse: the sky flickers day and night.
+    const k = c.p(0.45, 0.7);
+    const day = Math.sin(e.t * 0.9) > 0;
+    e.g.globalAlpha = 0.85;
+    skyBands(e.g, day ? SKIES.day! : SKIES.night!);
+    e.g.globalAlpha = 1;
+    disc(e.g, ((e.t * 23) % (VW + 40)) - 20, 30 + Math.sin(e.t * 0.9) * 20, 6, day ? '#ffe060' : '#e0e0f0');
+    void k;
+  },
+  front(e) {
+    const c = clock(e);
+    const { v, dir } = spot(e);
+    const { g, vfx } = e;
+    const cs = e.params.colors ? colors(e) : ICE;
+    sayLine(e, 0.14);
+    const helper = str(e, 'helper', 'orc');
+    if (c.in(0.06, 0.45)) {
+      const k = easeOut(c.p(0.06, 0.18));
+      const spots = [-56, -34, 40];
+      spots.forEach((dx, i) => poseAt(e, helper, v + dx * k + (dx < 0 ? -1 : 1) * (1 - k) * 120, -18, dx < 0 ? 1 : -1, { scale: 1.5 }));
+      void dir;
+    }
+    // The iceberg: a jagged translucent mass that grows from the ground and melts away later.
+    const grow = c.p(0.18, 0.4) * (1 - c.p(0.7, 0.85));
+    if (grow > 0) {
+      const h = 140 * grow, w = 70 * grow;
+      const bx = e.sx(v), by = e.sy(0) + 4;
+      g.globalAlpha = 0.7;
+      g.fillStyle = cs[0]!;
+      g.beginPath();
+      g.moveTo(bx - w, by); g.lineTo(bx - w * 0.8, by - h * 0.6); g.lineTo(bx - w * 0.3, by - h); g.lineTo(bx + w * 0.1, by - h * 0.82);
+      g.lineTo(bx + w * 0.5, by - h * 0.95); g.lineTo(bx + w * 0.9, by - h * 0.5); g.lineTo(bx + w, by);
+      g.fill();
+      g.fillStyle = cs[2] ?? '#ffffff';
+      g.beginPath();
+      g.moveTo(bx - w * 0.3, by - h); g.lineTo(bx - w * 0.15, by - h * 0.4); g.lineTo(bx - w * 0.5, by - h * 0.5);
+      g.fill();
+      g.globalAlpha = 1;
+      if (c.u > 0.7 && e.t % 3 === 0) vfx.puff(v + (Math.random() - 0.5) * w, -Math.random() * h, 0, 1.5, cs[1]!, 20, 1, 0.1);
+    }
+    if (c.at(0.4)) { vfx.shake(10, 'v'); flashScreen(e, 3, '#e0f6ff'); }
+    if (c.in(0.45, 0.7)) {
+      const yrs = Math.round(num(e, 'years', 1000) * easeOut(c.p(0.45, 0.66)));
+      rect(g, 0, VH / 2 - 22, VW, 30, 'rgba(0,0,0,0.6)');
+      drawText(g, `${yrs} YEARS LATER...`, VW / 2, VH / 2 - 14, { color: '#ffffff', align: 'center', scale: 2 });
+      drawText(g, '>> >> >>', VW / 2, VH / 2 + 2, { color: cs[1]!, align: 'center' });
+    }
+    if (c.in(0.72, 1)) skeleton(g, e.sx(v), e.sy(0), -dir);
+    if (c.in(0.86, 1)) drawText(g, '...oh.', e.sx(v), e.sy(-30), { color: '#ffffff', align: 'center' });
+    endWord(e, 0.78, 1.05, 'THAWED OUT!');
+  },
+};
+
+/* engulf: the attacker becomes a cloud, swallows them up and smothers them. colors. */
+const engulf: Cinematic = {
+  letterbox: true,
+  self(e) {
+    const c = clock(e);
+    return c.in(0.12, 0.86) ? { hide: true } : null;
+  },
+  victim(e) {
+    const c = clock(e);
+    if (c.in(0.3, 0.84)) return { dx: Math.sin(e.t * 1.3) * 2 * (1 - c.p(0.3, 0.84)), dy: -6, tint: '#6070c0', tintAlpha: c.p(0.3, 0.84) * 0.6 };
+    if (c.in(0.84, 1)) return { rot: Math.PI / 2 * c.p(0.84, 0.92), tint: '#6070c0', tintAlpha: 0.5 };
+    return null;
+  },
+  front(e) {
+    const c = clock(e);
+    const { a, v } = spot(e);
+    const { g, vfx } = e;
+    const cs = colors(e);
+    sayLine(e, 0.12);
+    if (c.at(0.12)) vfx.spawn('poof', a, -30, 0);
+    if (c.in(0.12, 0.86)) {
+      const k = easeOut(c.p(0.12, 0.3));
+      const x = lerp(a, v, k);
+      const r = 18 + c.p(0.3, 0.45) * 24 - c.p(0.8, 0.86) * 30;
+      g.globalAlpha = 0.9;
+      cloud(g, e.sx(x), e.sy(-30), Math.max(4, r), cs[1] ?? '#c0c8e0', e.t);
+      cloud(g, e.sx(x), e.sy(-34), Math.max(3, r * 0.8), cs[0]!, -e.t);
+      g.globalAlpha = 1;
+      if (c.in(0.3, 0.8)) {
+        disc(g, e.sx(x) + 6, e.sy(-40), 2, '#ffff60');
+        disc(g, e.sx(x) + 14, e.sy(-40), 2, '#ffff60');
+        if (e.t % 18 < 10) drawText(g, pick(['mmph!', '...!', '*gasp*'], e.t / 18), e.sx(v), e.sy(-74), { color: '#ffffff', align: 'center' });
+        if (e.t % 8 === 0) vfx.puff(v + (Math.random() - 0.5) * 30, -30, (Math.random() - 0.5) * 2, -1, cs[1] ?? '#c0c8e0', 24, 3, -0.02);
+      }
+    }
+    if (c.at(0.86)) vfx.spawn('poof', v, -30, 0);
+    endWord(e, 0.86, 1.05, 'SMOTHERED!');
+  },
+};
+
+/* wrath: the attacker swells to giant size and the heavens strike them again and again. hits. */
+const wrath: Cinematic = {
+  letterbox: true,
+  self(e) {
+    const c = clock(e);
+    const s = 1 + easeOut(c.p(0.05, 0.25)) * 1.2 - c.p(0.9, 1) * 1.2;
+    return { squash: [s, s] };
+  },
+  victim(e) {
+    const c = clock(e);
+    if (c.in(0.3, 0.85)) return { dx: Math.sin(e.t * 2.3) * 2, tint: e.t % 6 < 3 ? '#ffffff' : '#101018', tintAlpha: 0.3 + c.p(0.3, 0.85) * 0.5 };
+    if (c.in(0.85, 1)) return { rot: Math.PI / 2, tint: '#101018', tintAlpha: 0.8 };
+    return null;
+  },
+  back(e) {
+    const c = clock(e);
+    const k = c.p(0.1, 0.3) * (1 - c.p(0.9, 1));
+    if (k <= 0) return;
+    e.g.globalAlpha = 0.7 * k;
+    rect(e.g, -8, -8, VW + 16, VH + 16, '#14142a');
+    e.g.globalAlpha = 1;
+    for (let i = 0; i < 6; i++) cloud(e.g, ((i * 80 + e.t * 0.3) % (VW + 80)) - 40, 20 + hash(i) * 20, 26, '#2a2a40', e.t + i * 9);
+  },
+  front(e) {
+    const c = clock(e);
+    const { v } = spot(e);
+    const { g, vfx } = e;
+    const cs = e.params.colors ? colors(e) : ['#ffff90', '#a0c0ff', '#ffffff'];
+    sayLine(e, 0.2);
+    const hits = Math.max(3, Math.round(num(e, 'hits', 9)));
+    for (let i = 0; i < hits; i++) {
+      const at = 0.3 + (i / hits) * 0.5;
+      if (c.in(at, at + 0.035)) {
+        bolt(g, e.sx(v) + (hash(i) - 0.5) * 60, -4, e.sx(v) + (hash(i + 1) - 0.5) * 10, e.sy(-24), i * 13 + (e.t >> 1), pick(cs, i));
+        if (i % 3 === 0) flashScreen(e, 1, '#ffffff');
+      }
+      if (c.at(at)) {
+        vfx.shake(6, 'v');
+        vfx.spawn('sparkle', v, -24, 0);
+        if (gore(e)) bleed(e, v, -24, 4, 2, 1);
+      }
+    }
+    if (c.in(0.3, 0.82) && e.t % 14 < 8) drawText(g, pick(words(e, ['KRAKOOM', 'ZZAP', 'BOOM']), e.t / 14), e.sx(v), e.sy(-84), { color: cs[0]!, align: 'center', scale: 2 });
+    if (c.at(0.82)) { flashScreen(e, 6, '#ffffff'); vfx.shake(16, 'v'); vfx.spawn('slam', v, 0, 0); }
+    endWord(e, 0.85, 1.05, 'SMITED!');
+  },
+};
+
+/* toss: the attacker hurls a helper at them on a stream of fire. cell (the thing thrown), colors (fire). */
+const toss: Cinematic = {
+  letterbox: true,
+  victim(e) {
+    const c = clock(e);
+    if (c.in(0.45, 0.85)) return { dx: spot(e).dir * c.p(0.45, 0.6) * 20 + Math.sin(e.t * 1.7), tint: '#201008', tintAlpha: c.p(0.5, 0.85) * 0.75, rot: -spot(e).dir * 0.2 };
+    if (c.in(0.85, 1)) return { dx: spot(e).dir * 20, rot: Math.PI / 2, tint: '#201008', tintAlpha: 0.75 };
+    return null;
+  },
+  front(e) {
+    const c = clock(e);
+    const { a, v, dir } = spot(e);
+    const { g, vfx } = e;
+    const cs = e.params.colors ? colors(e) : FIRE_T;
+    sayLine(e, 0.16);
+    const cell = str(e, 'cell', 'proj');
+    if (c.in(0.2, 0.46)) {
+      const k = c.p(0.2, 0.46);
+      const x = lerp(a + dir * 20, v, k);
+      const y = -40 - Math.sin(k * Math.PI) * 50;
+      poseAt(e, cell, x, y, dir, { rot: dir * k * TAU, scale: 1.4 });
+      if (e.t % 2 === 0) vfx.puff(x, y, -dir, 0, pick(cs, e.t), 14, 2, 0);
+    }
+    if (c.in(0.4, 0.85)) {
+      fireBreath(g, e.sx(a + dir * 18), e.sy(-40), e.sx(v + dir * 10), e.sy(-30), 22, e.t, cs);
+      if (e.t % 3 === 0) vfx.puff(v, -30 - Math.random() * 20, dir, -1.5, pick(cs, e.t), 22, 2, -0.04);
+    }
+    if (c.at(0.46)) { vfx.shake(10, 'h'); flashScreen(e, 3, cs[2]); vfx.spawn('slam', v, -20, 0); }
+    if (c.in(0.46, 0.85)) poseAt(e, cell, v - dir * 6, -46 + Math.sin(e.t * 0.6) * 2, -dir);
+    endWord(e, 0.86, 1.05, 'TOASTED!');
+  },
+};
+const FIRE_T = ['#a01010', '#ff4a1a', '#ff9a2a', '#ffe066', '#ffffff'];
+
+/* crush: the attacker comes over and squashes them. style: sit | topple; sprite (pose while on top). */
+const crush: Cinematic = {
+  letterbox: true,
+  self(e) {
+    const c = clock(e);
+    const { a, v, dir } = spot(e);
+    const style = str(e, 'style', 'sit');
+    if (style === 'topple') {
+      if (c.u < 0.3) return { dx: (v - dir * 30 - a) * easeOut(c.p(0, 0.25)), rot: Math.sin(e.t * 0.6) * 0.06 * c.p(0, 0.3) };
+      const k = easeIn(c.p(0.3, 0.42));
+      return { dx: v - dir * 30 - a, rot: dir * k * (Math.PI / 2) * (1 - c.p(0.88, 1)) };
+    }
+    const walk = easeOut(c.p(0, 0.3));
+    const hop = c.in(0.3, 0.48) ? -Math.sin(c.p(0.3, 0.48) * Math.PI) * 50 : 0;
+    return { dx: (v - a) * walk, dy: hop, squash: c.in(0.48, 0.55) ? [1.15, 0.85] : [1, 1] };
+  },
+  victim(e) {
+    const c = clock(e);
+    if (c.in(0.1, 0.4)) return { dx: Math.sin(e.t * 0.9) * 1.5 };
+    if (c.in(0.42, 1)) {
+      if (gore(e)) return { hide: true };
+      return { squash: [1.9, 0.15 + c.p(0.85, 1) * 0.5] };
+    }
+    return null;
+  },
+  front(e) {
+    const c = clock(e);
+    const { v, dir } = spot(e);
+    const { g, vfx } = e;
+    const cs = colors(e);
+    sayLine(e, 0.16);
+    if (c.in(0.12, 0.42) && e.t % 10 < 6) drawText(g, '!', e.sx(v), e.sy(-58), { color: '#ff4040', align: 'center', scale: 3 });
+    if (c.at(0.45)) {
+      vfx.shake(18, 'v');
+      vfx.spawn('slam', v, 0, 0);
+      vfx.spawn('quake', v, 0, 0);
+      flashScreen(e, 4);
+      bleed(e, v, -4, gore(e) ? 30 : 14, 5, 1);
+    }
+    if (c.in(0.45, 1) && gore(e)) {
+      const k = Math.min(1, c.p(0.45, 0.5));
+      oval(g, e.sx(v + dir * 10), e.sy(0) - 4, 14 + k * 40, 2 + k * 3, '#900010');
+      oval(g, e.sx(v + dir * 10), e.sy(0) - 5, 10 + k * 28, 1 + k * 2, '#c80018');
+    }
+    if (c.in(0.5, 0.85) && e.t % 16 < 10) drawText(g, pick(words(e, ['CRUNCH', 'SQUISH']), e.t / 16), e.sx(v), e.sy(-90), { color: cs[0]!, align: 'center', scale: 2 });
+    endWord(e, 0.5, 1.05, gore(e) ? 'RED SMEAR!' : 'FLATTENED!');
+  },
+};
+
+/* maul: the attacker pounces and a savage dust-up follows. */
+const maul: Cinematic = {
+  letterbox: true,
+  self(e) {
+    const c = clock(e);
+    const { a, v } = spot(e);
+    if (c.u < 0.2) return { dx: (v - a) * easeOut(c.p(0, 0.2)), dy: -Math.sin(c.p(0, 0.2) * Math.PI) * 40 };
+    if (c.in(0.2, 0.82)) return { hide: true };
+    if (c.u < 1) return { dx: v - a - spot(e).dir * 24 };
+    return null;
+  },
+  victim(e) {
+    const c = clock(e);
+    if (c.in(0.2, 0.82)) return { hide: true };
+    if (c.in(0.82, 1)) return gore(e) ? { hide: true } : { rot: Math.PI / 2, squash: [1.2, 0.7] };
+    return null;
+  },
+  front(e) {
+    const c = clock(e);
+    const { v } = spot(e);
+    const { g, vfx } = e;
+    const cs = colors(e);
+    sayLine(e, 0.16);
+    if (c.in(0.2, 0.82)) {
+      const x = e.sx(v) + Math.sin(e.t * 0.7) * 6, y = e.sy(-24) + Math.cos(e.t * 0.9) * 3;
+      cloud(g, x, y, 30, '#c8b890', e.t * 3);
+      cloud(g, x, y - 4, 22, '#e8dcc0', -e.t * 4);
+      // Flailing limbs and teeth poking out of the brawl.
+      for (let i = 0; i < 4; i++) {
+        const ang = e.t * 0.5 + i * 1.6;
+        rect(g, x + Math.cos(ang) * 30, y + Math.sin(ang) * 14, 6, 3, i % 2 ? cs[0]! : '#8a8070');
+      }
+      if (e.t % 10 < 6) drawText(g, pick(words(e, ['GRR', 'SNARL', 'CHOMP', 'RIP']), e.t / 10), x + ((e.t >> 3) % 2 ? 34 : -34), y - 34, { color: '#ffffff', align: 'center' });
+      if (e.t % 5 === 0) { vfx.shake(3, 'h'); bleed(e, v + (Math.random() - 0.5) * 20, -24, gore(e) ? 5 : 2, 3, 1.5); }
+    }
+    if (c.at(0.82)) vfx.spawn('poof', v, -20, 0);
+    if (c.in(0.82, 1) && gore(e)) {
+      oval(g, e.sx(v), e.sy(0) - 4, 26, 4, '#900010');
+      oval(g, e.sx(v), e.sy(0) - 5, 18, 2, '#c80018');
+    }
+    endWord(e, 0.84, 1.05, gore(e) ? 'RED PASTE!' : 'MAULED!');
+  },
+};
+
+/* landslide: kind slide (rocks pour down over them) | continent (a whole landmass falls from the sky). */
+const landslide: Cinematic = {
+  letterbox: true,
+  victim(e) {
+    const c = clock(e);
+    const cont = str(e, 'kind', 'slide') === 'continent';
+    const hitAt = cont ? 0.55 : 0.3;
+    if (c.in(hitAt, 0.88)) return gore(e) && cont ? { hide: true } : { squash: [1.6, cont ? 0.12 : 0.5], dx: Math.sin(e.t) * 0.6 };
+    if (c.in(0.12, hitAt)) return { dx: Math.sin(e.t * 0.6) * 1.4 };
+    return null;
+  },
+  front(e) {
+    const c = clock(e);
+    const { v, dir } = spot(e);
+    const { g, vfx } = e;
+    const cs = e.params.colors ? colors(e) : ['#7a7a86', '#5e5e6a', '#9a8a6a', '#a0a0aa'];
+    sayLine(e, 0.14);
+    if (str(e, 'kind', 'slide') === 'continent') {
+      const k = c.p(0.2, 0.55);
+      const w = 340;
+      const bottom = lerp(-260, 0, easeIn(k));
+      if (c.in(0.12, 0.55)) {
+        oval(g, e.sx(v), e.sy(0) + 2, 30 + k * 160, 3 + k * 10, 'rgba(0,0,0,0.45)');
+        if (c.in(0.12, 0.4) && e.t % 10 < 6) drawText(g, '...?', e.sx(v), e.sy(-56), { color: '#ffffff', align: 'center' });
+      }
+      if (c.in(0.2, 0.92)) {
+        const sink = c.p(0.55, 0.92) * 30;
+        const bx = e.sx(v), by = e.sy(bottom + sink);
+        g.fillStyle = cs[1]!;
+        g.beginPath();
+        g.moveTo(bx - w / 2, by - 60);
+        for (let i = 0; i <= 10; i++) g.lineTo(bx - w / 2 + (i / 10) * w, by - 10 + hash(i) * 14);
+        g.lineTo(bx + w / 2, by - 60);
+        g.fill();
+        rect(g, bx - w / 2, by - 70, w, 14, cs[0]!);
+        rect(g, bx - w / 2, by - 74, w, 5, '#3a9a3a');
+        for (let i = 0; i < 12; i++) {
+          const tx = bx - w / 2 + 10 + hash(i + 20) * (w - 20);
+          rect(g, tx - 1, by - 82, 2, 8, '#6a4a2a');
+          disc(g, tx, by - 84, 5, '#2a7a2a');
+        }
+        for (let i = 0; i < 5; i++) rect(g, bx - w / 2 + 20 + hash(i + 40) * (w - 40), by - 80, 6, 6, '#e8e0d0');
+      }
+      if (c.at(0.55)) {
+        vfx.shake(24, 'v');
+        flashScreen(e, 6);
+        for (let i = 0; i < 40; i++) vfx.puff(v + (Math.random() - 0.5) * 300, -4, (Math.random() - 0.5) * 6, -Math.random() * 5, pick(cs, i), 40, 3, 0.15);
+        if (gore(e)) bleed(e, v, -4, 20, 5, 1);
+      }
+      endWord(e, 0.58, 1.05, str(e, 'end', 'CONTINENTAL!'));
+      return;
+    }
+    // Slide: boulders tumble in from above the attacker's side and pile up on them.
+    for (let i = 0; i < 26; i++) {
+      const start = 0.12 + hash(i) * 0.25;
+      const k = c.p(start, start + 0.18);
+      if (k <= 0) continue;
+      const restX = v + (hash(i + 5) - 0.5) * 60;
+      const restY = -4 - hash(i + 9) * Math.max(4, 40 - Math.abs(restX - v) * 0.8);
+      const x = lerp(restX - dir * 160, restX, k);
+      const y = k < 1 ? lerp(-200, restY, easeIn(k)) : restY;
+      const r = 5 + hash(i + 3) * 8;
+      if (c.u < 0.9) {
+        disc(g, e.sx(x), e.sy(y), r, pick(cs, i));
+        disc(g, e.sx(x) - r * 0.3, e.sy(y) - r * 0.3, r * 0.4, cs[3] ?? '#a0a0aa');
+      }
+      if (Math.abs(k - 1) < 0.001 && e.t % 4 === 0) vfx.spawn('dust', restX, 0, dir);
+    }
+    if (c.in(0.2, 0.55) && e.t % 6 === 0) vfx.shake(4, 'v');
+    if (c.at(0.9)) { vfx.spawn('poof', v, -20, 0); for (let i = 0; i < 20; i++) vfx.puff(v, -20, (Math.random() - 0.5) * 7, -Math.random() * 5, pick(cs, i), 30, 3, 0.15); }
+    endWord(e, 0.55, 1.05, 'BURIED!');
+  },
+};
+
+/* pin: the attacker spears them, pins them to the wall and pecks away. hits. */
+const pin: Cinematic = {
+  letterbox: true,
+  self(e) {
+    const c = clock(e);
+    const { a, v, dir } = spot(e);
+    const wall = v + dir * 80;
+    if (c.u < 0.18) return { dx: (v - dir * 10 - a) * easeIn(c.p(0, 0.18)), dy: -20 };
+    if (c.u < 0.28) return { dx: lerp(v - dir * 10, wall - dir * 18, c.p(0.18, 0.28)) - a, dy: -20 };
+    if (c.u < 0.88) return { dx: wall - dir * 18 - a + (e.t % 6 < 3 ? dir * 4 : 0), dy: -20 };
+    return null;
+  },
+  victim(e) {
+    const c = clock(e);
+    const { dir } = spot(e);
+    if (c.in(0.18, 0.28)) return { dx: dir * 80 * c.p(0.18, 0.28), dy: -20, rot: -dir * 0.3 };
+    if (c.in(0.28, 0.88)) return { dx: dir * 80, dy: -20, rot: -dir * 0.3, squash: e.t % 6 < 3 ? [0.92, 1] : [1, 1] };
+    if (c.in(0.88, 1)) return { dx: dir * 80, dy: -20 * (1 - c.p(0.88, 0.96)), rot: -dir * 0.3 * (1 - c.p(0.88, 0.96)) };
+    return null;
+  },
+  front(e) {
+    const c = clock(e);
+    const { v, dir } = spot(e);
+    const { g, vfx } = e;
+    const cs = colors(e);
+    sayLine(e, 0.12);
+    const wall = v + dir * 80;
+    if (c.in(0.2, 1)) {
+      rect(g, e.sx(wall + dir * 12) - 3, 0, 6, e.sy(0), '#6a5a4a');
+      for (let i = 0; i < 4; i++) rect(g, e.sx(wall + dir * 12) - 2, e.sy(-30) + i * 9 - 10, 4, 1, '#3a2a1a');
+    }
+    if (c.at(0.28)) { vfx.shake(12, 'h'); flashScreen(e, 3); bleed(e, wall, -40, gore(e) ? 16 : 8, 3, 1); }
+    const hits = Math.max(4, Math.round(num(e, 'hits', 14)));
+    for (let i = 0; i < hits; i++) if (c.at(0.3 + (i / hits) * 0.55)) {
+      vfx.spawn('sparkle', wall - dir * 4, -42 + (hash(i) - 0.5) * 14, 0);
+      vfx.shake(2, 'h');
+      if (gore(e) && i % 2 === 0) bleed(e, wall - dir * 4, -42, 3, 2, 1);
+    }
+    if (c.in(0.3, 0.86) && e.t % 8 < 5) drawText(g, pick(words(e, ['PECK', 'PECK', 'PECK!']), e.t / 8), e.sx(wall) - dir * 20 + ((e.t >> 3) % 2 ? 10 : -10), e.sy(-80), { color: cs[0]!, align: 'center' });
+    endWord(e, 0.88, 1.05, 'PINNED!');
+  },
+};
+
 export const TEMPLATES: Record<string, Cinematic> = {
   'kit.rain': rain,
   'kit.trap': trap,
@@ -1374,6 +2076,19 @@ export const TEMPLATES: Record<string, Cinematic> = {
   'kit.concert': concert,
   'kit.portal': portal,
   'kit.bloom': bloom,
+  'kit.wave': wave,
+  'kit.pour': pour,
+  'kit.flood': flood,
+  'kit.insideout': insideout,
+  'kit.freeze': freeze,
+  'kit.eons': eons,
+  'kit.engulf': engulf,
+  'kit.wrath': wrath,
+  'kit.toss': toss,
+  'kit.crush': crush,
+  'kit.maul': maul,
+  'kit.landslide': landslide,
+  'kit.pin': pin,
 };
 
 /** Props a template can draw (`"prop": "<name>"`). */
@@ -1387,7 +2102,7 @@ export const TEMPLATE_DOCS: Record<string, string> = {
   'kit.rain': 'props rain down and bury them; finish: giant | burst | bury; count',
   'kit.trap': 'a shell traps and lifts them; shell: bubble | ice | crystal | cotton | bud | box | heart | balloon | ribbon; finish: pop | shatter | drop; lift',
   'kit.beam': 'charge, then a huge beam in the theme colours; width; char: yes | no',
-  'kit.stampede': 'a crowd charges over them; kind: ponies | butterflies | birds | waves | prop; count',
+  'kit.stampede': 'a crowd charges over them; kind: ponies | butterflies | birds | waves | prop | cell (cell: one of the attacker\'s cells); count',
   'kit.barrage': 'teleporting hit after hit; hits; style: teleport | dash',
   'kit.skyfall': 'up into the sky and back down hard; sky: day | night | space | sunset | dream | sea',
   'kit.whirl': 'a whirlwind spins and flings them; kind: wind | water | petals | snow | fizz | notes',
@@ -1396,6 +2111,19 @@ export const TEMPLATE_DOCS: Record<string, string> = {
   'kit.concert': 'a stage, spotlights and sound waves',
   'kit.portal': 'a rift swallows them, hits in the void, they fall back out',
   'kit.bloom': 'vines and a giant flower that blooms and squeezes; prop (the flower)',
+  'kit.wave': 'the attacker leaps off screen and surfs a wave across the arena; colors (default lava); ride (pose); char: yes | no',
+  'kit.pour': 'gripped and fed molten stuff until they glow and melt; colors (default lava)',
+  'kit.flood': 'a portal opens overhead and drops an ocean on them; colors (portal rim)',
+  'kit.insideout': 'a spell twists them until they turn inside out',
+  'kit.freeze': 'gripped, frozen solid, lifted and dropped so they shatter',
+  'kit.eons': 'helpers raise an iceberg around them, years fly by, a skeleton thaws out; helper (attacker cell); years',
+  'kit.engulf': 'the attacker turns into a cloud and smothers them',
+  'kit.wrath': 'the attacker grows huge and lightning strikes again and again; hits',
+  'kit.toss': 'a helper is hurled at them on a stream of fire; cell (attacker cell thrown); colors (fire)',
+  'kit.crush': 'the attacker squashes them flat; style: sit | topple',
+  'kit.maul': 'a pounce and a savage dust-up',
+  'kit.landslide': 'rocks pour down on them, or a whole landmass falls; kind: slide | continent',
+  'kit.pin': 'speared, pinned to a wall and pecked over and over; hits',
 };
 
 /** Hold range the templates are tuned for. */

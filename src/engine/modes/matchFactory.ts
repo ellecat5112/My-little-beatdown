@@ -5,7 +5,7 @@
  */
 import type { ContentRegistry } from '../data/registry';
 import type { HookRegistry } from '../addons/hooks';
-import type { AdvantageMods, MatchContext, MatchRules } from '../sim/types';
+import type { AdvantageMods, CompiledCharacter, MatchContext, MatchRules } from '../sim/types';
 
 export interface MatchSetup {
   characters: string[];
@@ -41,6 +41,11 @@ export function controllerCount(ctx: MatchContext): number {
   return Math.max(...ctx.config.controls) + 1;
 }
 
+/** A mimic fighting as `target`: the target's whole kit and look, the mimic's own name. */
+export function mimicOf(mimic: CompiledCharacter, target: CompiledCharacter): CompiledCharacter {
+  return { ...target, name: mimic.name, title: `as ${target.name}`, mimic: true, mimicOf: target.id, origin: mimic.origin };
+}
+
 export function createMatchContext(registry: ContentRegistry, hooks: HookRegistry, setup: MatchSetup): MatchContext {
   const chars = setup.characters.map((id) => {
     const c = registry.characters.get(id);
@@ -51,6 +56,13 @@ export function createMatchContext(registry: ContentRegistry, hooks: HookRegistr
   if (!stage) throw new Error(`Unknown stage "${setup.stage}"`);
   const rules: MatchRules = setup.rules ?? (chars.length > 2 ? 'ffa' : 'versus');
   const teams = setup.teams ?? defaultTeams(rules, chars.length);
+  // Mimics become a copy of the first opponent that isn't a mimic (deterministic, so online peers agree).
+  const own = chars.slice();
+  own.forEach((c, i) => {
+    if (!c.mimic) return;
+    const target = own.find((o, j) => j !== i && !o.mimic && teams[j] !== teams[i]);
+    if (target) chars[i] = mimicOf(c, target);
+  });
   const controls = setup.controls ?? defaultControls(rules, teams);
   const advantage: AdvantageMods[][] = chars.map((a) => chars.map((d) => registry.matchups.resolve(a.groups, d.groups, setup.competitive)));
   return {

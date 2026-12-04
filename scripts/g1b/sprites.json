@@ -1,0 +1,221 @@
+{
+ "lavan": {
+  "head": [
+   8,
+   -70
+  ],
+  "horn": [
+   18,
+   -56
+  ],
+  "legLine": -12,
+  "forms": [],
+  "extras": [
+   "magma",
+   "rock"
+  ]
+ },
+ "mimic": {
+  "head": [
+   2,
+   -30
+  ],
+  "horn": [
+   6,
+   -30
+  ],
+  "legLine": -6,
+  "forms": [],
+  "extras": [
+   "chompy"
+  ]
+ },
+ "ruff": {
+  "head": [
+   10,
+   -42
+  ],
+  "horn": [
+   16,
+   -42
+  ],
+  "legLine": -12,
+  "forms": [],
+  "extras": [
+   "feather"
+  ]
+ },
+ "eminence": {
+  "head": [
+   4,
+   -40
+  ],
+  "horn": [
+   30,
+   -40
+  ],
+  "legLine": -4,
+  "forms": [
+   "awake"
+  ],
+  "extras": [
+   "rock",
+   "boulder"
+  ]
+ },
+ "grogar": {
+  "head": [
+   18,
+   -42
+  ],
+  "horn": [
+   32,
+   -52
+  ],
+  "legLine": -12,
+  "forms": [
+   "awake"
+  ],
+  "extras": [
+   "spell",
+   "bloodspell"
+  ]
+ },
+ "gnash": {
+  "head": [
+   8,
+   -62
+  ],
+  "horn": [
+   24,
+   -60
+  ],
+  "legLine": -12,
+  "forms": [
+   "awake"
+  ],
+  "extras": [
+   "icicle",
+   "orc",
+   "orcb"
+  ]
+ },
+ "erebus": {
+  "head": [
+   4,
+   -56
+  ],
+  "horn": [
+   16,
+   -70
+  ],
+  "legLine": -6,
+  "forms": [
+   "awake"
+  ],
+  "extras": [
+   "gust",
+   "bolt"
+  ]
+ },
+ "dragongang": {
+  "head": [
+   4,
+   -44
+  ],
+  "horn": [
+   16,
+   -44
+  ],
+  "legLine": -10,
+  "forms": [
+   "awake"
+  ],
+  "extras": [
+   "fireball",
+   "tossdragon"
+  ]
+ },
+ "crunch": {
+  "head": [
+   24,
+   -28
+  ],
+  "horn": [
+   36,
+   -28
+  ],
+  "legLine": -10,
+  "forms": [
+   "awake"
+  ],
+  "extras": [
+   "pebble",
+   "rock"
+  ]
+ },
+ "crank": {
+  "head": [
+   4,
+   -46
+  ],
+  "horn": [
+   24,
+   -36
+  ],
+  "legLine": -6,
+  "forms": [],
+  "extras": [
+   "water",
+   "bubble"
+  ]
+ },
+ "crabnasty": {
+  "head": [
+   2,
+   -34
+  ],
+  "horn": [
+   20,
+   -24
+  ],
+  "legLine": -6,
+  "forms": [],
+  "extras": [
+   "cannonball",
+   "water"
+  ]
+ },
+ "bray": {
+  "head": [
+   6,
+   -66
+  ],
+  "horn": [
+   22,
+   -50
+  ],
+  "legLine": -12,
+  "forms": [],
+  "extras": [
+   "troggle",
+   "rock"
+  ]
+ },
+ "catrina": {
+  "head": [
+   4,
+   -62
+  ],
+  "horn": [
+   18,
+   -50
+  ],
+  "legLine": -12,
+  "forms": [],
+  "extras": [
+   "potion",
+   "bubble"
+  ]
+ }
+}

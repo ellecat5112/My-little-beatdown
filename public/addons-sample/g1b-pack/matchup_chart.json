@@ -1,0 +1,26 @@
+{
+  "schema": "mlb.matchups/1",
+  "groups": [
+    {
+      "id": "g1villain",
+      "name": "G1 Foes",
+      "color": "#a03020",
+      "description": "Villains, monsters and odd friends of the 1980s cartoons (G1 Pack 2)."
+    }
+  ],
+  "bonuses": {},
+  "relationships": [
+    {
+      "attacker": "g1",
+      "defender": "g1villain",
+      "bonus": "slight",
+      "note": "Friendship beats villainy"
+    },
+    {
+      "attacker": "g1villain",
+      "defender": "earth",
+      "bonus": "slight",
+      "note": "Monsters prey on the grounded"
+    }
+  ]
+}

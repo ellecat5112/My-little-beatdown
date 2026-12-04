@@ -306,6 +306,8 @@ export interface AwakeningJson {
   bodyScale?: [number, number];
   /** Visual only: a caption that floats over their head now and then, and a sharp jawline at the head anchor. */
   look?: { text?: string; textColor?: string; jaw?: string };
+  /** Visual only: while awakened, sprites come from cells with this prefix (a different body, e.g. "g1b_lavan.awake."). */
+  spritePrefix?: string;
 }
 
 export interface RadarJson {
@@ -331,6 +333,8 @@ export interface CharacterJson {
   unlockCost: number;
   /** Only obtainable as a gift (a holiday event): never sold in the shop. */
   giftOnly?: boolean;
+  /** Copies its opponent at the start of each match: moves, supers, stats and look (drawn with a shimmer). */
+  mimic?: boolean;
   radar?: RadarJson;
   stats: StatsJson;
   resources?: ResourceJson[];

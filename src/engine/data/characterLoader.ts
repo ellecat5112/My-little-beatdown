@@ -495,6 +495,7 @@ export function compileCharacter(
       auraColor: a.auraColor ?? '#ffd34d',
       look: a.look ? { text: a.look.text ?? '', textColor: a.look.textColor ?? '#ffffff', jaw: a.look.jaw ?? '' } : null,
       bodyScale: a.bodyScale ? [Math.max(0.25, Math.min(3, a.bodyScale[0])), Math.max(0.25, Math.min(3, a.bodyScale[1]))] : null,
+      spritePrefix: a.spritePrefix ?? '',
     };
   }
 
@@ -508,6 +509,7 @@ export function compileCharacter(
     // Add-on fighters always have to be bought with bits earned in play.
     lockedByDefault: origin !== null || !!def.lockedByDefault || !!def.giftOnly,
     giftOnly: !!def.giftOnly,
+    mimic: !!def.mimic,
     unlockCost: origin !== null ? Math.max(ADDON_MIN_UNLOCK_COST, (def.unlockCost ?? 0) | 0) : (def.unlockCost ?? 0) | 0,
     radar: def.radar ?? { power: 3, speed: 3, range: 3, defense: 3, technique: 3 },
     stats,

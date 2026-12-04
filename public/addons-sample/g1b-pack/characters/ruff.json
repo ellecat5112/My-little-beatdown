@@ -1,0 +1,854 @@
+{
+  "schema": "mlb.character/1",
+  "id": "ruff",
+  "name": "Ruff",
+  "title": "The Speedy Eagle",
+  "description": "A fierce eagle who never stops moving: fast pecks, dive bombs and talons from every angle.",
+  "extends": "base_pony",
+  "groups": [
+    "g1villain"
+  ],
+  "lockedByDefault": true,
+  "unlockCost": 800,
+  "radar": {
+    "power": 3,
+    "speed": 5,
+    "range": 3,
+    "defense": 2,
+    "technique": 4
+  },
+  "stats": {
+    "maxHp": 900,
+    "weight": 85,
+    "walkSpeed": 1.9,
+    "dashSpeed": 5.2,
+    "jumpVelocity": 6,
+    "airJumps": 2,
+    "airDashes": 1,
+    "flight": {
+      "mode": "hover",
+      "speed": 2,
+      "maxFrames": 140
+    },
+    "attack": 0.95
+  },
+  "sprite": {
+    "type": "sheet",
+    "atlas": "g1bpack",
+    "prefix": "g1b_ruff.",
+    "emblem": "g1b_ruff.mark",
+    "anchors": {
+      "legLine": -12,
+      "front": 6,
+      "rear": -6,
+      "head": [
+        10,
+        -42
+      ],
+      "horn": [
+        16,
+        -42
+      ],
+      "magic": "#7a4a20"
+    },
+    "derive": {
+      "charged": {
+        "from": "cast1",
+        "ops": [
+          {
+            "op": "glow",
+            "at": "horn",
+            "r": 3,
+            "color": "#7a4a20"
+          }
+        ]
+      }
+    }
+  },
+  "resources": [
+    {
+      "id": "meter",
+      "name": "Power",
+      "kind": "meter",
+      "max": 3000,
+      "start": 0,
+      "segments": 3,
+      "color": "#7a4a20"
+    }
+  ],
+  "palettes": [
+    {
+      "id": "default",
+      "name": "Classic",
+      "accent": "#7a4a20",
+      "map": {}
+    },
+    {
+      "id": "alt",
+      "name": "Bald Eagle",
+      "accent": "#7a7720",
+      "lockedByDefault": true,
+      "unlockCost": 200,
+      "map": {
+        "#5a3410": "#575613",
+        "#7a4a20": "#767324",
+        "#ffb020": "#dbf926",
+        "#51340b": "#494f0d",
+        "#9b7757": "#95935d",
+        "#ffc020": "#cbf926",
+        "#514c5b": "#565057",
+        "#8b7057": "#85855d",
+        "#51390b": "#444f0d",
+        "#a07040": "#9a9a46",
+        "#7f6010": "#657b14"
+      }
+    },
+    {
+      "id": "awake",
+      "name": "Thermal Rider (Awakened)",
+      "accent": "#7a4a20",
+      "map": {
+        "#5a3410": "#814611",
+        "#7a4a20": "#a45d1f",
+        "#ffb020": "#fd9e4b",
+        "#51340b": "#783f0d",
+        "#9b7757": "#c38a58",
+        "#ffc020": "#fd9e4b",
+        "#514c5b": "#8b6645",
+        "#8b7057": "#ba8250",
+        "#51390b": "#783f0d",
+        "#a07040": "#cb803e",
+        "#7f6010": "#a75711"
+      }
+    }
+  ],
+  "animations": {
+    "a_g1b_tc1": {
+      "frames": [
+        {
+          "sprite": "jab0",
+          "ticks": 4
+        },
+        {
+          "sprite": "jab1",
+          "ticks": 3,
+          "hit": [
+            [
+              10,
+              -38,
+              24,
+              18
+            ]
+          ],
+          "sfx": "hit_light"
+        },
+        {
+          "sprite": "jab2",
+          "ticks": 11
+        }
+      ]
+    },
+    "a_g1b_tc2": {
+      "frames": [
+        {
+          "sprite": "buckW",
+          "ticks": 6
+        },
+        {
+          "sprite": "buck1",
+          "ticks": 3,
+          "hit": [
+            [
+              6,
+              -38,
+              30,
+              24
+            ]
+          ],
+          "hitGroup": 0,
+          "sfx": "hit_light"
+        },
+        {
+          "sprite": "buck3",
+          "ticks": 3
+        },
+        {
+          "sprite": "buck1",
+          "ticks": 3,
+          "hit": [
+            [
+              6,
+              -38,
+              30,
+              24
+            ]
+          ],
+          "hitGroup": 1,
+          "sfx": "hit_light"
+        },
+        {
+          "sprite": "buck3",
+          "ticks": 3
+        },
+        {
+          "sprite": "buck1",
+          "ticks": 3,
+          "hit": [
+            [
+              6,
+              -38,
+              32,
+              26
+            ]
+          ],
+          "hitGroup": 2,
+          "sfx": "hit_heavy",
+          "vfx": "shockwave"
+        },
+        {
+          "sprite": "buck2",
+          "ticks": 14
+        }
+      ]
+    },
+    "a_g1b_sp1": {
+      "frames": [
+        {
+          "sprite": "diveW",
+          "ticks": 4,
+          "velocity": [
+            0,
+            0.5
+          ]
+        },
+        {
+          "sprite": "dive",
+          "ticks": 30,
+          "velocity": [
+            4,
+            -5
+          ],
+          "hit": [
+            [
+              0,
+              -22,
+              26,
+              22
+            ]
+          ],
+          "vfx": "sparkle",
+          "sfx": "whoosh"
+        }
+      ]
+    },
+    "a_g1b_sp2": {
+      "frames": [
+        {
+          "sprite": "charge",
+          "ticks": 7
+        },
+        {
+          "sprite": "dash",
+          "ticks": 14,
+          "velocity": [
+            6.4,
+            0
+          ],
+          "hit": [
+            [
+              0,
+              -40,
+              34,
+              36
+            ]
+          ],
+          "sfx": "whoosh",
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 14,
+          "velocity": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "a_g1b_sp3": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "g1b_sp3_p",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 6
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "g1b_sp3_p",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 6
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "g1b_sp3_p",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 18
+        }
+      ]
+    },
+    "p_g1b_feather": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "feather",
+          "ticks": 60
+        }
+      ]
+    },
+    "a_g1b_superb": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g1b_superb_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 20,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 50,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 50
+        },
+        {
+          "sprite": "stand",
+          "ticks": 50,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 42
+        }
+      ]
+    },
+    "a_g1b_supera": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g1b_supera_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 20,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 50,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 50
+        },
+        {
+          "sprite": "stand",
+          "ticks": 50,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 42
+        }
+      ]
+    },
+    "p_g1b": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "feather",
+          "ticks": 60
+        }
+      ]
+    }
+  },
+  "projectiles": {
+    "g1b_sp3_p": {
+      "speed": [
+        6,
+        0
+      ],
+      "life": 90,
+      "durability": 1,
+      "spawnOffset": [
+        20,
+        -30
+      ],
+      "hitbox": [
+        -7,
+        -7,
+        14,
+        14
+      ],
+      "hit": {
+        "damage": 30,
+        "hitstun": 15,
+        "blockstun": 10,
+        "hitstop": 4,
+        "guard": "mid",
+        "pushback": 1.4,
+        "spark": "special",
+        "sfx": "hit_magic"
+      },
+      "anim": "p_g1b_feather"
+    }
+  },
+  "states": {
+    "g1b_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g1b_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "g1b_tc2"
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1,
+        "spark": "medium"
+      }
+    },
+    "g1b_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g1b_tc2",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hits": [
+        {
+          "damage": 30,
+          "hitstun": 16,
+          "blockstun": 10,
+          "hitstop": 4,
+          "guard": "mid",
+          "pushback": 0.4,
+          "spark": "light"
+        },
+        {
+          "damage": 30,
+          "hitstun": 16,
+          "blockstun": 10,
+          "hitstop": 4,
+          "guard": "mid",
+          "pushback": 0.4,
+          "spark": "light"
+        },
+        {
+          "damage": 50,
+          "hitstun": 26,
+          "blockstun": 12,
+          "hitstop": 10,
+          "guard": "mid",
+          "launch": [
+            2.5,
+            3
+          ],
+          "knockdown": "soft",
+          "spark": "heavy"
+        }
+      ]
+    },
+    "5L": {
+      "kind": "normal",
+      "posture": "stand",
+      "anim": "a_5L",
+      "chain": [
+        "g1b_tc1",
+        "5L",
+        "5M",
+        "2L",
+        "2M"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 30,
+        "hitstun": 12,
+        "blockstun": 8,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1.6,
+        "spark": "light"
+      }
+    },
+    "g1b_sp1": {
+      "kind": "special",
+      "posture": "air",
+      "anim": "a_g1b_sp1",
+      "gravity": 0,
+      "afterimage": true,
+      "hit": {
+        "damage": 62,
+        "hitstun": 16,
+        "blockstun": 10,
+        "hitstop": 7,
+        "guard": "high",
+        "pushback": 2.5,
+        "spark": "medium"
+      }
+    },
+    "g1b_sp2": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g1b_sp2",
+      "afterimage": true,
+      "friction": 0.92,
+      "cancels": [
+        "super"
+      ],
+      "hit": {
+        "damage": 64,
+        "hitstun": 22,
+        "blockstun": 14,
+        "hitstop": 9,
+        "guard": "mid",
+        "pushback": 2.4,
+        "launch": [
+          3,
+          2.5
+        ],
+        "knockdown": "soft",
+        "spark": "heavy"
+      }
+    },
+    "g1b_sp3": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g1b_sp3",
+      "cancels": [
+        "super"
+      ]
+    },
+    "g1b_superb": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g1b_superb",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g1b_superb_cine"
+      },
+      "requiresAwakening": true
+    },
+    "g1b_superb_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g1b_superb_cine",
+      "invuln": [
+        0,
+        222
+      ],
+      "cinematic": "kit.skyfall",
+      "cineParams": {
+        "sky": "space",
+        "say": "Going up!",
+        "colors": [
+          "#ffffff",
+          "#7a4a20"
+        ],
+        "end": "SPLAT!"
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 400,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 200,
+        "hold": "inPlace"
+      }
+    },
+    "g1b_supera": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g1b_supera",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g1b_supera_cine"
+      }
+    },
+    "g1b_supera_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g1b_supera_cine",
+      "invuln": [
+        0,
+        222
+      ],
+      "cinematic": "kit.pin",
+      "cineParams": {
+        "say": "SCREEEE!",
+        "hits": 16,
+        "words": [
+          "PECK",
+          "PECK",
+          "PECK!"
+        ],
+        "colors": [
+          "#ffc020",
+          "#ffffff"
+        ],
+        "end": "PINNED!"
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 330,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 200,
+        "hold": "inPlace"
+      }
+    }
+  },
+  "commands": [
+    {
+      "name": "Peck Peck",
+      "input": "M",
+      "state": "g1b_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Talon Rake",
+      "input": "H",
+      "state": "g1b_tc2",
+      "chainOnly": true
+    },
+    {
+      "name": "Dive Bomb",
+      "input": "214L",
+      "state": "g1b_sp1"
+    },
+    {
+      "name": "Wing Rush",
+      "input": "236M",
+      "state": "g1b_sp2"
+    },
+    {
+      "name": "Feather Darts",
+      "input": "236L",
+      "state": "g1b_sp3"
+    },
+    {
+      "name": "Stratosphere Drop",
+      "input": "236S",
+      "state": "g1b_superb",
+      "requiresAwakening": true
+    },
+    {
+      "name": "Beak Pin",
+      "input": "236S",
+      "state": "g1b_supera"
+    }
+  ],
+  "cpu": {
+    "pokes": [
+      "5M",
+      "g1b_sp2"
+    ],
+    "zoning": [
+      "g1b_sp3"
+    ],
+    "combos": [
+      [
+        "5L",
+        "g1b_tc1",
+        "g1b_tc2"
+      ],
+      [
+        "2L",
+        "2M",
+        "g1b_sp3"
+      ]
+    ]
+  },
+  "awakening": {
+    "name": "Thermal Rider",
+    "description": "Spend 1 bar: She catches an updraft: faster still, endless flight, +10% damage. The Super becomes Stratosphere Drop.",
+    "mode": "boost",
+    "trigger": {
+      "type": "meter",
+      "resource": "meter",
+      "cost": 1000
+    },
+    "durationFrames": 600,
+    "palette": "awake",
+    "auraColor": "#7a4a20",
+    "statOverrides": {
+      "walkSpeed": 2.4,
+      "dashSpeed": 6,
+      "airJumps": 3
+    },
+    "damageMultiplier": 1.1,
+    "look": {
+      "text": "*SCREE*",
+      "textColor": "#ffffff"
+    }
+  }
+}
