@@ -248,7 +248,7 @@ desync anything.
   subfolders and copies the sample add-on on first run.
 - In the browser, `platform/host.ts` provides the same API on top of
   `localStorage`.
-- *Host LAN Server* (`mlb:lan:start|stop|status` IPC) runs the
+- *Host Server* (`mlb:lan:start|stop|status` IPC) runs the
   `server/wsServer.ts` lobby inside the main process on `0.0.0.0`. It stops
   when the app quits.
 - While an online match exists, `game/loop.ts` sets `keepAlive`. It then

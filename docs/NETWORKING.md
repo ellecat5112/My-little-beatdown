@@ -210,7 +210,7 @@ needs no database.
 | `serverUrl` | `localhost:7380` | `host[:port]` or a `ws://` / `wss://` URL |
 | `iceServers` | `["stun:stun.l.google.com:19302"]` | STUN/TURN entries |
 | `relayFallback` | `true` | Tunnel through the server if P2P fails |
-| `lanPort` | `7380` | Port used by *Host LAN Server* |
+| `lanPort` | `7380` | Port used by *Host Server* |
 | `netHud` | `true` | Ping and rollback readout in online matches |
 | `saveSpectatorReplays` | `true` | Save replays of matches watched as a spectator, partial ones too |
 

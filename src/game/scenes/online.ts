@@ -21,6 +21,16 @@ import { MenuScene } from './menuScene';
 import { RoomScene } from './roomScene';
 import { TextInputScene } from './textInput';
 
+/** True for addresses that mean "this PC". */
+export function isLocalAddress(url: string): boolean {
+  try {
+    const h = new URL(url).hostname;
+    return h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1';
+  } catch {
+    return false;
+  }
+}
+
 export const ROTATION_NAMES: Record<RotationRule, string> = {
   winnerStays: 'WINNER STAYS',
   loserStays: 'LOSER STAYS',
@@ -80,10 +90,13 @@ export class OnlineMenuScene implements Scene {
     ];
     if (this.app.svc.host.lanServer) {
       items.push({
-        label: 'Host LAN Server',
+        label: 'Host Server',
         value: () => (this.lanBusy ? '...' : this.lan?.running ? `ON :${this.lan.port}` : 'OFF'),
         onConfirm: () => void this.toggleLan(),
-        help: () => (this.lan?.running ? `Friends on your network connect to ${this.lan.urls[0] ?? 'this PC'}.` : `Run a lobby server in this app on port ${this.settings.lanPort} (your firewall may ask).`),
+        help: () =>
+          this.lan?.running
+            ? `Friends set Server to ${(this.lan.urls[0] ?? 'this PC').replace(/^ws:\/\//, '')} (same Wi-Fi). Internet: forward TCP ${this.lan.port}.`
+            : `Host a lobby on this PC (port ${this.settings.lanPort}). If Windows asks, click Allow.`,
       });
     }
     items.push(
@@ -144,11 +157,25 @@ export class OnlineMenuScene implements Scene {
     }
     this.connecting = true;
     try {
+      // "localhost" means this PC: start the built-in server first if nobody is hosting here yet.
+      const api = this.app.svc.host.lanServer;
+      if (isLocalAddress(url) && api && !this.lan?.running) {
+        const port = Number(new URL(url).port) || DEFAULT_SERVER_PORT;
+        this.lan = await api.start(port, `${this.settings.playerName}'s Server`);
+        if (this.lan.running) this.app.toast({ kind: 'info', title: 'Hosting on this PC', detail: this.lan.urls[0] ?? `port ${this.lan.port}` });
+      }
       await this.app.online.connect(url, this.settings.playerName);
       this.app.sfx('unlock');
       this.app.toast({ kind: 'info', title: `Connected: ${this.app.online.client.serverName}`, detail: url });
     } catch (e) {
-      this.app.toast({ kind: 'error', title: 'Could not connect', detail: `${(e as Error).message} (${url})`.slice(0, 48) });
+      const why = (e as Error).message;
+      const local = isLocalAddress(url);
+      const unreachable = /could not reach|timed out|closed/.test(why);
+      this.app.toast({
+        kind: 'error',
+        title: unreachable ? (local ? 'No server on this PC' : 'Nobody is hosting there') : 'Could not connect',
+        detail: unreachable ? (local ? 'Turn on Host Server, or enter a friend\'s address' : `Check the address and that the host is on (${new URL(url).host})`).slice(0, 48) : why.slice(0, 48),
+      });
     } finally {
       this.connecting = false;
     }
@@ -253,6 +280,12 @@ export class OnlineMenuScene implements Scene {
       y += 4;
     } else if (this.lan?.error) {
       line(`LAN server: ${this.lan.error}`, UI.bad);
+    }
+    if (st !== 'online' && !this.lan?.running) {
+      line('HOW TO PLAY ONLINE', UI.accent);
+      line('1. One player picks Host Server.', UI.text);
+      line('2. Everyone else sets Server to the address the host sees, then Connect.', UI.text);
+      y += 4;
     }
     line('Matches use rollback netcode over a direct P2P link (WebRTC), with the server as relay fallback.', UI.dim);
     y += 4;

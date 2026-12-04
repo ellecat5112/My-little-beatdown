@@ -71,7 +71,7 @@ export interface OnlineSettings {
   iceServers: string[];
   /** Tunnel game packets through the lobby server when P2P cannot connect. */
   relayFallback: boolean;
-  /** Port for "Host LAN Server" in the desktop app. */
+  /** Port for "Host Server" in the desktop app. */
   lanPort: number;
   /** Small ping / rollback readout during online matches. */
   netHud: boolean;

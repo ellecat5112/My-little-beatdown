@@ -28,7 +28,7 @@ community content.
 | Simulation | Fixed-point integer sim at 384x216, seeded PRNG stored in world state, data-compiled characters/stages, hit/hurt/push/throw/armor boxes, projectiles, Awakening, stage hazards/props/transitions |
 | Netcode core | Serializable world snapshots, GGPO-style ring-buffer rollback, simulated link with latency/jitter/loss, desync detection by checksum, deterministic replays |
 | Online lobby (logic) | 8-player room model: Active Ring / Waiting Line / Spectators, rotation rules |
-| **Online play (M2)** | WebRTC DataChannel transport with server relay fallback, WebSocket lobby/signaling server (standalone or *Host LAN Server* in the desktop app), room browser, join by code, passwords, chat, ready-up, rotation, delayed spectator streams with late join, GGPO-style time sync, ping/rollback stats in the lobby and an in-match net HUD, cross-checked results |
+| **Online play (M2)** | WebRTC DataChannel transport with server relay fallback, WebSocket lobby/signaling server (standalone or *Host Server* in the desktop app), room browser, join by code, passwords, chat, ready-up, rotation, delayed spectator streams with late join, GGPO-style time sync, ping/rollback stats in the lobby and an in-match net HUD, cross-checked results |
 | Modes | `GameModeController`: Versus, Party Battle (FFA / Teams / Tag), Training, Arcade ladders, branching Story, CPU vs CPU, Net-test (developer mode) |
 | Economy & calendar | Currency, locked roster/palettes, sandbox mode (developer mode), holiday clock with gifts, achievements |
 | Add-ons | `AddonLoader` with semver checks, dependency order and a hook registry (`sim.*`, `hud.draw`, `economy.*`, `match.*`) |
@@ -77,7 +77,7 @@ npm run server:dev -- --port 7380 --name "Friday Night"   # same, without buildi
 
 Then in each game: Main Menu → ONLINE → set *Player Name* and *Server*
 (for example `192.168.1.20` or `wss://your.host`) → Connect → Create Room or
-Browse Rooms. In the desktop app, *Host LAN Server* starts a server in the app
+Browse Rooms. In the desktop app, *Host Server* starts a server in the app
 itself, so nobody needs a terminal.
 
 Quality gates:
