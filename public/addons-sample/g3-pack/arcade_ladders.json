@@ -1,0 +1,70 @@
+{
+  "schema": "mlb.arcade/1",
+  "ladders": [
+    {
+      "id": "unicornia",
+      "name": "Road to Unicornia",
+      "description": "Eight Ponyville ponies, then Rarity, Princess of Unicornia.",
+      "stages": [
+        {
+          "opponent": "g3_pinkiepie",
+          "stage": "ponyville",
+          "difficulty": 2,
+          "rivalCallout": "Is this a party? It's a party!"
+        },
+        {
+          "opponent": "g3_minty",
+          "stage": "sweet_apple_acres",
+          "difficulty": 2,
+          "rivalCallout": "Sorry! Sorry! Sorry!"
+        },
+        {
+          "opponent": "scootaloo",
+          "stage": "cloudsdale",
+          "difficulty": 3,
+          "rivalCallout": "Bet I'm faster!"
+        },
+        {
+          "opponent": "toolaroola",
+          "stage": "ponyville",
+          "difficulty": 3,
+          "rivalCallout": "Hold still, I'm painting you!"
+        },
+        {
+          "opponent": "cheerilee",
+          "stage": "everfree",
+          "difficulty": 4,
+          "rivalCallout": "Ready? OK!"
+        },
+        {
+          "opponent": "starsong",
+          "stage": "cloudsdale",
+          "difficulty": 4,
+          "rivalCallout": "This is my stage."
+        },
+        {
+          "opponent": "kimono",
+          "stage": "everfree",
+          "difficulty": 5,
+          "rivalCallout": "Watch the fan."
+        },
+        {
+          "opponent": "starcatcher",
+          "stage": "cloudsdale",
+          "difficulty": 5,
+          "rivalCallout": "I catch stars. You're easy."
+        },
+        {
+          "opponent": "g3_rarity",
+          "stage": "canterlot",
+          "difficulty": 8,
+          "rivalCallout": "Welcome to Unicornia, darling. Now leave."
+        }
+      ],
+      "clearReward": {
+        "type": "currency",
+        "amount": 600
+      }
+    }
+  ]
+}

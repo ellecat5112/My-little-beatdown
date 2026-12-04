@@ -1,0 +1,793 @@
+{
+  "schema": "mlb.character/1",
+  "id": "sweetiebelle",
+  "name": "Sweetie Belle (G3)",
+  "title": "Little Baker",
+  "description": "Bakes cupcakes. Bakes them very hard.",
+  "extends": "base_pony",
+  "groups": [
+    "g3",
+    "unicorn"
+  ],
+  "lockedByDefault": true,
+  "unlockCost": 900,
+  "radar": {
+    "power": 3,
+    "speed": 3,
+    "range": 4,
+    "defense": 3,
+    "technique": 4
+  },
+  "stats": {
+    "maxHp": 960,
+    "walkSpeed": 1.45,
+    "jumpVelocity": 5.6
+  },
+  "sprite": {
+    "type": "sheet",
+    "atlas": "g3pack",
+    "prefix": "g3_sweetiebelle.",
+    "emblem": "g3_sweetiebelle.mark",
+    "anchors": {
+      "legLine": -12,
+      "front": 6,
+      "rear": -6,
+      "head": [
+        10,
+        -32
+      ],
+      "horn": [
+        13,
+        -51
+      ],
+      "magic": "#ff70c0"
+    },
+    "derive": {
+      "charged": {
+        "from": "cast1",
+        "ops": [
+          {
+            "op": "glow",
+            "at": "horn",
+            "r": 3,
+            "color": "#ff70c0"
+          }
+        ]
+      }
+    }
+  },
+  "resources": [
+    {
+      "id": "meter",
+      "name": "Magic",
+      "kind": "meter",
+      "max": 3000,
+      "start": 0,
+      "segments": 3,
+      "color": "#ff70c0"
+    }
+  ],
+  "palettes": [
+    {
+      "id": "default",
+      "name": "Classic",
+      "accent": "#ff70c0",
+      "map": {}
+    },
+    {
+      "id": "alt",
+      "name": "Lavender Frosting",
+      "accent": "#af70ff",
+      "lockedByDefault": true,
+      "unlockCost": 200,
+      "map": {
+        "#be006a": "#5505b9",
+        "#cfbebe": "#ccc1cc",
+        "#910051": "#40048d",
+        "#c03090": "#6236ba"
+      }
+    },
+    {
+      "id": "awake",
+      "name": "Baking Spree (Awakened)",
+      "accent": "#ff70c0",
+      "map": {
+        "#be006a": "#f10087",
+        "#cfbebe": "#f3cde2",
+        "#910051": "#c4006e",
+        "#c03090": "#f3309d"
+      }
+    }
+  ],
+  "animations": {
+    "a_g3_tc1": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 4
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 3,
+          "hit": [
+            [
+              10,
+              -38,
+              24,
+              18
+            ]
+          ],
+          "sfx": "hit_magic",
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 11
+        }
+      ]
+    },
+    "a_g3_tc2": {
+      "frames": [
+        {
+          "sprite": "strikeW",
+          "ticks": 5
+        },
+        {
+          "sprite": "strike1",
+          "ticks": 4,
+          "hit": [
+            [
+              -14,
+              -40,
+              50,
+              34
+            ]
+          ],
+          "hitGroup": 0,
+          "sfx": "whoosh",
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "buck1",
+          "ticks": 4,
+          "hit": [
+            [
+              -14,
+              -40,
+              50,
+              34
+            ]
+          ],
+          "hitGroup": 1,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "strike2",
+          "ticks": 14
+        }
+      ]
+    },
+    "a_g3_sp1": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "g3_sp1_p",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 22
+        }
+      ]
+    },
+    "a_g3_sp2": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "g3_sp2_p",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 22
+        }
+      ]
+    },
+    "a_g3_sp3": {
+      "frames": [
+        {
+          "sprite": "crouch",
+          "ticks": 5
+        },
+        {
+          "sprite": "jump",
+          "ticks": 14,
+          "velocity": [
+            2.6,
+            5
+          ]
+        },
+        {
+          "sprite": "stomp2",
+          "ticks": 12,
+          "hit": [
+            [
+              0,
+              -26,
+              30,
+              26
+            ]
+          ],
+          "sfx": "boing"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 10
+        }
+      ]
+    },
+    "a_g3_superb": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g3_superb_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 18,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 45,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 45
+        },
+        {
+          "sprite": "stand",
+          "ticks": 45,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 39
+        }
+      ]
+    },
+    "a_g3_supera": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g3_supera_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 18,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 45,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 45
+        },
+        {
+          "sprite": "stand",
+          "ticks": 45,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 39
+        }
+      ]
+    },
+    "p_g3": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "proj",
+          "ticks": 60
+        }
+      ]
+    }
+  },
+  "projectiles": {
+    "g3_sp1_p": {
+      "speed": [
+        2.8,
+        4.2
+      ],
+      "gravity": 0.12,
+      "life": 120,
+      "durability": 1,
+      "spawnOffset": [
+        16,
+        -40
+      ],
+      "hitbox": [
+        -7,
+        -7,
+        14,
+        14
+      ],
+      "hit": {
+        "damage": 50,
+        "hitstun": 20,
+        "blockstun": 10,
+        "hitstop": 6,
+        "guard": "overhead",
+        "launch": [
+          0.8,
+          2.5
+        ],
+        "knockdown": "soft",
+        "spark": "medium",
+        "sfx": "thud"
+      },
+      "anim": "p_g3"
+    },
+    "g3_sp2_p": {
+      "speed": [
+        1.2,
+        0
+      ],
+      "life": 120,
+      "durability": 3,
+      "rehit": 12,
+      "spawnOffset": [
+        20,
+        -34
+      ],
+      "hitbox": [
+        -9,
+        -9,
+        18,
+        18
+      ],
+      "look": "orb",
+      "hit": {
+        "damage": 18,
+        "hitstun": 16,
+        "blockstun": 10,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1,
+        "airLaunch": [
+          0.8,
+          1.5
+        ],
+        "juggleCost": 0,
+        "minDamage": 8,
+        "spark": "special",
+        "sfx": "hit_magic"
+      },
+      "anim": "p_g3"
+    }
+  },
+  "states": {
+    "g3_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g3_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "g3_tc2"
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1,
+        "spark": "medium"
+      }
+    },
+    "g3_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g3_tc2",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hits": [
+        {
+          "damage": 40,
+          "hitstun": 18,
+          "blockstun": 10,
+          "hitstop": 5,
+          "guard": "mid",
+          "spark": "medium"
+        },
+        {
+          "damage": 55,
+          "hitstun": 24,
+          "blockstun": 12,
+          "hitstop": 9,
+          "guard": "mid",
+          "launch": [
+            2,
+            3.5
+          ],
+          "knockdown": "soft",
+          "spark": "heavy"
+        }
+      ]
+    },
+    "5L": {
+      "kind": "normal",
+      "posture": "stand",
+      "anim": "a_5L",
+      "chain": [
+        "g3_tc1",
+        "5L",
+        "5M",
+        "2L",
+        "2M"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 30,
+        "hitstun": 12,
+        "blockstun": 8,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1.6,
+        "spark": "light"
+      }
+    },
+    "g3_sp1": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g3_sp1",
+      "cancels": [
+        "super"
+      ]
+    },
+    "g3_sp2": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g3_sp2",
+      "cancels": [
+        "super"
+      ]
+    },
+    "g3_sp3": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g3_sp3",
+      "physics": "keep",
+      "hit": {
+        "damage": 66,
+        "hitstun": 20,
+        "blockstun": 12,
+        "hitstop": 8,
+        "guard": "overhead",
+        "launch": [
+          1,
+          2
+        ],
+        "knockdown": "soft",
+        "spark": "heavy",
+        "sfx": "hit_heavy"
+      }
+    },
+    "g3_superb": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g3_superb",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g3_superb_cine"
+      },
+      "requiresAwakening": true
+    },
+    "g3_superb_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g3_superb_cine",
+      "invuln": [
+        0,
+        202
+      ],
+      "cinematic": "kit.transform",
+      "cineParams": {
+        "into": "candy",
+        "colors": [
+          "#ff70c0",
+          "#ffffff"
+        ],
+        "prop": "cupcake",
+        "say": "Taste test!",
+        "words": [
+          "Sweet!"
+        ],
+        "end": "HALF-BAKED!"
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 400,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 180,
+        "hold": "inPlace"
+      }
+    },
+    "g3_supera": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g3_supera",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g3_supera_cine"
+      }
+    },
+    "g3_supera_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g3_supera_cine",
+      "invuln": [
+        0,
+        202
+      ],
+      "cinematic": "kit.rain",
+      "cineParams": {
+        "prop": "cupcake",
+        "colors": [
+          "#ff70c0",
+          "#c08040",
+          "#ffffff"
+        ],
+        "say": "Who wants cupcakes?",
+        "finish": "giant",
+        "words": [
+          "YUM",
+          "SPLAT",
+          "SPRINKLE"
+        ]
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 330,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 180,
+        "hold": "inPlace"
+      }
+    }
+  },
+  "commands": [
+    {
+      "name": "Whisk Tap",
+      "input": "M",
+      "state": "g3_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Mixing Spin",
+      "input": "H",
+      "state": "g3_tc2",
+      "chainOnly": true
+    },
+    {
+      "name": "Cupcake Lob",
+      "input": "236L",
+      "state": "g3_sp1"
+    },
+    {
+      "name": "Sugar Sparkle",
+      "input": "214L",
+      "state": "g3_sp2"
+    },
+    {
+      "name": "Oven Hop",
+      "input": "214M",
+      "state": "g3_sp3"
+    },
+    {
+      "name": "Sweet Surprise",
+      "input": "236S",
+      "state": "g3_superb",
+      "requiresAwakening": true
+    },
+    {
+      "name": "Cupcake Bonanza",
+      "input": "236S",
+      "state": "g3_supera"
+    }
+  ],
+  "cpu": {
+    "pokes": [
+      "5M",
+      "g3_sp3"
+    ],
+    "zoning": [
+      "g3_sp1",
+      "g3_sp2"
+    ],
+    "combos": [
+      [
+        "5L",
+        "g3_tc1",
+        "g3_tc2"
+      ],
+      [
+        "2L",
+        "2M",
+        "g3_sp2"
+      ]
+    ]
+  },
+  "awakening": {
+    "name": "Baking Spree",
+    "description": "Spend 1 bar: Fresh batch every second: faster, +15% damage. Her Super becomes Sweet Surprise.",
+    "mode": "boost",
+    "trigger": {
+      "type": "meter",
+      "resource": "meter",
+      "cost": 1000
+    },
+    "durationFrames": 600,
+    "palette": "awake",
+    "auraColor": "#ff70c0",
+    "statOverrides": {
+      "walkSpeed": 1.9,
+      "dashSpeed": 5.2
+    },
+    "damageMultiplier": 1.15,
+    "look": {
+      "text": "*yum*",
+      "textColor": "#ff70c0"
+    }
+  }
+}

@@ -1,0 +1,838 @@
+[
+ {
+  "id": "g3_pinkiepie",
+  "name": "Pinkie Pie (G3)",
+  "title": "Party Planner",
+  "kind": "earth",
+  "base": "pinkie",
+  "coat": "#ffb4d8",
+  "mane": "#ff4fa0",
+  "eye": "#d02a80",
+  "symbol": {
+   "legend": {
+    "p": "#ff60b0",
+    "y": "#ffe040",
+    "b": "#40a0ff",
+    "k": "#806080"
+   },
+   "rows": [
+    ".p...y.",
+    "ppp.yyy",
+    "ppp.yyy",
+    ".p.b.y.",
+    "..kbk..",
+    "...k..."
+   ]
+  },
+  "blurb": "Throws the best parties in Ponyville. Throws hooves too."
+ },
+ {
+  "id": "g3_rainbowdash",
+  "name": "Rainbow Dash (G3)",
+  "title": "Fashion Pony",
+  "kind": "earth",
+  "base": "rarity",
+  "coat": "#c8a8ff",
+  "mane": "#ff6080",
+  "eye": "#a03070",
+  "symbol": {
+   "legend": {
+    "r": "#ff4040",
+    "o": "#ff9020",
+    "y": "#ffe040",
+    "g": "#40c040",
+    "b": "#4080ff",
+    "w": "#ffffff"
+   },
+   "rows": [
+    ".rrrrr.",
+    "roooooo",
+    "roy.yyo",
+    "royg.w.",
+    "roygbww"
+   ]
+  },
+  "blurb": "Always in style. Her rainbows never clash, but her hooves do."
+ },
+ {
+  "id": "cheerilee",
+  "name": "Cheerilee",
+  "title": "Head Cheerleader",
+  "kind": "earth",
+  "base": "twilight",
+  "coat": "#e080c0",
+  "mane": "#ff3a9a",
+  "eye": "#a01060",
+  "symbol": {
+   "legend": {
+    "y": "#ffe040",
+    "k": "#603050",
+    "w": "#ffffff"
+   },
+   "rows": [
+    ".yyy.",
+    "ykykyy",
+    "yyyyy",
+    "ykkky",
+    ".yyy."
+   ]
+  },
+  "blurb": "Gimme a P! Gimme an O! Gimme a W!"
+ },
+ {
+  "id": "toolaroola",
+  "name": "Toola-Roola",
+  "title": "Painter",
+  "kind": "earth",
+  "base": "moonoc",
+  "coat": "#ffffff",
+  "mane": "#ff60c0",
+  "eye": "#c03090",
+  "symbol": {
+   "legend": {
+    "r": "#ff4060",
+    "b": "#40a0ff",
+    "y": "#ffe040",
+    "g": "#40c040"
+   },
+   "rows": [
+    "r..b..",
+    ".r..b.",
+    "..y..g",
+    ".y..g.",
+    "y..g.."
+   ]
+  },
+  "blurb": "Paints the town every colour. Paints you black and blue."
+ },
+ {
+  "id": "g3_minty",
+  "name": "Minty (G3)",
+  "title": "Sock Collector",
+  "kind": "earth",
+  "base": "pinkie",
+  "coat": "#a8f0c0",
+  "mane": "#ff70b0",
+  "eye": "#20a060",
+  "symbol": {
+   "legend": {
+    "g": "#20b060",
+    "w": "#ffffff",
+    "p": "#ff70b0"
+   },
+   "rows": [
+    ".ggg..",
+    "gwgwg.",
+    "ggwgg.",
+    ".ggg..",
+    "...pp.",
+    "...ppp"
+   ]
+  },
+  "blurb": "Still collecting socks. Still clumsy. Still dangerous."
+ },
+ {
+  "id": "sunnydaze",
+  "name": "Sunny Daze",
+  "title": "Sunshine Friend",
+  "kind": "earth",
+  "base": "twilight",
+  "coat": "#ffe4f0",
+  "mane": "#ff9030",
+  "eye": "#c05010",
+  "symbol": {
+   "legend": {
+    "y": "#ffd020",
+    "o": "#ff8020",
+    "p": "#ff60b0"
+   },
+   "rows": [
+    "y.y.y.",
+    ".yyy..",
+    "yyoyy.",
+    ".yyy.p",
+    "y.y.ppp",
+    ".....p."
+   ]
+  },
+  "blurb": "Every day is a sunny day. Every fight is a sunny fight."
+ },
+ {
+  "id": "wysteria",
+  "name": "Wysteria",
+  "title": "Gentle Gardener",
+  "kind": "earth",
+  "base": "rarity",
+  "coat": "#e0c8ff",
+  "mane": "#a050e0",
+  "eye": "#6020a0",
+  "symbol": {
+   "legend": {
+    "p": "#a050e0",
+    "P": "#d0a0ff",
+    "g": "#30a040"
+   },
+   "rows": [
+    "gggggg",
+    ".p.p.p",
+    ".P.P.P",
+    ".p.p.p",
+    "..P.P.",
+    "..p..."
+   ]
+  },
+  "blurb": "Soft-spoken, kind, and absolutely relentless."
+ },
+ {
+  "id": "kimono",
+  "name": "Kimono",
+  "title": "Blossom Fan Dancer",
+  "kind": "earth",
+  "base": "pinkie",
+  "coat": "#ffd0e8",
+  "mane": "#ff5aa0",
+  "eye": "#c02a70",
+  "symbol": {
+   "legend": {
+    "p": "#ff70b8",
+    "r": "#e02050",
+    "k": "#603020"
+   },
+   "rows": [
+    ".ppppp.",
+    "ppppppp",
+    "pr.r.rp",
+    ".k.k.k.",
+    "..kkk..",
+    "...k..."
+   ]
+  },
+  "blurb": "A flick of her fan, a flurry of petals, a world of hurt."
+ },
+ {
+  "id": "sewandso",
+  "name": "Sew-and-So",
+  "title": "Seamstress",
+  "kind": "earth",
+  "base": "twilight",
+  "coat": "#ffd8a0",
+  "mane": "#6060e0",
+  "eye": "#3030a0",
+  "symbol": {
+   "legend": {
+    "r": "#ff3a6a",
+    "s": "#a0a0b0",
+    "b": "#4060e0"
+   },
+   "rows": [
+    ".r.r..s",
+    "rrrrr.s",
+    "rrrrrs.",
+    ".rrr.s.",
+    "..rbs..",
+    "...b..."
+   ]
+  },
+  "blurb": "Stitches you up. Then stitches you down."
+ },
+ {
+  "id": "daisyjo",
+  "name": "Daisy Jo",
+  "title": "Farm Girl",
+  "kind": "earth",
+  "base": "moonoc",
+  "coat": "#fff090",
+  "mane": "#ff6020",
+  "eye": "#c04010",
+  "symbol": {
+   "legend": {
+    "w": "#ffffff",
+    "y": "#ffd020",
+    "g": "#40a040"
+   },
+   "rows": [
+    ".w...w.",
+    "wyw.wyw",
+    ".w...w.",
+    ".g...g.",
+    "..g.g.."
+   ]
+  },
+  "blurb": "Up at dawn, done with you by breakfast."
+ },
+ {
+  "id": "razzaroo",
+  "name": "Razzaroo",
+  "title": "Kite Flyer",
+  "kind": "earth",
+  "base": "pinkie",
+  "coat": "#e0a0ff",
+  "mane": "#40c0ff",
+  "eye": "#2080c0",
+  "symbol": {
+   "legend": {
+    "r": "#e02060",
+    "R": "#ff70a0",
+    "k": "#806040"
+   },
+   "rows": [
+    "...r...",
+    "..rRr..",
+    ".rRRRr.",
+    "..rRr..",
+    "...rk..",
+    ".....k."
+   ]
+  },
+  "blurb": "Her kite string is longer than you think."
+ },
+ {
+  "id": "puzzlemint",
+  "name": "Puzzlemint",
+  "title": "Puzzle Solver",
+  "kind": "earth",
+  "base": "rarity",
+  "coat": "#b8f0d8",
+  "mane": "#4080ff",
+  "eye": "#2050c0",
+  "symbol": {
+   "legend": {
+    "b": "#4070ff",
+    "g": "#40c080",
+    "y": "#ffd020",
+    "p": "#ff60b0"
+   },
+   "rows": [
+    "bb.gg",
+    "bbbgg",
+    ".b.g.",
+    "yy.pp",
+    "yyypp",
+    ".y.p."
+   ]
+  },
+  "blurb": "Figures you out in three moves. You lose in four."
+ },
+ {
+  "id": "desertrose",
+  "name": "Desert Rose",
+  "title": "Wanderer",
+  "kind": "earth",
+  "base": "twilight",
+  "coat": "#ffc890",
+  "mane": "#e04060",
+  "eye": "#a02040",
+  "symbol": {
+   "legend": {
+    "r": "#e02040",
+    "g": "#30a040",
+    "G": "#60c060"
+   },
+   "rows": [
+    ".rr.....",
+    "rrrr.g..",
+    ".rr.gGg.",
+    "..g.gGg.",
+    "..g..g..",
+    "..g..g.."
+   ]
+  },
+  "blurb": "Blooms where nothing else can. Thorny about it."
+ },
+ {
+  "id": "islandrainbow",
+  "name": "Island Rainbow",
+  "title": "Beach Pony",
+  "kind": "earth",
+  "base": "moonoc",
+  "coat": "#a0e8ff",
+  "mane": "#ff70b0",
+  "eye": "#c03080",
+  "symbol": {
+   "legend": {
+    "g": "#30a040",
+    "k": "#906030",
+    "y": "#ffe080"
+   },
+   "rows": [
+    "gg.gg",
+    ".ggg.",
+    "g.k.g",
+    "..k..",
+    "..k..",
+    "yyyyy"
+   ]
+  },
+  "blurb": "Brings the island breeze. And the island hurricane."
+ },
+ {
+  "id": "skywishes",
+  "name": "Skywishes",
+  "title": "Kite Dreamer",
+  "kind": "earth",
+  "base": "pinkie",
+  "coat": "#fff4a0",
+  "mane": "#ff70c0",
+  "eye": "#c03080",
+  "symbol": {
+   "legend": {
+    "p": "#ff60c0",
+    "b": "#40a0ff",
+    "k": "#806080"
+   },
+   "rows": [
+    ".p...b.",
+    "ppp.bbb",
+    ".p...b.",
+    "..k.k..",
+    "...k..."
+   ]
+  },
+  "blurb": "Wishes on every kite. Most wishes are about winning."
+ },
+ {
+  "id": "twinkletwirl",
+  "name": "Twinkle Twirl",
+  "title": "Dancer",
+  "kind": "earth",
+  "base": "rarity",
+  "coat": "#ffe0ff",
+  "mane": "#40a0ff",
+  "eye": "#2060c0",
+  "symbol": {
+   "legend": {
+    "b": "#4080ff",
+    "p": "#ff60c0",
+    "y": "#ffe040"
+   },
+   "rows": [
+    "..y..",
+    ".bbb.",
+    "b.p.b",
+    ".bpb.",
+    "..p..",
+    ".p.p."
+   ]
+  },
+  "blurb": "Twirls so fast she makes the arena spin."
+ },
+ {
+  "id": "dancingbutterflies",
+  "name": "Dancing Butterflies",
+  "title": "Butterfly Dancer",
+  "kind": "earth",
+  "base": "twilight",
+  "coat": "#c8f0ff",
+  "mane": "#ff9a40",
+  "eye": "#c05010",
+  "symbol": {
+   "legend": {
+    "o": "#ff9020",
+    "y": "#ffe040",
+    "k": "#603010",
+    "p": "#ff60c0"
+   },
+   "rows": [
+    "oo.oo..",
+    "oykyo..",
+    ".oko...",
+    "oo.oo.p",
+    "....pkp",
+    "...pp.p"
+   ]
+  },
+  "blurb": "Dances with butterflies. Fights like a whole swarm of them."
+ },
+ {
+  "id": "starsong",
+  "name": "Starsong",
+  "title": "Pop Star Pegasus",
+  "kind": "pegasus",
+  "base": "fluttershy",
+  "coat": "#e070e0",
+  "mane": "#ff70c0",
+  "eye": "#a02090",
+  "symbol": {
+   "legend": {
+    "y": "#ffe040",
+    "w": "#ffffff",
+    "p": "#ff60c0"
+   },
+   "rows": [
+    "...y...",
+    "..yyy..",
+    "yyywyyy",
+    ".yyyyy.",
+    ".y.p.y.",
+    "p..p..p"
+   ]
+  },
+  "blurb": "Sings to the stars. The stars sing back, very loudly."
+ },
+ {
+  "id": "scootaloo",
+  "name": "Scootaloo (G3)",
+  "title": "Butterfly Chaser",
+  "kind": "pegasus",
+  "base": "dash",
+  "coat": "#ffd070",
+  "mane": "#ff60b0",
+  "eye": "#c03080",
+  "symbol": {
+   "legend": {
+    "p": "#ff60b0",
+    "b": "#40a0ff",
+    "k": "#603050"
+   },
+   "rows": [
+    "pp...bb",
+    "ppp.bbb",
+    ".ppkbb.",
+    "..kkk..",
+    ".pp.bb."
+   ]
+  },
+  "blurb": "Chases butterflies. Catches opponents."
+ },
+ {
+  "id": "starcatcher",
+  "name": "Star Catcher",
+  "title": "Pegasus of the Sky",
+  "kind": "pegasus",
+  "base": "goldoc",
+  "coat": "#ffffff",
+  "mane": "#c060ff",
+  "eye": "#7030c0",
+  "symbol": {
+   "legend": {
+    "p": "#ff60c0",
+    "y": "#ffe040",
+    "v": "#a050ff"
+   },
+   "rows": [
+    "y...y..",
+    ".pp.pp.",
+    "ppppppp",
+    ".ppppp.",
+    "..ppp..",
+    "v..p..y"
+   ]
+  },
+  "blurb": "Catches falling stars with her bare hooves. You are slower than a star."
+ },
+ {
+  "id": "thistlewhistle",
+  "name": "Thistle Whistle",
+  "title": "Breezie Friend",
+  "kind": "pegasus",
+  "base": "dash",
+  "coat": "#b0f0a0",
+  "mane": "#ff70c0",
+  "eye": "#c03080",
+  "symbol": {
+   "legend": {
+    "p": "#c040e0",
+    "P": "#ff80e0",
+    "g": "#30a040"
+   },
+   "rows": [
+    ".p.p.p.",
+    "pPpPpPp",
+    ".ppppp.",
+    "..ggg..",
+    "...g...",
+    "...g..."
+   ]
+  },
+  "blurb": "Whistles a tune that calls every breeze in Ponyville."
+ },
+ {
+  "id": "zipzee",
+  "name": "Zipzee",
+  "title": "Buzzing Flyer",
+  "kind": "pegasus",
+  "base": "fluttershy",
+  "coat": "#ffe060",
+  "mane": "#4060e0",
+  "eye": "#203090",
+  "symbol": {
+   "legend": {
+    "k": "#302010",
+    "y": "#ffd020",
+    "w": "#e0f0ff"
+   },
+   "rows": [
+    ".ww.ww.",
+    ".wwkww.",
+    ".ykyky.",
+    "ykykyky",
+    ".ykyky.",
+    "...k..."
+   ]
+  },
+  "blurb": "Buzzes in, stings, buzzes out."
+ },
+ {
+  "id": "windwishes",
+  "name": "Wind Wishes",
+  "title": "Wind Rider",
+  "kind": "pegasus",
+  "base": "goldoc",
+  "coat": "#d0f0ff",
+  "mane": "#ff9ad0",
+  "eye": "#c04080",
+  "symbol": {
+   "legend": {
+    "w": "#ffffff",
+    "b": "#80c0ff",
+    "p": "#ff80c0"
+   },
+   "rows": [
+    ".bbb...",
+    "b...b..",
+    "...b...",
+    ".bbbb.p",
+    "b....pp",
+    ".bbb..p"
+   ]
+  },
+  "blurb": "Rides every gust. Makes a few of her own."
+ },
+ {
+  "id": "whistlewishes",
+  "name": "Whistle Wishes",
+  "title": "Wishing Whistler",
+  "kind": "pegasus",
+  "base": "dash",
+  "coat": "#ffd0e8",
+  "mane": "#6070ff",
+  "eye": "#3040c0",
+  "symbol": {
+   "legend": {
+    "y": "#ffd020",
+    "k": "#806020",
+    "b": "#60a0ff"
+   },
+   "rows": [
+    "....b.",
+    "...b.b",
+    "yyyy..",
+    "yyyyyk",
+    "yyyy.k",
+    ".....k"
+   ]
+  },
+  "blurb": "One whistle and the whole sky turns up for her."
+ },
+ {
+  "id": "g3_rarity",
+  "name": "Rarity (G3)",
+  "title": "Princess of Unicornia",
+  "kind": "unicorn",
+  "base": "rarity",
+  "coat": "#c8b0ff",
+  "mane": "#ff70c0",
+  "eye": "#a03090",
+  "symbol": {
+   "legend": {
+    "w": "#ffffff",
+    "y": "#ffe040",
+    "b": "#60c0ff"
+   },
+   "rows": [
+    "..w..",
+    ".www.",
+    "wwywww",
+    ".www.",
+    "b.w.b",
+    "..b.."
+   ]
+  },
+  "blurb": "Sparkles brightest in Unicornia, and knows it.",
+  "hat": "tiara"
+ },
+ {
+  "id": "sweetiebelle",
+  "name": "Sweetie Belle (G3)",
+  "title": "Little Baker",
+  "kind": "unicorn",
+  "base": "moonoc",
+  "coat": "#ffffff",
+  "mane": "#ff70c0",
+  "eye": "#c03090",
+  "symbol": {
+   "legend": {
+    "p": "#ff70c0",
+    "c": "#c08040",
+    "w": "#ffffff",
+    "r": "#e02040"
+   },
+   "rows": [
+    "..r..",
+    ".ppp.",
+    "ppwpp",
+    "ccccc",
+    ".ccc."
+   ]
+  },
+  "blurb": "Bakes cupcakes. Bakes them very hard."
+ },
+ {
+  "id": "sparkleworks",
+  "name": "Sparkleworks",
+  "title": "Firework Unicorn",
+  "kind": "unicorn",
+  "base": "twilight",
+  "coat": "#ffffff",
+  "mane": "#40a0ff",
+  "eye": "#2060c0",
+  "symbol": {
+   "legend": {
+    "r": "#ff4060",
+    "y": "#ffe040",
+    "b": "#40c0ff"
+   },
+   "rows": [
+    "r.y.b",
+    ".ryb.",
+    "yy.yy",
+    ".byr.",
+    "b.y.r"
+   ]
+  },
+  "blurb": "Every sparkle is a firework. Every firework is aimed at you."
+ },
+ {
+  "id": "tinkatinkatoo",
+  "name": "Tink-a-Tink-a-Too",
+  "title": "Unicornia Chimer",
+  "kind": "unicorn",
+  "base": "rarity",
+  "coat": "#c0e8ff",
+  "mane": "#ff70d0",
+  "eye": "#c030a0",
+  "symbol": {
+   "legend": {
+    "y": "#ffd020",
+    "Y": "#fff090",
+    "p": "#ff60c0"
+   },
+   "rows": [
+    "..p..",
+    ".yyy.",
+    ".yYy.",
+    "yyYyy",
+    "yyyyy",
+    "..y.."
+   ]
+  },
+  "blurb": "Tink. Tink. Too. That is the sound of you losing."
+ },
+ {
+  "id": "brightsbrightly",
+  "name": "Brights Brightly",
+  "title": "Celebration Light",
+  "kind": "unicorn",
+  "base": "moonoc",
+  "coat": "#ffb0a0",
+  "mane": "#ffe040",
+  "eye": "#c06010",
+  "symbol": {
+   "legend": {
+    "y": "#ffe040",
+    "Y": "#ffff90",
+    "o": "#ff9020",
+    "k": "#a0a0b0"
+   },
+   "rows": [
+    ".y.y.y.",
+    "y.YYY.y",
+    ".YYYYY.",
+    ".oYYYo.",
+    "..kkk..",
+    "..kkk.."
+   ]
+  },
+  "blurb": "Lights up the castle and lights up her opponents."
+ },
+ {
+  "id": "lilylightly",
+  "name": "Lily Lightly",
+  "title": "Glowing Unicorn",
+  "kind": "unicorn",
+  "base": "twilight",
+  "coat": "#ffd0f0",
+  "mane": "#40e0d0",
+  "eye": "#20a0a0",
+  "symbol": {
+   "legend": {
+    "w": "#ffffff",
+    "p": "#ffa0d8",
+    "g": "#40a040",
+    "y": "#ffe040"
+   },
+   "rows": [
+    "p.w.p",
+    ".pwp.",
+    "wwyww",
+    ".pwp.",
+    "p.g.p",
+    "..g.."
+   ]
+  },
+  "blurb": "Her horn glows in the dark. So does your bruise."
+ },
+ {
+  "id": "gemblossom",
+  "name": "Gem Blossom",
+  "title": "Jewel Gardener",
+  "kind": "unicorn",
+  "base": "rarity",
+  "coat": "#e0f0ff",
+  "mane": "#e040b0",
+  "eye": "#a02080",
+  "symbol": {
+   "legend": {
+    "p": "#e040b0",
+    "b": "#40c0ff",
+    "B": "#c0f0ff",
+    "g": "#30a040"
+   },
+   "rows": [
+    ".p.p.",
+    "pbBbp",
+    ".bBb.",
+    "pbBbp",
+    ".p.p.",
+    "..g.."
+   ]
+  },
+  "blurb": "Grows gems instead of flowers. Throws them too."
+ },
+ {
+  "id": "heartbright",
+  "name": "Heart Bright",
+  "title": "Kindhearted Unicorn",
+  "kind": "unicorn",
+  "base": "moonoc",
+  "coat": "#ffe0e8",
+  "mane": "#ff4080",
+  "eye": "#c02050",
+  "symbol": {
+   "legend": {
+    "r": "#ff3070",
+    "y": "#ffe040",
+    "w": "#ffffff"
+   },
+   "rows": [
+    ".rr.rr.",
+    "rrrrrrr",
+    "rrwyrrr",
+    ".rrrrr.",
+    "..rrr..",
+    "...r..."
+   ]
+  },
+  "blurb": "Her heart shines so bright it hurts. Literally."
+ }
+]

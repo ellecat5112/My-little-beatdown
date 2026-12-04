@@ -1,5 +1,5 @@
 /**
- * Pony pack sprite baker: `npx vite-node scripts/pack-bake.ts <pack>` (g1, g2)
+ * Pony pack sprite baker: `npx vite-node scripts/pack-bake.ts <pack>` (g1, g2, g3)
  *
  * Builds an add-on's own sprite sheet (public/addons-sample/<pack>-pack/sprites)
  * from the core sheet, for every pony in scripts/<pack>/roster.json:
@@ -26,7 +26,7 @@ import { HEADROOM, clearMark, matchOffset, stampOnto, variantEmblem, type Stamp 
 const ROOT = resolve(__dirname, '..');
 const PUBLIC = join(ROOT, 'public');
 const PACK = process.argv[2] ?? 'g1';
-const PACKS: Record<string, { width: number }> = { g1: { width: 1024 }, g2: { width: 2048 } };
+const PACKS: Record<string, { width: number }> = { g1: { width: 1024 }, g2: { width: 2048 }, g3: { width: 2048 } };
 if (!PACKS[PACK]) throw new Error(`unknown pack ${PACK}; one of ${Object.keys(PACKS).join(', ')}`);
 const OUT_DIR = join(PUBLIC, `addons-sample/${PACK}-pack/sprites`);
 

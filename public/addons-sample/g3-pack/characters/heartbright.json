@@ -1,0 +1,785 @@
+{
+  "schema": "mlb.character/1",
+  "id": "heartbright",
+  "name": "Heart Bright",
+  "title": "Kindhearted Unicorn",
+  "description": "Her heart shines so bright it hurts. Literally.",
+  "extends": "base_pony",
+  "groups": [
+    "g3",
+    "unicorn"
+  ],
+  "lockedByDefault": true,
+  "unlockCost": 600,
+  "radar": {
+    "power": 3,
+    "speed": 3,
+    "range": 4,
+    "defense": 4,
+    "technique": 4
+  },
+  "stats": {
+    "maxHp": 960,
+    "walkSpeed": 1.45,
+    "jumpVelocity": 5.6
+  },
+  "sprite": {
+    "type": "sheet",
+    "atlas": "g3pack",
+    "prefix": "g3_heartbright.",
+    "emblem": "g3_heartbright.mark",
+    "anchors": {
+      "legLine": -12,
+      "front": 6,
+      "rear": -6,
+      "head": [
+        10,
+        -32
+      ],
+      "horn": [
+        13,
+        -51
+      ],
+      "magic": "#ff3070"
+    },
+    "derive": {
+      "charged": {
+        "from": "cast1",
+        "ops": [
+          {
+            "op": "glow",
+            "at": "horn",
+            "r": 3,
+            "color": "#ff3070"
+          }
+        ]
+      }
+    }
+  },
+  "resources": [
+    {
+      "id": "meter",
+      "name": "Magic",
+      "kind": "meter",
+      "max": 3000,
+      "start": 0,
+      "segments": 3,
+      "color": "#ff3070"
+    }
+  ],
+  "palettes": [
+    {
+      "id": "default",
+      "name": "Classic",
+      "accent": "#ff4080",
+      "map": {}
+    },
+    {
+      "id": "alt",
+      "name": "Golden Heart",
+      "accent": "#ff7f40",
+      "lockedByDefault": true,
+      "unlockCost": 200,
+      "map": {
+        "#ffe0e8": "#feede1",
+        "#8e0030": "#8a3004",
+        "#ff4080": "#fa8145",
+        "#ff6f94": "#fbab73",
+        "#610021": "#5f2102",
+        "#ffa6bd": "#fdcba8",
+        "#c02050": "#ba5c26"
+      }
+    },
+    {
+      "id": "awake",
+      "name": "Heart of Gold (Awakened)",
+      "accent": "#ff4080",
+      "map": {
+        "#ffe0e8": "#ffffff",
+        "#8e0030": "#c10041",
+        "#ff4080": "#ff73a2",
+        "#ff6f94": "#ffa2c1",
+        "#610021": "#940032",
+        "#ffa6bd": "#ffd9e6",
+        "#c02050": "#fb1864"
+      }
+    }
+  ],
+  "animations": {
+    "a_g3_tc1": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 4
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 3,
+          "hit": [
+            [
+              10,
+              -38,
+              24,
+              18
+            ]
+          ],
+          "sfx": "hit_magic",
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 11
+        }
+      ]
+    },
+    "a_g3_tc2": {
+      "frames": [
+        {
+          "sprite": "riseM",
+          "ticks": 6
+        },
+        {
+          "sprite": "rise1",
+          "ticks": 4,
+          "hit": [
+            [
+              4,
+              -60,
+              28,
+              52
+            ]
+          ],
+          "sfx": "whoosh",
+          "vfx": "shockwave"
+        },
+        {
+          "sprite": "fall",
+          "ticks": 16
+        }
+      ]
+    },
+    "a_g3_sp1": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "g3_sp1_p",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 18
+        }
+      ]
+    },
+    "a_g3_sp2": {
+      "frames": [
+        {
+          "sprite": "block",
+          "ticks": 4
+        },
+        {
+          "sprite": "block",
+          "ticks": 22,
+          "guardPoint": true
+        },
+        {
+          "sprite": "crouch",
+          "ticks": 14
+        }
+      ]
+    },
+    "a_g3_sp2_hit": {
+      "frames": [
+        {
+          "sprite": "buckW",
+          "ticks": 3
+        },
+        {
+          "sprite": "buck1",
+          "ticks": 4,
+          "hit": [
+            [
+              6,
+              -40,
+              30,
+              28
+            ]
+          ],
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "buck2",
+          "ticks": 14
+        }
+      ]
+    },
+    "a_g3_sp3": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "g3_sp3_p",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 22
+        }
+      ]
+    },
+    "a_g3_superb": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g3_superb_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 17,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 42,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 42
+        },
+        {
+          "sprite": "stand",
+          "ticks": 42,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 39
+        }
+      ]
+    },
+    "a_g3_supera": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g3_supera_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 17,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 42,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 42
+        },
+        {
+          "sprite": "stand",
+          "ticks": 42,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 39
+        }
+      ]
+    },
+    "p_g3": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "proj",
+          "ticks": 60
+        }
+      ]
+    }
+  },
+  "projectiles": {
+    "g3_sp1_p": {
+      "speed": [
+        4.6,
+        0
+      ],
+      "life": 90,
+      "durability": 1,
+      "spawnOffset": [
+        20,
+        -30
+      ],
+      "hitbox": [
+        -7,
+        -7,
+        14,
+        14
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 15,
+        "blockstun": 10,
+        "hitstop": 4,
+        "guard": "mid",
+        "pushback": 1.4,
+        "spark": "special",
+        "sfx": "hit_magic"
+      },
+      "anim": "p_g3"
+    },
+    "g3_sp3_p": {
+      "speed": [
+        1,
+        0
+      ],
+      "life": 130,
+      "durability": 3,
+      "rehit": 12,
+      "spawnOffset": [
+        20,
+        -34
+      ],
+      "hitbox": [
+        -9,
+        -9,
+        18,
+        18
+      ],
+      "look": "orb",
+      "hit": {
+        "damage": 18,
+        "hitstun": 16,
+        "blockstun": 10,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1,
+        "airLaunch": [
+          0.8,
+          1.5
+        ],
+        "juggleCost": 0,
+        "minDamage": 8,
+        "spark": "special",
+        "sfx": "hit_magic"
+      },
+      "anim": "p_g3"
+    }
+  },
+  "states": {
+    "g3_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g3_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "g3_tc2"
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1,
+        "spark": "medium"
+      }
+    },
+    "g3_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g3_tc2",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 80,
+        "hitstun": 26,
+        "blockstun": 14,
+        "hitstop": 10,
+        "guard": "mid",
+        "launch": [
+          0.8,
+          6
+        ],
+        "airLaunch": [
+          0.8,
+          5
+        ],
+        "spark": "heavy"
+      }
+    },
+    "5L": {
+      "kind": "normal",
+      "posture": "stand",
+      "anim": "a_5L",
+      "chain": [
+        "g3_tc1",
+        "5L",
+        "5M",
+        "2L",
+        "2M"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 30,
+        "hitstun": 12,
+        "blockstun": 8,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1.6,
+        "spark": "light"
+      }
+    },
+    "g3_sp1": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g3_sp1",
+      "cancels": [
+        "super"
+      ]
+    },
+    "g3_sp2": {
+      "kind": "parry",
+      "posture": "stand",
+      "anim": "a_g3_sp2",
+      "onGuardPoint": "g3_sp2_hit"
+    },
+    "g3_sp2_hit": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g3_sp2_hit",
+      "invuln": [
+        0,
+        4
+      ],
+      "cancels": [
+        "super"
+      ],
+      "hit": {
+        "damage": 96,
+        "hitstun": 24,
+        "blockstun": 14,
+        "hitstop": 12,
+        "guard": "mid",
+        "launch": [
+          3,
+          3
+        ],
+        "knockdown": "soft",
+        "spark": "heavy",
+        "sfx": "counter"
+      }
+    },
+    "g3_sp3": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g3_sp3",
+      "cancels": [
+        "super"
+      ]
+    },
+    "g3_superb": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g3_superb",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g3_superb_cine"
+      },
+      "requiresAwakening": true
+    },
+    "g3_superb_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g3_superb_cine",
+      "invuln": [
+        0,
+        192
+      ],
+      "cinematic": "kit.trap",
+      "cineParams": {
+        "shell": "heart",
+        "colors": [
+          "#ff3070",
+          "#ffe040"
+        ],
+        "prop": "heart",
+        "say": "Keep you close!",
+        "finish": "drop",
+        "lift": 60
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 400,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 170,
+        "hold": "inPlace"
+      }
+    },
+    "g3_supera": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g3_supera",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g3_supera_cine"
+      }
+    },
+    "g3_supera_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g3_supera_cine",
+      "invuln": [
+        0,
+        192
+      ],
+      "cinematic": "kit.beam",
+      "cineParams": {
+        "colors": [
+          "#ff3070",
+          "#ffe040",
+          "#ffffff"
+        ],
+        "prop": "heart",
+        "say": "With all my heart!",
+        "width": 30,
+        "end": "HEARTFELT!"
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 330,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 170,
+        "hold": "inPlace"
+      }
+    }
+  },
+  "commands": [
+    {
+      "name": "Kind Touch",
+      "input": "M",
+      "state": "g3_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Bright Heart",
+      "input": "H",
+      "state": "g3_tc2",
+      "chainOnly": true
+    },
+    {
+      "name": "Heartbeam",
+      "input": "236L",
+      "state": "g3_sp1"
+    },
+    {
+      "name": "Heart Shield",
+      "input": "214M",
+      "state": "g3_sp2"
+    },
+    {
+      "name": "Warm Heart",
+      "input": "214L",
+      "state": "g3_sp3"
+    },
+    {
+      "name": "Heart Locket",
+      "input": "236S",
+      "state": "g3_superb",
+      "requiresAwakening": true
+    },
+    {
+      "name": "Heartlight",
+      "input": "236S",
+      "state": "g3_supera"
+    }
+  ],
+  "cpu": {
+    "pokes": [
+      "5M"
+    ],
+    "zoning": [
+      "g3_sp1",
+      "g3_sp3"
+    ],
+    "combos": [
+      [
+        "5L",
+        "g3_tc1",
+        "g3_tc2"
+      ],
+      [
+        "2L",
+        "2M",
+        "g3_sp3"
+      ]
+    ]
+  },
+  "awakening": {
+    "name": "Heart of Gold",
+    "description": "Spend 1 bar: Pure kindness: 25% less damage taken, +10% damage. Her Super becomes Heart Locket.",
+    "mode": "install",
+    "trigger": {
+      "type": "meter",
+      "resource": "meter",
+      "cost": 1000
+    },
+    "durationFrames": 600,
+    "palette": "awake",
+    "auraColor": "#ff4080",
+    "statOverrides": {
+      "defense": 0.75
+    },
+    "damageMultiplier": 1.1,
+    "look": {
+      "text": "*aww*",
+      "textColor": "#ff80b0"
+    }
+  }
+}

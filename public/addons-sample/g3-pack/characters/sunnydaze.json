@@ -1,0 +1,797 @@
+{
+  "schema": "mlb.character/1",
+  "id": "sunnydaze",
+  "name": "Sunny Daze",
+  "title": "Sunshine Friend",
+  "description": "Every day is a sunny day. Every fight is a sunny fight.",
+  "extends": "base_pony",
+  "groups": [
+    "g3",
+    "earth"
+  ],
+  "lockedByDefault": true,
+  "unlockCost": 600,
+  "radar": {
+    "power": 3,
+    "speed": 3,
+    "range": 4,
+    "defense": 3,
+    "technique": 3
+  },
+  "stats": {
+    "maxHp": 1020,
+    "walkSpeed": 1.55,
+    "jumpVelocity": 5.7
+  },
+  "sprite": {
+    "type": "sheet",
+    "atlas": "g3pack",
+    "prefix": "g3_sunnydaze.",
+    "emblem": "g3_sunnydaze.mark",
+    "anchors": {
+      "legLine": -12,
+      "front": 6,
+      "rear": -6,
+      "head": [
+        12,
+        -36
+      ],
+      "horn": [
+        20,
+        -49
+      ],
+      "magic": "#ffd020"
+    },
+    "derive": {
+      "charged": {
+        "from": "cast1",
+        "ops": [
+          {
+            "op": "glow",
+            "at": "head",
+            "r": 3,
+            "color": "#ffd020"
+          }
+        ]
+      }
+    }
+  },
+  "resources": [
+    {
+      "id": "meter",
+      "name": "Magic",
+      "kind": "meter",
+      "max": 3000,
+      "start": 0,
+      "segments": 3,
+      "color": "#ffd020"
+    }
+  ],
+  "palettes": [
+    {
+      "id": "default",
+      "name": "Classic",
+      "accent": "#ff9030",
+      "map": {}
+    },
+    {
+      "id": "alt",
+      "name": "Sunset Daze",
+      "accent": "#ff3037",
+      "lockedByDefault": true,
+      "unlockCost": 200,
+      "map": {
+        "#ffe4f0": "#fee5fd",
+        "#bd5800": "#b8050b",
+        "#ff348e": "#fa39ef",
+        "#e86c00": "#e2060d",
+        "#ff973d": "#fa4248",
+        "#ff9030": "#fa353c",
+        "#ff98c5": "#fc9bf6",
+        "#c05010": "#bb152c"
+      }
+    },
+    {
+      "id": "awake",
+      "name": "Endless Summer (Awakened)",
+      "accent": "#ffd020",
+      "map": {
+        "#ffe4f0": "#ffffff",
+        "#bd5800": "#f0bd00",
+        "#ff348e": "#ffdf67",
+        "#e86c00": "#ffcf1c",
+        "#ff973d": "#ffe170",
+        "#ff9030": "#ffde63",
+        "#ff98c5": "#fff4cb",
+        "#c05010": "#ffca04"
+      }
+    }
+  ],
+  "animations": {
+    "a_g3_tc1": {
+      "frames": [
+        {
+          "sprite": "jab0",
+          "ticks": 4
+        },
+        {
+          "sprite": "jab1",
+          "ticks": 3,
+          "hit": [
+            [
+              10,
+              -38,
+              24,
+              18
+            ]
+          ],
+          "sfx": "hit_light"
+        },
+        {
+          "sprite": "jab2",
+          "ticks": 11
+        }
+      ]
+    },
+    "a_g3_tc2": {
+      "frames": [
+        {
+          "sprite": "riseM",
+          "ticks": 6
+        },
+        {
+          "sprite": "rise1",
+          "ticks": 4,
+          "hit": [
+            [
+              4,
+              -60,
+              28,
+              52
+            ]
+          ],
+          "sfx": "whoosh",
+          "vfx": "shockwave"
+        },
+        {
+          "sprite": "fall",
+          "ticks": 16
+        }
+      ]
+    },
+    "a_g3_sp1": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "g3_sp1_p",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 18
+        }
+      ]
+    },
+    "a_g3_sp2": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "g3_sp2_p",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 22
+        }
+      ]
+    },
+    "a_g3_sp3": {
+      "frames": [
+        {
+          "sprite": "riseM",
+          "ticks": 3
+        },
+        {
+          "sprite": "rise1",
+          "ticks": 5,
+          "velocity": [
+            1,
+            5
+          ],
+          "hit": [
+            [
+              -6,
+              -48,
+              30,
+              40
+            ]
+          ],
+          "hitGroup": 0,
+          "sfx": "whoosh",
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "airbuck",
+          "ticks": 5,
+          "hit": [
+            [
+              -6,
+              -52,
+              30,
+              34
+            ]
+          ],
+          "hitGroup": 1
+        },
+        {
+          "sprite": "fall",
+          "ticks": 18
+        }
+      ]
+    },
+    "a_g3_superb": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g3_superb_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 17,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 42,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 42
+        },
+        {
+          "sprite": "stand",
+          "ticks": 42,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 39
+        }
+      ]
+    },
+    "a_g3_supera": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              200,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g3_supera_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 20,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 50,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 50
+        },
+        {
+          "sprite": "stand",
+          "ticks": 50,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 42
+        }
+      ]
+    },
+    "p_g3": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "proj",
+          "ticks": 60
+        }
+      ]
+    }
+  },
+  "projectiles": {
+    "g3_sp1_p": {
+      "speed": [
+        5.2,
+        0
+      ],
+      "life": 90,
+      "durability": 1,
+      "spawnOffset": [
+        20,
+        -30
+      ],
+      "hitbox": [
+        -7,
+        -7,
+        14,
+        14
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 15,
+        "blockstun": 10,
+        "hitstop": 4,
+        "guard": "mid",
+        "pushback": 1.4,
+        "spark": "special",
+        "sfx": "hit_magic"
+      },
+      "anim": "p_g3"
+    },
+    "g3_sp2_p": {
+      "speed": [
+        0,
+        0
+      ],
+      "life": 70,
+      "durability": 3,
+      "rehit": 10,
+      "spawnOffset": [
+        10,
+        -34
+      ],
+      "hitbox": [
+        -12,
+        -9,
+        24,
+        18
+      ],
+      "look": "orb",
+      "hit": {
+        "damage": 20,
+        "hitstun": 16,
+        "blockstun": 10,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1,
+        "airLaunch": [
+          0.8,
+          1.5
+        ],
+        "juggleCost": 0,
+        "minDamage": 8,
+        "spark": "special",
+        "sfx": "hit_magic"
+      },
+      "anim": "p_g3"
+    }
+  },
+  "states": {
+    "g3_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g3_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "g3_tc2"
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1,
+        "spark": "medium"
+      }
+    },
+    "g3_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g3_tc2",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 80,
+        "hitstun": 26,
+        "blockstun": 14,
+        "hitstop": 10,
+        "guard": "mid",
+        "launch": [
+          0.8,
+          6
+        ],
+        "airLaunch": [
+          0.8,
+          5
+        ],
+        "spark": "heavy"
+      }
+    },
+    "5L": {
+      "kind": "normal",
+      "posture": "stand",
+      "anim": "a_5L",
+      "chain": [
+        "g3_tc1",
+        "5L",
+        "5M",
+        "2L",
+        "2M"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 30,
+        "hitstun": 12,
+        "blockstun": 8,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1.6,
+        "spark": "light"
+      }
+    },
+    "g3_sp1": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g3_sp1",
+      "cancels": [
+        "super"
+      ]
+    },
+    "g3_sp2": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g3_sp2",
+      "cancels": [
+        "super"
+      ]
+    },
+    "g3_sp3": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g3_sp3",
+      "invuln": [
+        0,
+        5
+      ],
+      "physics": "keep",
+      "next": "fall",
+      "hits": [
+        {
+          "damage": 35,
+          "hitstun": 20,
+          "blockstun": 10,
+          "hitstop": 5,
+          "guard": "mid",
+          "launch": [
+            0.5,
+            5
+          ],
+          "airLaunch": [
+            0.5,
+            4
+          ],
+          "juggleCost": 0,
+          "spark": "light"
+        },
+        {
+          "damage": 42,
+          "hitstun": 24,
+          "blockstun": 12,
+          "hitstop": 8,
+          "guard": "mid",
+          "airLaunch": [
+            1.6,
+            4
+          ],
+          "knockdown": "soft",
+          "spark": "medium"
+        }
+      ]
+    },
+    "g3_superb": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g3_superb",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g3_superb_cine"
+      },
+      "requiresAwakening": true
+    },
+    "g3_superb_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g3_superb_cine",
+      "invuln": [
+        0,
+        192
+      ],
+      "cinematic": "kit.beam",
+      "cineParams": {
+        "colors": [
+          "#ffd020",
+          "#ff60b0",
+          "#fff8c0"
+        ],
+        "prop": "sun",
+        "say": "Soak it up!",
+        "width": 30,
+        "end": "DAZED!"
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 400,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 170,
+        "hold": "inPlace"
+      }
+    },
+    "g3_supera": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g3_supera",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g3_supera_cine"
+      }
+    },
+    "g3_supera_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g3_supera_cine",
+      "invuln": [
+        0,
+        222
+      ],
+      "cinematic": "kit.skyfall",
+      "cineParams": {
+        "sky": "day",
+        "prop": "sun",
+        "colors": [
+          "#ffd020",
+          "#ff8020"
+        ],
+        "say": "What a sunny day!",
+        "end": "SUNNY SIDE DOWN!"
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 330,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 200,
+        "hold": "inPlace"
+      }
+    }
+  },
+  "commands": [
+    {
+      "name": "Sunbeam",
+      "input": "M",
+      "state": "g3_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Daze Buck",
+      "input": "H",
+      "state": "g3_tc2",
+      "chainOnly": true
+    },
+    {
+      "name": "Sun Ray",
+      "input": "236L",
+      "state": "g3_sp1"
+    },
+    {
+      "name": "Warm Glow",
+      "input": "214L",
+      "state": "g3_sp2"
+    },
+    {
+      "name": "Sunrise Kick",
+      "input": "623M",
+      "state": "g3_sp3"
+    },
+    {
+      "name": "Daze of Sunshine",
+      "input": "236S",
+      "state": "g3_superb",
+      "requiresAwakening": true
+    },
+    {
+      "name": "Sunny Side Up",
+      "input": "236S",
+      "state": "g3_supera"
+    }
+  ],
+  "cpu": {
+    "pokes": [
+      "5M"
+    ],
+    "antiAir": [
+      "g3_sp3"
+    ],
+    "zoning": [
+      "g3_sp1",
+      "g3_sp2"
+    ],
+    "combos": [
+      [
+        "5L",
+        "g3_tc1",
+        "g3_tc2"
+      ],
+      [
+        "2L",
+        "2M",
+        "g3_sp3"
+      ]
+    ]
+  },
+  "awakening": {
+    "name": "Endless Summer",
+    "description": "Spend 1 bar: The sun never sets on her: +15% damage, 15% less taken. Her Super becomes Daze of Sunshine.",
+    "mode": "install",
+    "trigger": {
+      "type": "meter",
+      "resource": "meter",
+      "cost": 1000
+    },
+    "durationFrames": 600,
+    "palette": "awake",
+    "auraColor": "#ffd020",
+    "statOverrides": {
+      "defense": 0.85
+    },
+    "damageMultiplier": 1.15
+  }
+}

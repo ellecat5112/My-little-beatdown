@@ -1,0 +1,758 @@
+{
+  "schema": "mlb.character/1",
+  "id": "desertrose",
+  "name": "Desert Rose",
+  "title": "Wanderer",
+  "description": "Blooms where nothing else can. Thorny about it.",
+  "extends": "base_pony",
+  "groups": [
+    "g3",
+    "earth"
+  ],
+  "lockedByDefault": true,
+  "unlockCost": 600,
+  "radar": {
+    "power": 4,
+    "speed": 3,
+    "range": 3,
+    "defense": 3,
+    "technique": 3
+  },
+  "stats": {
+    "maxHp": 1020,
+    "walkSpeed": 1.55,
+    "jumpVelocity": 5.7
+  },
+  "sprite": {
+    "type": "sheet",
+    "atlas": "g3pack",
+    "prefix": "g3_desertrose.",
+    "emblem": "g3_desertrose.mark",
+    "anchors": {
+      "legLine": -12,
+      "front": 6,
+      "rear": -6,
+      "head": [
+        12,
+        -36
+      ],
+      "horn": [
+        20,
+        -49
+      ],
+      "magic": "#ffc890"
+    },
+    "derive": {
+      "charged": {
+        "from": "cast1",
+        "ops": [
+          {
+            "op": "glow",
+            "at": "head",
+            "r": 3,
+            "color": "#ffc890"
+          }
+        ]
+      }
+    }
+  },
+  "resources": [
+    {
+      "id": "meter",
+      "name": "Magic",
+      "kind": "meter",
+      "max": 3000,
+      "start": 0,
+      "segments": 3,
+      "color": "#ffc890"
+    }
+  ],
+  "palettes": [
+    {
+      "id": "default",
+      "name": "Classic",
+      "accent": "#e04060",
+      "map": {}
+    },
+    {
+      "id": "alt",
+      "name": "Moonlit Dune",
+      "accent": "#4095e0",
+      "lockedByDefault": true,
+      "unlockCost": 200,
+      "map": {
+        "#ffc890": "#a593fc",
+        "#a30b2a": "#0f5c9f",
+        "#cb6600": "#2605c6",
+        "#bb1e3e": "#2372b6",
+        "#e24b69": "#509bdd",
+        "#e04060": "#4695da",
+        "#ff9e3b": "#6040fa",
+        "#a02040": "#256a9b"
+      }
+    },
+    {
+      "id": "awake",
+      "name": "Desert Bloom (Awakened)",
+      "accent": "#ffc890",
+      "map": {
+        "#ffc890": "#ffe1c3",
+        "#a30b2a": "#e17200",
+        "#cb6600": "#fe8000",
+        "#bb1e3e": "#fb8711",
+        "#e24b69": "#fdb163",
+        "#e04060": "#fcaa57",
+        "#ff9e3b": "#ffb76e",
+        "#a02040": "#eb7b08"
+      }
+    }
+  ],
+  "animations": {
+    "a_g3_tc1": {
+      "frames": [
+        {
+          "sprite": "strikeW",
+          "ticks": 4
+        },
+        {
+          "sprite": "strike1",
+          "ticks": 3,
+          "hit": [
+            [
+              10,
+              -38,
+              24,
+              18
+            ]
+          ],
+          "sfx": "hit_light"
+        },
+        {
+          "sprite": "strike2",
+          "ticks": 11
+        }
+      ]
+    },
+    "a_g3_tc2": {
+      "frames": [
+        {
+          "sprite": "sweepW",
+          "ticks": 6
+        },
+        {
+          "sprite": "sweep",
+          "ticks": 4,
+          "hit": [
+            [
+              0,
+              -14,
+              40,
+              14
+            ]
+          ],
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "crouch",
+          "ticks": 16
+        }
+      ]
+    },
+    "a_g3_sp1": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 8
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "g3_sp1_p",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 6
+        },
+        {
+          "sprite": "charged",
+          "ticks": 3,
+          "spawn": "g3_sp1_p",
+          "sfx": "magic"
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 18
+        }
+      ]
+    },
+    "a_g3_sp2": {
+      "frames": [
+        {
+          "sprite": "charge",
+          "ticks": 7
+        },
+        {
+          "sprite": "dash",
+          "ticks": 14,
+          "velocity": [
+            6,
+            0
+          ],
+          "hit": [
+            [
+              0,
+              -40,
+              34,
+              36
+            ]
+          ],
+          "sfx": "whoosh",
+          "vfx": "sparkle"
+        },
+        {
+          "sprite": "stand",
+          "ticks": 14,
+          "velocity": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "a_g3_sp3": {
+      "frames": [
+        {
+          "sprite": "stomp0",
+          "ticks": 12
+        },
+        {
+          "sprite": "stomp2",
+          "ticks": 5,
+          "hit": [
+            [
+              0,
+              -14,
+              76,
+              14
+            ]
+          ],
+          "vfx": "quake",
+          "sfx": "rumble"
+        },
+        {
+          "sprite": "stomp1",
+          "ticks": 20
+        }
+      ]
+    },
+    "a_g3_superb": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g3_superb_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 19,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 48,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 48
+        },
+        {
+          "sprite": "stand",
+          "ticks": 48,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 39
+        }
+      ]
+    },
+    "a_g3_supera": {
+      "frames": [
+        {
+          "sprite": "super0",
+          "ticks": 18,
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "camera": {
+            "zoom": 1.2,
+            "focus": "self"
+          }
+        },
+        {
+          "sprite": "throw0",
+          "ticks": 4,
+          "throw": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ],
+          "telegraph": [
+            [
+              0,
+              -64,
+              150,
+              64
+            ]
+          ]
+        },
+        {
+          "sprite": "throw1",
+          "ticks": 24
+        }
+      ]
+    },
+    "a_g3_supera_cine": {
+      "frames": [
+        {
+          "sprite": "cast0",
+          "ticks": 18,
+          "sfx": "magic",
+          "camera": {
+            "zoom": 1.2,
+            "focus": "target"
+          }
+        },
+        {
+          "sprite": "cast1",
+          "ticks": 45,
+          "sfx": "whoosh"
+        },
+        {
+          "sprite": "cast2",
+          "ticks": 45
+        },
+        {
+          "sprite": "stand",
+          "ticks": 45,
+          "sfx": "boom",
+          "camera": {
+            "zoom": 1.0,
+            "focus": "mid"
+          }
+        },
+        {
+          "sprite": "win0",
+          "ticks": 39
+        }
+      ]
+    },
+    "p_g3": {
+      "loop": true,
+      "frames": [
+        {
+          "sprite": "proj",
+          "ticks": 60
+        }
+      ]
+    }
+  },
+  "projectiles": {
+    "g3_sp1_p": {
+      "speed": [
+        6,
+        0
+      ],
+      "life": 90,
+      "durability": 1,
+      "spawnOffset": [
+        20,
+        -30
+      ],
+      "hitbox": [
+        -7,
+        -7,
+        14,
+        14
+      ],
+      "hit": {
+        "damage": 30,
+        "hitstun": 15,
+        "blockstun": 10,
+        "hitstop": 4,
+        "guard": "mid",
+        "pushback": 1.4,
+        "spark": "special",
+        "sfx": "hit_magic"
+      },
+      "anim": "p_g3"
+    }
+  },
+  "states": {
+    "g3_tc1": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g3_tc1",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "chain": [
+        "g3_tc2"
+      ],
+      "hit": {
+        "damage": 40,
+        "hitstun": 17,
+        "blockstun": 12,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1,
+        "spark": "medium"
+      }
+    },
+    "g3_tc2": {
+      "kind": "command",
+      "posture": "stand",
+      "anim": "a_g3_tc2",
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 75,
+        "hitstun": 24,
+        "blockstun": 12,
+        "hitstop": 8,
+        "guard": "low",
+        "knockdown": "soft",
+        "launch": [
+          1,
+          1.5
+        ],
+        "spark": "heavy"
+      }
+    },
+    "5L": {
+      "kind": "normal",
+      "posture": "stand",
+      "anim": "a_5L",
+      "chain": [
+        "g3_tc1",
+        "5L",
+        "5M",
+        "2L",
+        "2M"
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "hit": {
+        "damage": 30,
+        "hitstun": 12,
+        "blockstun": 8,
+        "hitstop": 5,
+        "guard": "mid",
+        "pushback": 1.6,
+        "spark": "light"
+      }
+    },
+    "g3_sp1": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g3_sp1",
+      "cancels": [
+        "super"
+      ]
+    },
+    "g3_sp2": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g3_sp2",
+      "afterimage": true,
+      "friction": 0.92,
+      "cancels": [
+        "super"
+      ],
+      "hit": {
+        "damage": 70,
+        "hitstun": 22,
+        "blockstun": 14,
+        "hitstop": 9,
+        "guard": "mid",
+        "pushback": 2.4,
+        "launch": [
+          3,
+          2.5
+        ],
+        "knockdown": "soft",
+        "spark": "heavy"
+      }
+    },
+    "g3_sp3": {
+      "kind": "special",
+      "posture": "stand",
+      "anim": "a_g3_sp3",
+      "cancels": [
+        "super"
+      ],
+      "hit": {
+        "damage": 56,
+        "hitstun": 24,
+        "blockstun": 12,
+        "hitstop": 8,
+        "guard": "low",
+        "otg": true,
+        "launch": [
+          0.6,
+          3
+        ],
+        "knockdown": "soft",
+        "spark": "heavy",
+        "sfx": "hit_earth",
+        "shake": 4
+      }
+    },
+    "g3_superb": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g3_superb",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g3_superb_cine"
+      },
+      "requiresAwakening": true
+    },
+    "g3_superb_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g3_superb_cine",
+      "invuln": [
+        0,
+        212
+      ],
+      "cinematic": "kit.bloom",
+      "cineParams": {
+        "prop": "rose",
+        "colors": [
+          "#e02040",
+          "#ffc890",
+          "#30a040"
+        ],
+        "say": "Even here, I bloom."
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 400,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 190,
+        "hold": "inPlace"
+      }
+    },
+    "g3_supera": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g3_supera",
+      "cost": {
+        "resource": "meter",
+        "amount": 1000
+      },
+      "superFreeze": 24,
+      "invuln": [
+        0,
+        22
+      ],
+      "throw": {
+        "techWindow": 0,
+        "damage": 0,
+        "holdFrames": 1,
+        "hold": "inPlace",
+        "anyState": true,
+        "onGrab": "g3_supera_cine"
+      }
+    },
+    "g3_supera_cine": {
+      "kind": "super",
+      "posture": "stand",
+      "anim": "a_g3_supera_cine",
+      "invuln": [
+        0,
+        202
+      ],
+      "cinematic": "kit.whirl",
+      "cineParams": {
+        "kind": "wind",
+        "prop": "rose",
+        "colors": [
+          "#ffc890",
+          "#e02040",
+          "#c08040"
+        ],
+        "say": "Feel the desert wind!",
+        "end": "DESERTED!"
+      },
+      "throw": {
+        "techWindow": 0,
+        "damage": 330,
+        "launch": [
+          1,
+          3.6
+        ],
+        "holdFrames": 180,
+        "hold": "inPlace"
+      }
+    }
+  },
+  "commands": [
+    {
+      "name": "Thorn",
+      "input": "M",
+      "state": "g3_tc1",
+      "chainOnly": true
+    },
+    {
+      "name": "Dust Devil",
+      "input": "H",
+      "state": "g3_tc2",
+      "chainOnly": true
+    },
+    {
+      "name": "Cactus Needle",
+      "input": "236L",
+      "state": "g3_sp1"
+    },
+    {
+      "name": "Sandstorm Dash",
+      "input": "236M",
+      "state": "g3_sp2"
+    },
+    {
+      "name": "Quicksand",
+      "input": "214L",
+      "state": "g3_sp3"
+    },
+    {
+      "name": "Rose of the Dunes",
+      "input": "236S",
+      "state": "g3_superb",
+      "requiresAwakening": true
+    },
+    {
+      "name": "Sandstorm",
+      "input": "236S",
+      "state": "g3_supera"
+    }
+  ],
+  "cpu": {
+    "pokes": [
+      "5M",
+      "g3_sp2",
+      "g3_sp3"
+    ],
+    "zoning": [
+      "g3_sp1"
+    ],
+    "combos": [
+      [
+        "5L",
+        "g3_tc1",
+        "g3_tc2"
+      ],
+      [
+        "2L",
+        "2M",
+        "g3_sp1"
+      ]
+    ]
+  },
+  "awakening": {
+    "name": "Desert Bloom",
+    "description": "Spend 1 bar: Tough as a cactus: +15% damage, 20% less taken. Her Super becomes Rose of the Dunes.",
+    "mode": "install",
+    "trigger": {
+      "type": "meter",
+      "resource": "meter",
+      "cost": 1000
+    },
+    "durationFrames": 600,
+    "palette": "awake",
+    "auraColor": "#ffc890",
+    "statOverrides": {
+      "defense": 0.8
+    },
+    "damageMultiplier": 1.15
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "mlb.addon/1",
+  "id": "g3-pack",
+  "name": "G3 Pack",
+  "version": "1.0.0",
+  "author": "My Little Beatdown",
+  "description": "32 ponies from Ponyville and Unicornia (2003-2009): 17 earth ponies, 7 pegasi and 8 unicorns, each with a personal combo, three specials, an awakening and two cinematic supers.",
+  "engine": ">=0.1.0 <1.0.0",
+  "dependencies": {},
+  "contributes": {
+    "atlases": [
+      "sprites/g3.atlas.json"
+    ],
+    "characters": [
+      "characters/g3_pinkiepie.json",
+      "characters/g3_rainbowdash.json",
+      "characters/cheerilee.json",
+      "characters/toolaroola.json",
+      "characters/g3_minty.json",
+      "characters/sunnydaze.json",
+      "characters/wysteria.json",
+      "characters/kimono.json",
+      "characters/sewandso.json",
+      "characters/daisyjo.json",
+      "characters/razzaroo.json",
+      "characters/puzzlemint.json",
+      "characters/desertrose.json",
+      "characters/islandrainbow.json",
+      "characters/skywishes.json",
+      "characters/twinkletwirl.json",
+      "characters/dancingbutterflies.json",
+      "characters/starsong.json",
+      "characters/scootaloo.json",
+      "characters/starcatcher.json",
+      "characters/thistlewhistle.json",
+      "characters/zipzee.json",
+      "characters/windwishes.json",
+      "characters/whistlewishes.json",
+      "characters/g3_rarity.json",
+      "characters/sweetiebelle.json",
+      "characters/sparkleworks.json",
+      "characters/tinkatinkatoo.json",
+      "characters/brightsbrightly.json",
+      "characters/lilylightly.json",
+      "characters/gemblossom.json",
+      "characters/heartbright.json"
+    ],
+    "matchups": "matchup_chart.json",
+    "arcadeLadders": "arcade_ladders.json"
+  }
+}

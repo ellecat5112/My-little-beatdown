@@ -1,0 +1,26 @@
+{
+  "schema": "mlb.matchups/1",
+  "groups": [
+    {
+      "id": "g3",
+      "name": "G3",
+      "color": "#ffb0f0",
+      "description": "Ponyville and Unicornia ponies of 2003-2009 (G3 Pack)."
+    }
+  ],
+  "bonuses": {},
+  "relationships": [
+    {
+      "attacker": "g3",
+      "defender": "g2",
+      "bonus": "slight",
+      "note": "A new Ponyville"
+    },
+    {
+      "attacker": "g1",
+      "defender": "g3",
+      "bonus": "slight",
+      "note": "The originals still have it"
+    }
+  ]
+}
