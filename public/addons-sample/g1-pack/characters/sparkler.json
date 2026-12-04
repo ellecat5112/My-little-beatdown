@@ -9,8 +9,8 @@
     "g1",
     "unicorn"
   ],
-  "lockedByDefault": false,
-  "unlockCost": 0,
+  "lockedByDefault": true,
+  "unlockCost": 600,
   "radar": {
     "power": 4,
     "speed": 3,

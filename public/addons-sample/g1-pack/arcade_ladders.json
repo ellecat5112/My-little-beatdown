@@ -63,7 +63,7 @@
       ],
       "clearReward": {
         "type": "currency",
-        "amount": 500
+        "amount": 600
       }
     }
   ]

@@ -220,6 +220,9 @@ export function cancelLevelOf(kind: number): number {
   return LEVEL_OF_KIND[name] ?? CANCEL_BIT.normal;
 }
 
+/** Lowest price for an add-on fighter (add-ons cannot ship free, pre-unlocked fighters). */
+export const ADDON_MIN_UNLOCK_COST = 300;
+
 export function compileCharacter(
   raw: CharacterJson,
   templates: Record<string, CharacterTemplateJson>,
@@ -502,8 +505,9 @@ export function compileCharacter(
     title: def.title ?? '',
     description: def.description ?? '',
     groups: def.groups,
-    lockedByDefault: !!def.lockedByDefault,
-    unlockCost: (def.unlockCost ?? 0) | 0,
+    // Add-on fighters always have to be bought with bits earned in play.
+    lockedByDefault: origin !== null || !!def.lockedByDefault,
+    unlockCost: origin !== null ? Math.max(ADDON_MIN_UNLOCK_COST, (def.unlockCost ?? 0) | 0) : (def.unlockCost ?? 0) | 0,
     radar: def.radar ?? { power: 3, speed: 3, range: 3, defense: 3, technique: 3 },
     stats,
     awakening,

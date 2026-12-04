@@ -403,6 +403,9 @@ kit('fizzy', R(3, 4, 3, 2, 4),
 
 assert len(K) == 32 and set(K) == set(BY_ID), set(BY_ID) ^ set(K)
 
+# Bits to unlock (a win pays about 120). Majesty is the Gauntlet's final boss.
+PRICES = {'twilightg1': 1000, 'galaxy': 1000, 'rosedust': 1200, 'majesty': 1500}
+
 # ------------------------------------------------------------ colours
 
 ATLAS = json.load(open(os.path.join(PACK, 'sprites', 'g1.atlas.json')))
@@ -673,7 +676,7 @@ def build(pid):
     return {
         'schema': 'mlb.character/1', 'id': f'g1_{pid}' if pid == 'applejack' else pid,
         'name': p['name'], 'title': p['title'], 'description': p['blurb'], 'extends': 'base_pony',
-        'groups': ['g1', kind], 'lockedByDefault': False, 'unlockCost': 0, 'radar': k['radar'], 'stats': stats,
+        'groups': ['g1', kind], 'lockedByDefault': True, 'unlockCost': PRICES.get(pid, 600), 'radar': k['radar'], 'stats': stats,
         'sprite': {'type': 'sheet', 'atlas': 'g1pack', 'prefix': f'g1_{pid}.', 'emblem': f'g1_{pid}.mark', 'anchors': anchors,
                    'derive': {'charged': {'from': 'cast1', 'ops': [{'op': 'glow', 'at': 'horn' if kind == 'unicorn' else 'head', 'r': 3, 'color': accent}]}}},
         'resources': [{'id': 'meter', 'name': 'Magic', 'kind': 'meter', 'max': 3000, 'start': 0, 'segments': 3, 'color': accent}],
@@ -714,11 +717,11 @@ def main():
     stages = [{'opponent': o, 'stage': where[i], 'difficulty': 2 + i // 2 if o != 'majesty' else 8, 'rivalCallout': c} for i, (o, c) in enumerate(calls.items())]
     ladder = {'schema': 'mlb.arcade/1', 'ladders': [{
         'id': 'dream_valley', 'name': 'Dream Valley Gauntlet', 'description': 'Eight Dream Valley ponies, then Majesty herself.',
-        'stages': stages, 'clearReward': {'type': 'currency', 'amount': 500},
+        'stages': stages, 'clearReward': {'type': 'currency', 'amount': 600},
     }]}
     json.dump(ladder, open(os.path.join(PACK, 'arcade_ladders.json'), 'w'), indent=2)
     manifest = {
-        'schema': 'mlb.addon/1', 'id': 'g1-pack', 'name': 'G1 Pack', 'version': '1.0.0', 'author': 'My Little Beatdown',
+        'schema': 'mlb.addon/1', 'id': 'g1-pack', 'name': 'G1 Pack', 'version': '1.0.1', 'author': 'My Little Beatdown',
         'description': '32 classic ponies from Dream Valley: 13 earth ponies, 10 pegasi and 9 unicorns, each with a personal combo, three specials, an awakening and two cinematic supers.',
         'engine': '>=0.1.0 <1.0.0', 'dependencies': {},
         'contributes': {'atlases': ['sprites/g1.atlas.json'], 'characters': files, 'matchups': 'matchup_chart.json', 'arcadeLadders': 'arcade_ladders.json'},

@@ -32,7 +32,7 @@ delete stays deleted (`addons/.seeded.json` remembers what was handed out).
 
 **G1 Pack** (`g1-pack/`) adds 32 classic Dream Valley ponies (13 earth
 ponies, 10 pegasi, 9 unicorns) on one sprite sheet, a G1 matchup group and
-the Dream Valley Gauntlet ladder. Each pony has a personal combo, three
+the Dream Valley Gauntlet ladder. Every G1 pony is locked at first: buy them with bits earned by playing (600 each; Twilight (G1) and Galaxy 1000, Rosedust 1200, Majesty 1500). Each pony has a personal combo, three
 specials, an awakening and two cinematic supers built from the cutscene
 templates (see `kit.*` in `DATA_LAYOUT.md`), so add-on characters get full
 cutscenes without any code. The pack is generated: `scripts/g1/roster.py`
@@ -114,6 +114,9 @@ The file formats are the same as core content. See
   Frostbite does with Derpy, and then override palettes, sprites and
   moves. Give them `groups` that exist in some matchup chart, either core or
   your own, and an `announce` pronunciation if the name is unusual.
+- **Add-on characters are always locked** until bought with bits, whatever
+  their file says: `lockedByDefault` is forced on and `unlockCost` is at least
+  300. Set your own `unlockCost` above that.
 - **Palettes** for existing sheet characters are colour-swap maps
   (`{ id, name, map: { "#from": "#to" } }`). Run
   `npm run sprites -- preview <id>` and pick colours from the sheet, or read

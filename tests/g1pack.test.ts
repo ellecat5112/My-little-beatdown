@@ -3,6 +3,7 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
 import { AddonLoader } from '../src/engine/addons/addonLoader';
+import { ADDON_MIN_UNLOCK_COST } from '../src/engine/data/characterLoader';
 import { HookRegistry } from '../src/engine/addons/hooks';
 import { IN_DOWN, IN_RIGHT, IN_SPECIAL } from '../src/engine/core/input';
 import type { ContentRegistry } from '../src/engine/data/registry';
@@ -48,6 +49,8 @@ describe('G1 Pack', () => {
       const c = reg.characters.get(id);
       expect(c, id).toBeTruthy();
       expect(c!.sprite.type === 'sheet' && c!.sprite.atlas).toBe('g1pack');
+      expect(c!.lockedByDefault, `${id} locked`).toBe(true);
+      expect(c!.unlockCost).toBeGreaterThanOrEqual(600);
     }
     expect(reg.atlases.get('g1pack')?.origin).toBe('g1-pack');
   });
@@ -117,6 +120,17 @@ describe('G1 Pack', () => {
       }
     }
   }, 60_000);
+});
+
+describe('add-on fighters', () => {
+  it('are always locked and cost bits, even if their file says otherwise', async () => {
+    const reg = await loadRegistry();
+    const raw = JSON.parse(readFileSync(join(PACK, 'characters/minty.json'), 'utf8'));
+    const free = reg.addCharacter({ ...raw, id: 'freebie', lockedByDefault: false, unlockCost: 0 }, 'some-pack');
+    expect(free.lockedByDefault).toBe(true);
+    expect(free.unlockCost).toBe(ADDON_MIN_UNLOCK_COST);
+    expect(reg.characters.get('twilight')!.lockedByDefault).toBe(false);
+  });
 });
 
 describe('G1 Pack smoke', () => {

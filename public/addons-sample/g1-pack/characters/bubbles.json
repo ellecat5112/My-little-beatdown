@@ -9,8 +9,8 @@
     "g1",
     "earth"
   ],
-  "lockedByDefault": false,
-  "unlockCost": 0,
+  "lockedByDefault": true,
+  "unlockCost": 600,
   "radar": {
     "power": 2,
     "speed": 3,

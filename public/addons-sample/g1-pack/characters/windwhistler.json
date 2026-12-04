@@ -9,8 +9,8 @@
     "g1",
     "pegasus"
   ],
-  "lockedByDefault": false,
-  "unlockCost": 0,
+  "lockedByDefault": true,
+  "unlockCost": 600,
   "radar": {
     "power": 3,
     "speed": 4,
